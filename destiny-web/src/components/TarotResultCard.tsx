@@ -121,7 +121,7 @@ export function TarotResultCard({
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold text-slate-900">🃏 Tarot — lá bài đã rút</h2>
+        <h2 className="text-lg font-semibold text-slate-900">Tarot — lá bài đã rút</h2>
         {!allRevealed && (
           <button
             type="button"
@@ -186,7 +186,7 @@ export function TarotResultCard({
               </div>
             );
           })}
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500">
             Ý nghĩa theo truyền thống diễn giải Rider-Waite-Smith chuẩn (A.E. Waite, 1910, và
             khối tài liệu diễn giải đồng thuận từ đó) — đây là ý nghĩa lá bài, không phải AI viết
             riêng cho bạn.

@@ -1,84 +1,79 @@
 import Link from "next/link";
-import { listMethodologies } from "@/lib/api";
-import { MethodologyTable } from "@/components/MethodologyTable";
-import type { MethodologyDto } from "@/lib/types";
+import { ENGINE_OPTIONS, EXTRA_ENGINES, MAIN_ENGINES, MODES } from "@/lib/engineOptions";
+import type { EngineId } from "@/lib/engineOptions";
 
-export default async function OverviewPage() {
-  let methodologies: MethodologyDto[] | undefined;
-  let loadError: string | null = null;
-  try {
-    methodologies = await listMethodologies();
-  } catch {
-    loadError = "Không thể kết nối tới API. Kiểm tra destiny-app có đang chạy tại NEXT_PUBLIC_API_BASE_URL không.";
-  }
-
-  const calculableCount = methodologies?.filter((m) => m.calculable).length ?? 0;
-  const total = methodologies?.length ?? 0;
-
+export default function HomePage() {
   return (
-    <div className="space-y-8">
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:p-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-2xl">
-            <h1 className="text-2xl font-bold lg:text-3xl">Tổng quan hệ thống</h1>
-            <p className="mt-2 text-slate-600">
-              Mọi phương pháp được đăng ký ở đây với trạng thái thật — kể cả phương pháp đang chờ
-              nghiên cứu. Không có phương pháp nào bị ẩn đi, và không phương pháp nào được phép
-              trả kết quả khi thuật toán của nó chưa được xác minh.
-            </p>
-            <Link
-              href="/trung-tam-quyet-dinh"
-              className="mt-5 inline-block rounded-md bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-700"
-            >
-              Bắt đầu — vào Trung tâm quyết định
-            </Link>
-          </div>
+    <div className="mx-auto max-w-5xl space-y-14 py-6 lg:py-12">
+      <section className="max-w-3xl">
+        <h1 className="text-3xl leading-tight font-bold text-balance text-slate-900 lg:text-5xl lg:leading-tight">
+          Bạn đang cân nhắc chuyện gì?
+        </h1>
+        <p className="mt-4 text-lg leading-relaxed text-slate-600">
+          Bát Tự, Tử Vi, Thần số học và Tarot cùng nhìn vào câu hỏi của bạn. Bạn đọc lời luận của từng môn, thấy
+          chỗ nào các môn đồng ý và chỗ nào lệch nhau.
+        </p>
+        <Link
+          href="/trung-tam-quyet-dinh"
+          className="mt-6 inline-block rounded-md bg-son px-6 py-3 font-semibold text-white hover:bg-son-dam"
+        >
+          Xem luận giải
+        </Link>
+      </section>
 
-          {methodologies && (
-            <dl className="grid shrink-0 grid-cols-2 gap-3 lg:gap-4">
-              <StatTile label="Tính toán được" value={calculableCount} tone="emerald" />
-              <StatTile label="Đã đăng ký" value={total} tone="slate" />
-            </dl>
-          )}
+      <section>
+        <h2 className="text-xl font-semibold text-slate-900">Ba cách xem</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          {MODES.map((mode) => (
+            <Link
+              key={mode.id}
+              href={`/trung-tam-quyet-dinh?kieu=${mode.id}`}
+              className="rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-son"
+            >
+              <span className="block font-semibold text-slate-900">{mode.label}</span>
+              <span className="mt-1 block text-sm leading-relaxed text-slate-600">{mode.blurb}</span>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {loadError && (
-        <p className="rounded-md bg-rose-50 px-4 py-3 text-sm text-rose-800">{loadError}</p>
-      )}
+      <section>
+        <h2 className="text-xl font-semibold text-slate-900">Chọn thẳng một môn</h2>
+        <div className="mt-4 grid gap-x-8 sm:grid-cols-2">
+          {[...MAIN_ENGINES, ...EXTRA_ENGINES].map((id) => (
+            <EngineLink key={id} id={id} />
+          ))}
+        </div>
+      </section>
 
-      {methodologies && (
-        <section className="space-y-3">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 className="text-lg font-semibold text-slate-900">Sổ đăng ký phương pháp</h2>
-            <p className="text-sm text-slate-500">
-              {calculableCount}/{total} phương pháp hiện có thể tính toán.
-            </p>
-          </div>
-          <MethodologyTable methodologies={methodologies} />
-        </section>
-      )}
+      <section className="max-w-3xl border-t border-slate-200 pt-8">
+        <h2 className="text-xl font-semibold text-slate-900">Kết quả từ đâu ra?</h2>
+        <p className="mt-2 leading-relaxed text-slate-600">
+          Lá số được tính theo công thức cố định, cùng dữ liệu sinh thì luôn ra cùng một lá số. Quẻ và lá bài chỉ
+          lấy một lần cho mỗi lượt xem rồi giữ nguyên. Mỗi kết quả đều kèm phần dữ liệu và căn cứ để
+          bạn tự đối chiếu.
+        </p>
+        <Link
+          href="/he-thong"
+          className="mt-3 inline-block font-medium text-slate-900 underline decoration-slate-300 underline-offset-4 hover:decoration-son"
+        >
+          Phương pháp và nguồn của từng môn
+        </Link>
+      </section>
     </div>
   );
 }
 
-function StatTile({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: number;
-  tone: "emerald" | "slate";
-}) {
-  const toneClass =
-    tone === "emerald"
-      ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-      : "border-slate-200 bg-slate-50 text-slate-900";
+function EngineLink({ id }: { id: EngineId }) {
+  const engine = ENGINE_OPTIONS[id];
   return (
-    <div className={`rounded-xl border px-6 py-4 ${toneClass}`}>
-      <dt className="text-xs font-medium uppercase tracking-wide opacity-70">{label}</dt>
-      <dd className="mt-1 text-3xl font-bold tabular-nums">{value}</dd>
-    </div>
+    <Link
+      href={`/trung-tam-quyet-dinh?mon=${id}`}
+      className="group border-t border-slate-200 py-4"
+    >
+      <span className="block font-semibold text-slate-900 group-hover:text-son">{engine.label}</span>
+      <span className="mt-1 block text-sm leading-relaxed text-slate-600">{engine.blurb}</span>
+      <span className="mt-1 block text-sm text-slate-500">{engine.needs}</span>
+    </Link>
   );
 }

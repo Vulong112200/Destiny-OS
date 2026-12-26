@@ -58,8 +58,9 @@ export function NguHanhWheel({
         {title}
       </figcaption>
       <svg
-        viewBox={`0 0 ${size} ${size}`}
-        className="h-44 w-44"
+        // Wider than the ring so the outer labels are not clipped.
+        viewBox={`-20 -18 ${size + 40} ${size + 30}`}
+        className="h-48 w-52"
         role="img"
         aria-label={`${title}: ${NODES.map(
           (n, i) => `${labelOf(labels, "FiveElement", n.key, n.key)} ${values[i]}`,
@@ -77,7 +78,7 @@ export function NguHanhWheel({
               y1={y1}
               x2={x2}
               y2={y2}
-              stroke="#cbd5e1"
+              stroke="var(--color-slate-300)"
               strokeWidth="0.8"
               strokeDasharray="3 3"
             />
@@ -88,7 +89,7 @@ export function NguHanhWheel({
         <polygon
           points={NODES.map((n) => polar(c, c, rRing, n.angle).join(",")).join(" ")}
           fill="none"
-          stroke="#94a3b8"
+          stroke="var(--color-slate-400)"
           strokeWidth="1"
         />
 
@@ -104,7 +105,7 @@ export function NguHanhWheel({
                 cx={x}
                 cy={y}
                 r={count === 0 ? 8 : r}
-                fill={count === 0 ? "#f8fafc" : n.soft}
+                fill={count === 0 ? "var(--color-slate-50)" : n.soft}
                 stroke={n.color}
                 strokeWidth={count === 0 ? 1 : 1.5}
                 strokeDasharray={count === 0 ? "2 2" : undefined}
@@ -118,11 +119,11 @@ export function NguHanhWheel({
                 {count}
               </text>
               <text
-                x={polar(c, c, rRing + 24, n.angle)[0]}
-                y={polar(c, c, rRing + 24, n.angle)[1] + 4}
+                x={polar(c, c, rRing + 33, n.angle)[0]}
+                y={polar(c, c, rRing + 33, n.angle)[1] + 4}
                 textAnchor="middle"
                 className="fill-slate-600"
-                style={{ fontSize: 10 }}
+                style={{ fontSize: 12 }}
               >
                 {labelOf(labels, "FiveElement", n.key, n.key)}
               </text>

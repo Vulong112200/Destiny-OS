@@ -89,7 +89,7 @@ export function AstrologyChartCard({
   return (
     <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">✨ Lá số Chiêm tinh phương Tây</h2>
+        <h2 className="text-lg font-semibold text-slate-900">Lá số Chiêm tinh phương Tây</h2>
         <p className="mt-1 text-xs text-slate-500">
           Dữ liệu tính toán tất định (Mặt Trời, Mặt Trăng, 7 hành tinh, góc chiếu, hệ nhà). Đây là{" "}
           <span className="font-medium">lá số</span>, chưa phải lời luận giải — phần luận giải xem
@@ -148,7 +148,7 @@ export function AstrologyChartCard({
           Người đọc tài liệu chiêm tinh nước ngoài cần hai ký hiệu này, nhưng
           chúng không phải là tên của điểm — chúng là chú thích.
         */}
-        <p className="mt-2 text-[11px] text-slate-400">
+        <p className="mt-2 text-xs text-slate-500">
           Ký hiệu thường gặp trong tài liệu nước ngoài: Thiên Đỉnh là MC (Midheaven), Cung Mọc là
           AC (Ascendant).
         </p>
@@ -163,7 +163,7 @@ export function AstrologyChartCard({
             Mỗi nhà là một cung hoàng đạo trọn vẹn, bắt đầu từ cung của Cung Mọc — không cần chia
             theo thời gian nên đúng ở mọi vĩ độ, kể cả vùng cực.
           </p>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-3">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-3">
             {HOUSE_ORDER.map((house) => (
               <div key={house} className="flex justify-between gap-2 border-b border-slate-100 py-1">
                 <dt className="text-slate-500">{label(labels, "AstrologicalHouse", house)}</dt>
@@ -172,7 +172,7 @@ export function AstrologyChartCard({
                 </dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       )}
 
@@ -279,7 +279,7 @@ function HouseThemes({
         })}
       </ul>
       {typeof fact.sourceNoteVi === "string" && (
-        <p className="mt-2 text-[11px] text-slate-400">{fact.sourceNoteVi}</p>
+        <p className="mt-2 text-xs text-slate-500">{fact.sourceNoteVi}</p>
       )}
     </div>
   );

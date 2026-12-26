@@ -50,7 +50,7 @@ export function BatTrachCard({
   return (
     <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">🧭 Phong Thủy — Bát Trạch</h2>
+        <h2 className="text-lg font-semibold text-slate-900">Phong Thủy — Bát Trạch</h2>
         <p className="mt-1 text-xs text-slate-500">
           Cung phi và tám hướng theo Bát Biến Du Niên. Chỉ dùng phái{" "}
           <span className="font-medium">Bát Trạch</span> — không trộn Phi Tinh hay Huyền Không.
@@ -181,7 +181,7 @@ export function BatTrachCard({
       {!facing && agree && (
         <p className="text-xs text-slate-500">
           Chưa có hướng nhà/phòng để đối chiếu, nên chưa đánh giá được hướng cụ thể nào và Bát
-          Trạch chưa góp tín hiệu vào kết luận tổng hợp. Nhập hướng ở Trung tâm quyết định để có
+          Trạch chưa góp tín hiệu vào kết luận tổng hợp. Nhập hướng ở mục Xem luận giải để có
           phần đánh giá này.
         </p>
       )}
@@ -252,7 +252,7 @@ function RelationMeanings({
                   {label(labels, "BatTrachRelation", relation)}
                 </span>
                 {isFacing && (
-                  <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-white">
+                  <span className="rounded-full bg-slate-900 px-2 py-0.5 text-xs font-medium text-white">
                     hướng bạn đang xét
                   </span>
                 )}
@@ -271,7 +271,7 @@ function RelationMeanings({
         })}
       </ul>
       {typeof fact.sourceNoteVi === "string" && (
-        <p className="mt-2 text-[11px] text-slate-400">{fact.sourceNoteVi}</p>
+        <p className="mt-2 text-xs text-slate-500">{fact.sourceNoteVi}</p>
       )}
     </div>
   );

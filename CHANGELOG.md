@@ -8,6 +8,14 @@ giải thích vì sao kết quả thay đổi.
 
 ## [Unreleased]
 
+### Làm lại giao diện web (2026-12-26)
+
+Không đổi kết quả tính, API hay phiên bản rule.
+
+- **Sửa lỗi:** quạt bài Tarot xếp ngược hoặc dồn lại ở một số bề ngang màn hình; bấm gửi hai lần tạo hai lần tính; trang kết quả tràn ngang trên điện thoại; lỗi hydration khi bật giảm chuyển động; chữ bị cắt trên vòng Ngũ Hành.
+- **Thêm:** trang lỗi, trang chờ và trang 404 tiếng Việt; Lịch sử giữ 20 lần xem gần nhất trong trình duyệt (chỉ mã, chủ đề, thời gian).
+- **Đổi:** màu giấy, mực, son; trang chủ dành cho người xem; bỏ menu "Sắp ra mắt" vì ghi sai rằng Tarot và Kinh Dịch chưa có; Hệ thống và Nhật ký chuyển xuống chân trang.
+
 ### Bốn môn chính có bài luận đầy đủ, ba cách xem (2026-12-26)
 
 **Kết quả tính thay đổi:**

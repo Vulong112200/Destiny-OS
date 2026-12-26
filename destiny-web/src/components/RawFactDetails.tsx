@@ -40,10 +40,10 @@ export function RawFactDetails({
       </dl>
 
       <details className="text-xs">
-        <summary className="cursor-pointer text-slate-400 hover:text-slate-600">
+        <summary className="cursor-pointer text-slate-500 hover:text-slate-600">
           Dữ liệu thô (dành cho kiểm tra kỹ thuật)
         </summary>
-        <pre className="mt-1 max-h-64 overflow-auto rounded bg-slate-100 p-2 text-[11px] text-slate-600">
+        <pre className="mt-1 max-h-64 overflow-auto rounded bg-slate-100 p-2 text-xs text-slate-600">
           {JSON.stringify(fact, null, 2)}
         </pre>
       </details>
@@ -83,7 +83,7 @@ function FactValue({
   contextKey?: string;
 }) {
   if (value === null || value === undefined) {
-    return <span className="text-slate-400">—</span>;
+    return <span className="text-slate-500">—</span>;
   }
   if (typeof value === "boolean") {
     return <>{value ? "Có" : "Không"}</>;
@@ -95,7 +95,7 @@ function FactValue({
     return <>{translateValue(value, labels, contextKey)}</>;
   }
   if (Array.isArray(value)) {
-    if (value.length === 0) return <span className="text-slate-400">(trống)</span>;
+    if (value.length === 0) return <span className="text-slate-500">(trống)</span>;
     if (value.every((v) => typeof v === "string" || typeof v === "number")) {
       return <>{value.map((v) => translateValue(String(v), labels, contextKey)).join(" · ")}</>;
     }

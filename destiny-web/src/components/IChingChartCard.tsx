@@ -1,6 +1,7 @@
 "use client";
 
-import { LazyMotion, domAnimation, m, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
+import { MotionScope } from "./MotionScope";
 import type { EvidenceDto, LabelRegistries } from "@/lib/types";
 import { BlockedSectionList } from "./BlockedSectionList";
 import { changedLineValues, HexagramSvg } from "./HexagramSvg";
@@ -46,7 +47,7 @@ function JudgmentBlock({
   const reduce = useReducedMotion();
   return (
     <m.div
-      initial={reduce ? false : { opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={reduce ? { duration: 0 } : { duration: 0.35, delay: index * 0.08 }}
       className="rounded-md border border-slate-200 bg-slate-50 p-3"
@@ -60,7 +61,7 @@ function JudgmentBlock({
       )}
       {fact.nghia != null && <p className="mt-1 text-sm text-slate-800">{String(fact.nghia)}</p>}
       {(fact.sourcePage != null || fact.note != null) && (
-        <p className="mt-1 text-[11px] text-slate-400">
+        <p className="mt-1 text-xs text-slate-500">
           {fact.sourcePage != null && <>Ngô Tất Tố, tr.{String(fact.sourcePage)}</>}
           {fact.sourcePage != null && fact.note != null && " · "}
           {fact.note != null && String(fact.note)}
@@ -120,10 +121,10 @@ export function IChingChartCard({
     : [];
 
   return (
-    <LazyMotion features={domAnimation} strict>
+    <MotionScope>
       <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">☰ Kinh Dịch — Quẻ gieo được</h2>
+        <h2 className="text-lg font-semibold text-slate-900">Kinh Dịch — Quẻ gieo được</h2>
         <p className="mt-1 text-xs text-slate-500">
           Dữ liệu gieo quẻ tất định, kèm lời quẻ (卦辭) và lời hào (爻辭) nguyên văn — theo bản
           dịch Ngô Tất Tố, đối chiếu Hán văn với zh.wikisource.org.
@@ -237,6 +238,6 @@ export function IChingChartCard({
 
       <BlockedSectionList items={blocked} />
       </section>
-    </LazyMotion>
+    </MotionScope>
   );
 }

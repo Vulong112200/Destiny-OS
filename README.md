@@ -93,7 +93,7 @@ Hai ràng buộc kiến trúc được **kiểm tra tự động bằng ArchUnit
 | — | Lưu trữ Calculation/Evidence/Signal/Fusion (V4-V6) | Xong — `CalculationRecorder`, `result_hash` tái lập được |
 | — | **Retention & dọn dẹp (V8)** | **Xong** — phân loại lúc ghi, dry-run, audit trail, batch delete, retry có giới hạn, không bao giờ xóa `USER_SAVED`; tắt mặc định |
 | — | REST API (`destiny-api`) | Xong — 3 nhóm endpoint, xác thực bằng test tích hợp HTTP thật với engine thật |
-| — | Frontend (`destiny-web`) | **Xong** — Tổng quan, Trung tâm quyết định (có ô nhập Bát Tự), Bảng Tứ Trụ, Lịch sử; 10 mục nav còn lại ghi "Sắp ra mắt" |
+| — | Frontend (`destiny-web`) | **Xong** — Trang chủ, Xem luận giải, Kết quả, Lịch sử (danh sách trên trình duyệt), Hệ thống, Nhật ký |
 | 12 | AI Narrative (`destiny-ai`) | **Xong** — pruning, prompt, provider OpenRouter (tùy chọn, tắt mặc định), fallback phi-AI luôn render được; lưu trữ V7 |
 | **8a** | **Bát Tự — lập lá số Tứ Trụ** | **Xong** — Tứ Trụ theo Tử Bình (Lập Xuân + Tiết Khí), Tàng Can, Thập Thần, đếm Ngũ Hành; golden test đối chiếu bảng đã công bố |
 | **8b-i** | **Bát Tự — Đại Vận (chuỗi vận 10 năm)** | **Xong** — R2 đóng bằng xác minh, không phải chọn trường phái; golden vector cả hai chiều |

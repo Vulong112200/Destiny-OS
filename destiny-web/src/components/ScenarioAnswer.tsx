@@ -92,7 +92,7 @@ export function ScenarioAnswer({
         )}
 
         {relevant.length > 0 && (
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             {relevant.map((dim) => (
               <DimensionAnswerCard
                 key={dim.dimension.technical}
@@ -131,7 +131,7 @@ export function ScenarioAnswer({
               chiều này. Chúng được thu gọn vì nằm ngoài chủ đề bạn chọn, không phải vì kém tin cậy
               hơn.
             </p>
-            <div className="grid gap-4 xl:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
               {offTopic.map((dim) => (
                 <DimensionAnswerCard
                   key={dim.dimension.technical}
@@ -205,7 +205,7 @@ function DimensionAnswerCard({
                   Từ khóa: {item.keywords.join(" · ")}
                 </p>
               )}
-              <p className="mt-1 text-[11px] text-slate-400">
+              <p className="mt-1 text-xs text-slate-500">
                 Nguồn: <EngineName id={item.engine} labels={labels} />
               </p>
             </li>
@@ -229,7 +229,7 @@ function DimensionAnswerCard({
         </p>
       )}
 
-      <footer className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-xs text-slate-600">
+      <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-xs text-slate-600">
         <div>
           <dt className="font-semibold text-slate-700">Ủng hộ</dt>
           <dd>
@@ -248,7 +248,7 @@ function DimensionAnswerCard({
             <EngineNameList ids={negativeEngines} labels={labels} />
           </dd>
         </div>
-      </footer>
+      </dl>
     </article>
   );
 }

@@ -64,7 +64,7 @@ export function NumerologyResultCard({
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">🔢 Thần số học (Pythagoras)</h2>
+        <h2 className="text-lg font-semibold text-slate-900">Thần số học (Pythagoras)</h2>
         <p className="mt-1 text-xs text-slate-500">
           Các con số tính từ tên và ngày sinh.
         </p>
@@ -96,22 +96,22 @@ export function NumerologyResultCard({
               </div>
 
               {fact.normalizedName && (
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="mt-0.5 text-xs text-slate-500">
                   Tính từ tên đã chuẩn hoá: {fact.normalizedName}
                 </p>
               )}
 
               {meaning && (
-                <div className="mt-2 rounded-lg border border-teal-200 bg-teal-50 p-3">
+                <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
                   <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                    <h4 className="text-xs font-semibold uppercase tracking-wide text-teal-700">
+                    <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
                       Từ khóa và tính chất
                     </h4>
                     {polarity && <LabeledBadge value={polarity} />}
                   </div>
                   {!hasReading && <p className="text-sm text-slate-800">{meaning.text}</p>}
                   {meaning.keywords.length > 0 && (
-                    <p className="mt-2 text-xs text-teal-800">
+                    <p className="mt-2 text-xs text-slate-600">
                       Từ khoá: {meaning.keywords.join(" · ")}
                     </p>
                   )}
@@ -130,12 +130,12 @@ export function NumerologyResultCard({
         đọc cần khi đối chiếu với tài liệu nước ngoài, chỉ là không đặt ở chỗ
         chen ngang.
       */}
-      <p className="mt-4 text-[11px] text-slate-400">
+      <p className="mt-4 text-xs text-slate-500">
         Tên tiếng Anh để đối chiếu tài liệu nước ngoài: Life Path, Expression, Soul Urge,
         Personality, Birthday; Số Bậc Thầy là Master Number.
       </p>
 
-      <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-400">
+      <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
         Theo Thần số học Pythagoras.
       </p>
     </section>

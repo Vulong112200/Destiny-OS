@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { runScenario } from "@/lib/api";
@@ -8,7 +8,10 @@ import { describeApiError } from "@/lib/labels";
 import { pushLog } from "@/lib/logBuffer";
 import { findVnProvince, VN_PROVINCES } from "@/lib/vnProvinces";
 import { SCENARIO_META } from "@/lib/scenarioMeta";
-import { ScenarioPicker } from "./ScenarioPicker";
+import { ENGINE_OPTIONS, EXTRA_ENGINES, MAIN_ENGINES, MODES } from "@/lib/engineOptions";
+import type { EngineId, Mode } from "@/lib/engineOptions";
+import { rememberResult } from "@/lib/recentResults";
+import { choiceCard, ScenarioPicker } from "./ScenarioPicker";
 import { TarotRitual } from "./tarot/TarotRitual";
 // Giá trị, không phải kiểu — nên tách khỏi khối `import type` bên dưới.
 import { TAROT_MAX_CARDS } from "@/lib/types";
@@ -76,72 +79,8 @@ const DIRECTION_OPTIONS: { value: CompassDirectionName; label: string }[] = [
   { value: "NORTHWEST", label: "Tây Bắc" },
 ];
 
-type EngineId = "BAZI" | "ZIWEI" | "NUMEROLOGY_PYTHAGOREAN" | "TAROT" | "ICHING" | "FENGSHUI_KUA" | "WESTERN_ASTROLOGY";
-type Mode = "all" | "one" | "pick";
-
-/** The four systems with a full written reading come first; the rest are extras. */
-const MAIN_ENGINES: EngineId[] = ["BAZI", "ZIWEI", "NUMEROLOGY_PYTHAGOREAN", "TAROT"];
-const EXTRA_ENGINES: EngineId[] = ["ICHING", "FENGSHUI_KUA", "WESTERN_ASTROLOGY"];
-
-const ENGINE_OPTIONS: Record<EngineId, { label: string; blurb: string; needs: string }> = {
-  BAZI: {
-    label: "Bát Tự",
-    blurb: "Khí chất, thế mạnh, điều lá số đang cần và mười năm bạn đang đi qua.",
-    needs: "Ngày sinh. Có thêm giờ và giới tính thì luận sâu hơn.",
-  },
-  ZIWEI: {
-    label: "Tử Vi",
-    blurb: "Mười hai cung của đời sống: bản thân, công việc, tiền bạc, hôn nhân, nhà cửa.",
-    needs: "Ngày sinh, giờ sinh, giới tính.",
-  },
-  NUMEROLOGY_PYTHAGOREAN: {
-    label: "Thần số học",
-    blurb: "Con số trong ngày sinh và họ tên, năm cá nhân và các đỉnh cao đời người.",
-    needs: "Họ tên đầy đủ, ngày sinh.",
-  },
-  TAROT: {
-    label: "Tarot",
-    blurb: "Một câu hỏi đang vướng, nhìn qua những lá bài vừa rút.",
-    needs: "Không cần thông tin cá nhân.",
-  },
-  ICHING: {
-    label: "Kinh Dịch",
-    blurb: "Gieo một quẻ cho việc đang hỏi, xem hào động và quẻ biến.",
-    needs: "Không cần thông tin cá nhân.",
-  },
-  FENGSHUI_KUA: {
-    label: "Phong Thủy Bát Trạch",
-    blurb: "Cung Phi của bạn và hướng nhà hợp hay không hợp.",
-    needs: "Ngày sinh, giới tính, nên có hướng nhà.",
-  },
-  WESTERN_ASTROLOGY: {
-    label: "Chiêm tinh phương Tây",
-    blurb: "Mặt Trời, Cung Mọc, các hành tinh và góc chiếu lúc bạn sinh.",
-    needs: "Ngày sinh, giờ sinh, nơi sinh.",
-  },
-};
-
-const MODES: { id: Mode; label: string; blurb: string; engines: EngineId[] }[] = [
-  {
-    id: "all",
-    label: "Xem tổng hợp",
-    blurb: "Bát Tự, Tử Vi, Thần số học và Tarot cùng luận, rồi gộp thành một bài.",
-    engines: MAIN_ENGINES,
-  },
-  { id: "one", label: "Xem một môn", blurb: "Đi sâu vào đúng một môn bạn tin.", engines: ["BAZI"] },
-  { id: "pick", label: "Tự chọn môn", blurb: "Ghép vài môn với nhau, ví dụ Bát Tự với Tarot.", engines: ["BAZI", "TAROT"] },
-];
-
 const INPUT = "w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900";
 const CARD = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:p-8";
-
-function choiceCard(selected: boolean) {
-  return `block cursor-pointer rounded-xl border p-4 transition-colors focus-within:ring-2 focus-within:ring-indigo-500 ${
-    selected
-      ? "border-slate-900 bg-slate-900 text-white"
-      : "border-slate-200 bg-white text-slate-800 hover:border-slate-400"
-  }`;
-}
 
 /**
  * The intake form: which systems, which topic, then only the personal details
@@ -150,10 +89,16 @@ function choiceCard(selected: boolean) {
  * Birth details are entered once and reused by every system. Required fields
  * use the browser's own validation, so what is missing is pointed at in place.
  */
-export function DecisionCenterForm() {
+export function DecisionCenterForm({
+  initialMode,
+  initialEngines,
+}: {
+  initialMode: Mode;
+  initialEngines: EngineId[];
+}) {
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>("all");
-  const [engines, setEngines] = useState<ReadonlySet<EngineId>>(new Set(MAIN_ENGINES));
+  const [mode, setMode] = useState<Mode>(initialMode);
+  const [engines, setEngines] = useState<ReadonlySet<EngineId>>(new Set(initialEngines));
   const [scenarioType, setScenarioType] = useState<SupportedScenarioType>("LIFE_READING");
   const [focusId, setFocusId] = useState("");
   const [question, setQuestion] = useState("");
@@ -177,7 +122,10 @@ export function DecisionCenterForm() {
   const [ichingUpperNumber, setIChingUpperNumber] = useState("");
   const [ichingLowerNumber, setIChingLowerNumber] = useState("");
 
-  const [submitting, setSubmitting] = useState(false);
+  const [running, setRunning] = useState(false);
+  // Stays true until the result page is on screen, so the form cannot be sent twice.
+  const [navigating, startNavigation] = useTransition();
+  const submitting = running || navigating;
   const [error, setError] = useState<string | null>(null);
 
   const province = provinceId === "" ? null : findVnProvince(provinceId);
@@ -223,13 +171,14 @@ export function DecisionCenterForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting) return;
     setError(null);
     if (engines.size === 0) {
       setError("Chọn ít nhất một môn ở bước 1.");
       return;
     }
 
-    setSubmitting(true);
+    setRunning(true);
     try {
       const focus = SCENARIO_META[scenarioType].focuses.find((f) => f.id === focusId) ?? null;
       const trimmedQuestion = question.trim();
@@ -294,7 +243,8 @@ export function DecisionCenterForm() {
             }
           : null,
       });
-      router.push(`/ket-qua/${result.calculationId}`);
+      rememberResult(result.calculationId, scenarioType);
+      startNavigation(() => router.push(`/ket-qua/${result.calculationId}`));
     } catch (err) {
       const { message, code, status } = describeApiError(err);
       pushLog({
@@ -313,7 +263,7 @@ export function DecisionCenterForm() {
           .join(" · "),
       );
     } finally {
-      setSubmitting(false);
+      setRunning(false);
     }
   }
 
@@ -335,12 +285,12 @@ export function DecisionCenterForm() {
               />
               <span className="flex justify-between gap-2 font-medium">
                 {option.label}
-                {selected && <span aria-hidden>✓</span>}
+                {selected && <span aria-hidden className="text-son">✓</span>}
               </span>
-              <span className={`mt-1 block text-sm ${selected ? "text-slate-200" : "text-slate-600"}`}>
+              <span className="mt-1 block text-sm text-slate-600">
                 {option.blurb}
               </span>
-              <span className={`mt-2 block text-xs ${selected ? "text-slate-300" : "text-slate-500"}`}>
+              <span className="mt-2 block text-xs text-slate-500">
                 {option.needs}
               </span>
             </label>
@@ -351,7 +301,7 @@ export function DecisionCenterForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="max-w-4xl space-y-6">
       <section className={CARD}>
         <fieldset>
           <legend className="mb-3 text-base font-semibold text-slate-900">1. Bạn muốn xem kiểu nào?</legend>
@@ -367,7 +317,7 @@ export function DecisionCenterForm() {
                   className="sr-only"
                 />
                 <span className="block font-medium">{item.label}</span>
-                <span className={`mt-1 block text-sm ${mode === item.id ? "text-slate-200" : "text-slate-600"}`}>
+                <span className="mt-1 block text-sm text-slate-600">
                   {item.blurb}
                 </span>
               </label>
@@ -406,7 +356,7 @@ export function DecisionCenterForm() {
 
       {needsDate && (
         <section className={CARD}>
-          <h2 className="mb-4 text-base font-semibold text-slate-900">3. Thông tin của bạn</h2>
+          <h2 className="mb-4 font-sans text-base font-semibold text-slate-900">3. Thông tin của bạn</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {has("NUMEROLOGY_PYTHAGOREAN") && (
               <label className="block text-sm">
@@ -558,7 +508,7 @@ export function DecisionCenterForm() {
 
       {hasSettings && (
         <section className={`${CARD} space-y-6`}>
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="font-sans text-base font-semibold text-slate-900">
             {needsDate ? "4" : "3"}. Rút bài và tùy chọn
           </h2>
 
@@ -711,11 +661,11 @@ export function DecisionCenterForm() {
         </div>
       )}
 
-      <div className="sticky bottom-0 -mx-4 border-t border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="sticky bottom-0 -mx-4 border-t border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur sm:mx-0 sm:px-0">
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-md bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-50"
+          className="w-full rounded-md bg-son px-4 py-3 text-sm font-semibold text-white hover:bg-son-dam disabled:opacity-50"
         >
           {submitting ? "Đang luận…" : "Xem luận giải"}
         </button>

@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import { LogViewer } from "@/components/LogViewer";
 
 export const metadata: Metadata = {
-  title: "Nhật ký · Destiny OS",
+  title: "Nhật ký",
   description: "Nhật ký các lệnh gọi API trong phiên làm việc này, để tự xem và sao chép khi báo lỗi.",
 };
 
 export default function NhatKyPage() {
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-5 px-4 py-8">
+    <div className="mx-auto w-full max-w-5xl space-y-5">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-slate-900">Nhật ký</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Nhật ký</h1>
         <p className="text-sm leading-relaxed text-slate-600">
           Mọi lệnh gọi tới hệ thống tính toán trong phiên này, kèm mã HTTP, thời lượng và nội dung
           lỗi đầy đủ. Bấm <span className="font-medium">Sao chép toàn bộ</span> để lấy một khối văn
@@ -25,11 +25,11 @@ export default function NhatKyPage() {
         nhìn được vào log của backend Java.
       */}
       <section className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600">
-        <h2 className="mb-1 text-xs font-semibold text-slate-700">Trang này thấy được gì</h2>
+        <h2 className="mb-1 font-sans text-sm font-semibold text-slate-700">Trang này thấy được gì</h2>
         <ul className="list-inside list-disc space-y-1">
           <li>
             <span className="font-medium">Thấy:</span> các lệnh gọi phát ra từ trình duyệt — chạy
-            một lần tính ở Trung tâm quyết định, lưu kết quả, tạo lại phần diễn giải.
+            một lần tính ở mục Xem luận giải, lưu kết quả, tạo lại phần diễn giải.
           </li>
           <li>
             <span className="font-medium">Không thấy:</span> các lệnh gọi do máy chủ Next thực

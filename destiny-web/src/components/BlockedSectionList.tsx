@@ -44,7 +44,7 @@ export function BlockedSectionList({ items }: { items: EvidenceDto[] }) {
               </p>
             )}
             {item.fact.researchId != null && (
-              <p className="mt-1 text-[11px] text-amber-700">
+              <p className="mt-1 text-xs text-amber-700">
                 Mã mục nghiên cứu trong tài liệu dự án:{" "}
                 <code className="font-mono">{String(item.fact.researchId)}</code>
               </p>

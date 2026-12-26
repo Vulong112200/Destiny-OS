@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Be_Vietnam_Pro, Geist_Mono } from "next/font/google";
+import { Be_Vietnam_Pro, Geist_Mono, Lora } from "next/font/google";
 import { Disclaimer } from "@/components/Disclaimer";
 import { NavLink } from "@/components/NavLink";
 import "./globals.css";
@@ -22,6 +22,14 @@ const sans = Be_Vietnam_Pro({
   display: "swap",
 });
 
+/** Headings. Covers Vietnamese, unlike most display serifs. */
+const lora = Lora({
+  variable: "--font-lora",
+  subsets: ["latin", "vietnamese"],
+  weight: ["500", "600", "700"],
+  display: "swap",
+});
+
 /** Kept for calculation ids and hashes, which are hex and never Vietnamese. */
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -30,40 +38,26 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Destiny OS",
-  description: "Nền tảng tính toán huyền học tất định và hỗ trợ ra quyết định theo kịch bản.",
+  title: { default: "Destiny OS", template: "%s · Destiny OS" },
+  description: "Xem Bát Tự, Tử Vi, Thần số học và Tarot cho một chuyện bạn đang cân nhắc.",
 };
 
-// UI_UX_VIETNAMESE_SPEC section 2's 13-item nav. Only 3 are backed by a
-// real API today (see docs/UI_UX_VIETNAMESE_SPEC.md and this session's
-// frontend plan) - the rest are named honestly as "Sắp ra mắt" rather than
-// linked to a page with nothing real behind it.
-const NAV_ITEMS: { href: string; label: string }[] = [
-  { href: "/", label: "Tổng quan" },
-  { href: "/trung-tam-quyet-dinh", label: "Trung tâm quyết định" },
-  { href: "/he-thong", label: "Hệ thống" },
+const NAV_ITEMS = [
+  { href: "/trung-tam-quyet-dinh", label: "Xem luận giải" },
   { href: "/lich-su", label: "Lịch sử" },
-  { href: "/nhat-ky", label: "Nhật ký" },
 ];
 
-const COMING_SOON_ITEMS = [
-  "Hồ sơ",
-  "Phương Đông",
-  "Phương Tây",
-  "Chu kỳ",
-  "Dòng thời gian",
-  "Tương hợp",
-  "Tarot",
-  "Kinh Dịch",
-  "Báo cáo",
-  "Cài đặt",
+/** Reference and diagnostic pages: reachable everywhere, but not what a visitor came for. */
+const FOOTER_ITEMS = [
+  { href: "/he-thong", label: "Hệ thống và phương pháp" },
+  { href: "/nhat-ky", label: "Nhật ký lỗi" },
 ];
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="vi"
-      className={`${sans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${sans.variable} ${lora.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-slate-50 font-sans text-slate-900">
         {/*
@@ -73,9 +67,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           that is what made "kéo xuống liên tục" feel like being stranded.
         */}
         <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
-          <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 sm:px-6 lg:px-10">
+          <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-3 sm:px-6 lg:px-10">
             <Link href="/" className="flex shrink-0 items-center gap-2 text-lg font-bold text-slate-900">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-sm font-bold text-white">
+              <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-lg bg-son text-sm font-bold text-white">
                 洛
               </span>
               Destiny OS
@@ -84,21 +78,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               {NAV_ITEMS.map((item) => (
                 <NavLink key={item.href} href={item.href} label={item.label} />
               ))}
-              <details className="relative">
-                <summary className="list-none cursor-pointer rounded-md px-3 py-2 text-sm font-medium text-slate-400 marker:content-none [&::-webkit-details-marker]:hidden">
-                  Sắp ra mắt ({COMING_SOON_ITEMS.length})
-                </summary>
-                <div className="absolute right-0 z-10 mt-1 w-48 rounded-lg border border-slate-200 bg-white p-2 shadow-lg">
-                  <p className="mb-1 px-2 text-xs text-slate-400">
-                    Chưa có hệ thống hỗ trợ phía sau
-                  </p>
-                  {COMING_SOON_ITEMS.map((label) => (
-                    <span key={label} className="block rounded-md px-2 py-1.5 text-sm text-slate-400">
-                      {label}
-                    </span>
-                  ))}
-                </div>
-              </details>
             </nav>
           </div>
         </header>
@@ -115,6 +94,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <footer className="border-t border-slate-200 bg-white">
+          <nav aria-label="Trang phụ" className="flex flex-wrap justify-center gap-x-6 gap-y-2 px-4 pt-6 text-sm">
+            {FOOTER_ITEMS.map((item) => (
+              <Link key={item.href} href={item.href} className="text-slate-600 underline-offset-4 hover:underline">
+                {item.label}
+              </Link>
+            ))}
+          </nav>
           <Disclaimer />
         </footer>
       </body>

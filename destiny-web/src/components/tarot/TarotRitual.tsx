@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import type { CSSProperties } from "react";
 import { LazyMotion, domAnimation, m, useReducedMotion } from "framer-motion";
 import { RotateCcw, Shuffle } from "lucide-react";
 import { TAROT_DECK_SIZE } from "@/lib/types";
@@ -117,39 +118,50 @@ export function TarotRitual({
               </div>
             </div>
 
-            <div className="space-y-2 rounded-md bg-slate-900/5 px-2 py-4">
-              {rows.map((row, rowIndex) => (
-                <div
-                  key={rowIndex}
-                  className="flex justify-center pr-[26%]"
-                  role="group"
-                  aria-label={`Cung bài ${rowIndex + 1} trên ${ROWS}`}
-                >
-                  {row.map((slot, i) => {
-                    const order = picked.indexOf(slot);
-                    const isPicked = order >= 0;
-                    return (
-                      <FannedCard
-                        key={slot}
-                        slot={slot}
-                        indexInRow={i}
-                        order={order}
-                        isPicked={isPicked}
-                        disabled={disabled || (full && !isPicked)}
-                        reduce={Boolean(reduce)}
-                        onPick={() => toggle(slot)}
-                      />
-                    );
-                  })}
-                </div>
-              ))}
+            {/*
+              Every card sits in an equal flex cell narrower than the card, so the
+              gap between cards is always positive and even. `min-w` keeps that gap
+              at 20px or more; below that width the fan scrolls sideways.
+            */}
+            <div
+              className="overflow-x-auto rounded-md bg-slate-900/5"
+              style={{ "--la": "clamp(2.25rem, 5vw, 3.5rem)" } as CSSProperties}
+            >
+              <div className="mx-auto min-w-[36rem] max-w-4xl space-y-2 px-3 pt-8 pb-4">
+                {rows.map((row, rowIndex) => (
+                  <div
+                    key={rowIndex}
+                    className="flex pr-[var(--la)]"
+                    role="group"
+                    aria-label={`Cung bài ${rowIndex + 1} trên ${ROWS}`}
+                  >
+                    {row.map((slot, i) => {
+                      const order = picked.indexOf(slot);
+                      const isPicked = order >= 0;
+                      return (
+                        <div key={slot} className="min-w-0 flex-1">
+                          <FannedCard
+                            slot={slot}
+                            indexInRow={i}
+                            order={order}
+                            isPicked={isPicked}
+                            disabled={disabled || (full && !isPicked)}
+                            reduce={Boolean(reduce)}
+                            onPick={() => toggle(slot)}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
             </div>
 
             {picked.length > 0 && (
               <PickedTray picked={picked} onRemove={toggle} disabled={disabled} />
             )}
 
-            <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+            <p className="mt-3 text-xs leading-relaxed text-slate-500">
               Bộ bài đã được xào trước khi úp, nên{" "}
               <strong>không ai biết lá nào nằm ở đâu</strong> — kể cả bạn và kể cả hệ thống, cho
               tới khi lật. Mức ngẫu nhiên đúng bằng khi để hệ thống tự bốc; khác biệt duy nhất là{" "}
@@ -187,7 +199,7 @@ function IdleDeck({ onShuffle, disabled }: { onShuffle: () => void; disabled: bo
         <Shuffle aria-hidden className="h-4 w-4" />
         Xào bài
       </button>
-      <p className="max-w-md text-center text-[11px] leading-relaxed text-slate-500">
+      <p className="max-w-md text-center text-xs leading-relaxed text-slate-500">
         Bấm để xào bộ 78 lá rồi trải úp. Bạn sẽ tự chọn lá — hệ thống không biết trước lá nào nằm
         ở đâu, và bạn cũng vậy.
       </p>
@@ -224,7 +236,7 @@ function ShufflingDeck() {
 /**
  * Một lá trong quạt.
  *
- * <p>Các lá chồng lên nhau khoảng 52% bề ngang và nghiêng dần theo vị trí
+ * <p>Các lá chồng lên nhau và nghiêng dần theo vị trí
  * trong cung — dáng một tay chia bài trải ra mặt bàn.
  *
  * <p>Ba cung 26 lá thay vì một quạt 78 lá là lựa chọn có lý do: ở 78 lá thì
@@ -259,7 +271,7 @@ function FannedCard({
       aria-pressed={isPicked}
       aria-label={isPicked ? `Lá ở ô ${slot}, đã chọn, thứ ${order + 1}` : `Lá ở ô ${slot}`}
       title={isPicked ? `Lá thứ ${order + 1}` : `Ô ${slot}`}
-      className="relative -mr-[6.5%] w-[clamp(1.5rem,3.2vw,2.4rem)] shrink-0 rounded focus:z-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed"
+      className="relative block w-[var(--la)] rounded focus:z-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed"
       style={{ rotate: `${tilt}deg`, zIndex: isPicked ? 25 : indexInRow }}
       initial={reduce ? false : { opacity: 0, y: 24 }}
       animate={{ opacity: disabled && !isPicked ? 0.4 : 1, y: isPicked ? lift - 14 : lift }}
@@ -302,7 +314,7 @@ function PickedTray({
 }) {
   return (
     <div className="mt-3 rounded-md border border-slate-200 bg-white p-2">
-      <p className="mb-2 text-[11px] font-medium text-slate-600">
+      <p className="mb-2 text-xs font-medium text-slate-600">
         Đã chọn, theo thứ tự bốc — thứ tự này quyết định lá nào vào vị trí nào của kiểu trải
       </p>
       <ul className="flex flex-wrap gap-2">

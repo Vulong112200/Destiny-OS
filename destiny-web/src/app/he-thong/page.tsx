@@ -11,7 +11,7 @@ import {
 import { LabeledBadge } from "@/components/LabeledBadge";
 
 export const metadata: Metadata = {
-  title: "Hệ thống · Destiny OS",
+  title: "Hệ thống",
   description: "Chín hệ thống trong đặc tả, hệ nào chạy được, hệ nào còn chờ, và vì sao.",
 };
 
@@ -37,9 +37,9 @@ export default async function HeThongPage() {
   const byStatus = groupByStatus(methodologies);
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-8 px-4 py-8">
+    <div className="mx-auto w-full max-w-5xl space-y-8">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-slate-900">Hệ thống</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Hệ thống</h1>
         <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
           Đặc tả của Destiny OS nêu <strong>9 hệ thống</strong>. Bảy hệ đã có engine và chạy được;
           hai hệ chưa. Trang này nói rõ hệ nào là hệ nào, và hệ chưa chạy thì còn vướng gì — thay vì
@@ -59,7 +59,7 @@ export default async function HeThongPage() {
             <dt className="text-xs text-slate-500">Có engine trong code</dt>
             <dd className="text-2xl font-semibold text-slate-900">{RUNNABLE_SYSTEMS.length}</dd>
             <p className="mt-1 text-xs text-slate-500">
-              đều có ô chọn ở Trung tâm quyết định
+              đều có ô chọn ở mục Xem luận giải
             </p>
           </div>
           <div>
@@ -120,13 +120,13 @@ export default async function HeThongPage() {
                       <span className="text-sm font-medium text-slate-800">{m.displayNameVi}</span>
                       {m.status && <LabeledBadge value={m.status} />}
                       {m.version && (
-                        <span className="text-[11px] text-slate-400">phiên bản {m.version}</span>
+                        <span className="text-xs text-slate-500">phiên bản {m.version}</span>
                       )}
                     </div>
                     {m.school && <p className="mt-0.5 text-xs text-slate-600">Trường phái: {m.school}</p>}
                     {m.notes && <p className="mt-0.5 text-xs text-slate-500">{m.notes}</p>}
                     {m.researchIds.length > 0 && (
-                      <p className="mt-0.5 text-[11px] text-slate-400">
+                      <p className="mt-0.5 text-xs text-slate-500">
                         Mã mục nghiên cứu liên quan: {m.researchIds.join(", ")}
                       </p>
                     )}
@@ -141,7 +141,7 @@ export default async function HeThongPage() {
       <p className="text-sm text-slate-600">
         Muốn chạy thử thì sang{" "}
         <Link href="/trung-tam-quyet-dinh" className="font-medium underline underline-offset-2">
-          Trung tâm quyết định
+          Xem luận giải
         </Link>
         .
       </p>
@@ -159,14 +159,14 @@ function SystemCard({ system, available }: { system: SystemEntry; available: boo
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-sm font-semibold text-slate-900">{system.nameVi}</h3>
         <span
-          className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+          className={`rounded-full px-2 py-0.5 text-xs font-medium ${
             available ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"
           }`}
         >
           {available ? "Chạy được" : "Chưa có engine"}
         </span>
         {system.formToggle && (
-          <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-medium text-indigo-800">
+          <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800">
             Có ô chọn ở form
           </span>
         )}

@@ -29,9 +29,9 @@ export async function NarrativePanel({ calculationId }: { calculationId: string 
     return (
       <section
         id="dien-giai"
-        className="scroll-mt-20 rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600"
+        className="scroll-mt-20 rounded-2xl border border-slate-200 bg-white p-6 lg:p-8 text-sm text-slate-600"
       >
-        <h2 className="mb-1 text-sm font-medium text-slate-700">Tổng luận</h2>
+        <h2 className="mb-1 text-2xl font-semibold text-slate-900">Tổng luận</h2>
         <p>
           Chưa viết được tổng luận cho lần này. Lời luận của từng môn bên dưới vẫn đầy đủ.
         </p>
@@ -47,11 +47,11 @@ export async function NarrativePanel({ calculationId }: { calculationId: string 
   return (
     <section
       id="dien-giai"
-      className="scroll-mt-20 rounded-xl border border-indigo-200 bg-indigo-50 p-6 shadow-sm"
+      className="scroll-mt-20 rounded-2xl border border-indigo-200 bg-indigo-50 p-6 lg:p-8 shadow-sm"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-medium text-indigo-700">Tổng luận</h2>
-        <span className="text-xs text-indigo-500">
+        <h2 className="text-2xl font-semibold text-slate-900">Tổng luận</h2>
+        <span className="text-xs text-slate-600">
           Nguồn diễn giải: <LabeledBadge value={narrative.source} />
           {narrative.model && <span className="ml-1">· {narrative.model}</span>}
         </span>
@@ -93,10 +93,10 @@ export function NarrativePanelSkeleton() {
   return (
     <section
       id="dien-giai"
-      className="scroll-mt-20 rounded-xl border border-indigo-200 bg-indigo-50 p-6"
+      className="scroll-mt-20 rounded-2xl border border-indigo-200 bg-indigo-50 p-6 lg:p-8"
       aria-busy="true"
     >
-      <h2 className="text-sm font-medium text-indigo-700">Tổng luận</h2>
+      <h2 className="text-2xl font-semibold text-slate-900">Tổng luận</h2>
       <p className="mt-2 text-sm text-indigo-600">
         Đang viết tổng luận. Lời luận của từng môn bên dưới đã sẵn sàng, bạn cứ đọc trước.
       </p>

@@ -70,7 +70,7 @@ export function ReadingSections({
           <details key={i} open={startsOpen(evidence.engine, section, i)} className="group py-4">
             <summary className="flex cursor-pointer list-none items-baseline justify-between gap-3 text-lg font-semibold text-slate-900">
               {section.title}
-              <span aria-hidden className="shrink-0 text-slate-400 transition-transform group-open:rotate-90">
+              <span aria-hidden className="shrink-0 text-slate-500 transition-transform group-open:rotate-90">
                 ›
               </span>
             </summary>

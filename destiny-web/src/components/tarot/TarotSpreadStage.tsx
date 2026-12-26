@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { LazyMotion, domAnimation, m, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
+import { MotionScope } from "@/components/MotionScope";
 import { TarotCard, TarotTile } from "@/components/TarotCard";
 import { TarotBackDefs } from "@/components/icons/TarotCardBack";
 import { tarotCardNameVi } from "@/lib/tarotCards";
@@ -83,7 +84,7 @@ export function TarotSpreadStage({
   // cho vị trí, nên xếp nó thành một hình gì đó sẽ ngầm nói ngược lại.
   if (slots === null || slots.length < draws.length) {
     return (
-      <LazyMotion features={domAnimation} strict>
+      <MotionScope>
         <TarotBackDefs />
         <div className="flex flex-wrap justify-center gap-6">
           {draws.map((d, i) => (
@@ -102,7 +103,7 @@ export function TarotSpreadStage({
             </Entering>
           ))}
         </div>
-      </LazyMotion>
+      </MotionScope>
     );
   }
 
@@ -119,7 +120,7 @@ export function TarotSpreadStage({
   };
 
   return (
-    <LazyMotion features={domAnimation} strict>
+    <MotionScope>
       <TarotBackDefs />
       <div
         className="@container relative mx-auto w-full max-w-3xl"
@@ -157,7 +158,7 @@ export function TarotSpreadStage({
       </div>
 
       <SpreadLegend draws={draws} revealed={revealed} />
-    </LazyMotion>
+    </MotionScope>
   );
 }
 
@@ -201,7 +202,7 @@ function SpreadLegend({
               </span>
               {daLat ? (
                 <>
-                  <span className="text-slate-400"> — </span>
+                  <span className="text-slate-500"> — </span>
                   <span className="text-slate-800">
                     {tarotCardNameVi(d.cardId, d.cardName)}
                   </span>
@@ -213,7 +214,7 @@ function SpreadLegend({
                   )}
                 </>
               ) : (
-                <span className="text-slate-400"> — chưa lật</span>
+                <span className="text-slate-500"> — chưa lật</span>
               )}
             </span>
           </li>
@@ -234,7 +235,7 @@ function Entering({
 }) {
   return (
     <m.div
-      initial={reduce ? false : { opacity: 0, y: 18, scale: 0.9 }}
+      initial={{ opacity: 0, y: 18, scale: 0.9 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 240, damping: 24, delay: index * 0.08 }}
     >

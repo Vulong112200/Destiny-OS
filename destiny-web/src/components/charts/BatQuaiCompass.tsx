@@ -89,7 +89,7 @@ export function BatQuaiCompass({
             />
           )}
 
-          <circle cx={c} cy={c} r={rInner} fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
+          <circle cx={c} cy={c} r={rInner} fill="#ffffff" stroke="var(--color-slate-300)" strokeWidth="1" />
           <text
             x={c}
             y={c - 6}
@@ -139,14 +139,14 @@ export function BatQuaiCompass({
               <span className="text-slate-700">Hướng bạn đang xét</span>
             </div>
           )}
-          <p className="pt-1 text-[11px] leading-relaxed text-slate-500">
+          <p className="pt-1 text-xs leading-relaxed text-slate-500">
             Đơn vị: mỗi cung là một hướng 45 độ. Thứ tự là thứ tự la bàn, không phải thứ tự tốt
             xấu — xếp hạng nằm ở tên du niên.
           </p>
         </dl>
       </div>
 
-      <p className="mt-1 text-[11px] text-slate-400">
+      <p className="mt-1 text-xs text-slate-500">
         Phương pháp: Bát Trạch (Bát Biến Du Niên), bảng hướng suy từ quy tắc đổi hào — xem mục
         nghiên cứu R7 trong tài liệu dự án. Đây là tín hiệu theo truyền thống, không phải một
         khẳng định đã được khoa học kiểm chứng.
@@ -209,9 +209,9 @@ function Needle({ cx, cy, angle, radius }: { cx: number; cy: number; angle: numb
   const [x, y] = polar(cx, cy, radius, angle);
   return (
     <g>
-      <line x1={cx} y1={cy} x2={x} y2={y} stroke="#0f172a" strokeWidth="2" />
-      <circle cx={x} cy={y} r="5" fill="#0f172a" />
-      <circle cx={cx} cy={cy} r="3.5" fill="#0f172a" />
+      <line x1={cx} y1={cy} x2={x} y2={y} stroke="var(--color-slate-900)" strokeWidth="2" />
+      <circle cx={x} cy={y} r="5" fill="var(--color-slate-900)" />
+      <circle cx={cx} cy={cy} r="3.5" fill="var(--color-slate-900)" />
     </g>
   );
 }

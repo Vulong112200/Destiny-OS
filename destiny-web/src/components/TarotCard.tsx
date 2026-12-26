@@ -172,7 +172,7 @@ export function TarotCard({
           className={
             positionHasMeaning
               ? "text-xs font-medium uppercase tracking-wide text-slate-500"
-              : "text-xs text-slate-400"
+              : "text-xs text-slate-500"
           }
         >
           {positionLabel}
@@ -197,7 +197,7 @@ export function TarotCard({
             người để máy bốc nhìn thấy y hệt nhau.
           */}
           {pickedByQuerent && deckSlot !== undefined && (
-            <p className="text-[11px] text-indigo-600">Lá bạn đã chọn (ô {deckSlot})</p>
+            <p className="text-xs text-indigo-600">Lá bạn đã chọn (ô {deckSlot})</p>
           )}
         </div>
       )}

@@ -114,7 +114,7 @@ export function BaziChartCard({
   return (
     <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">☯ Lá số Tứ Trụ (Bát Tự)</h2>
+        <h2 className="text-lg font-semibold text-slate-900">Lá số Tứ Trụ (Bát Tự)</h2>
         <p className="mt-1 text-xs text-slate-500">
           Bảng số liệu đằng sau lời luận Bát Tự ở trên.
         </p>
@@ -189,7 +189,7 @@ export function BaziChartCard({
               {pillars.map(({ position, fact }) => (
                 <td key={position} className="py-2 text-slate-700">
                   {label(labels, "FiveElement", fact!.stemElement)}
-                  <span className="text-slate-400"> · </span>
+                  <span className="text-slate-500"> · </span>
                   {label(labels, "FiveElement", fact!.branchElement)}
                   <span className="ml-1 text-xs text-slate-500">
                     ({label(labels, "YinYang", fact!.stemPolarity)})
@@ -269,7 +269,7 @@ export function BaziChartCard({
               labels={labels}
             />
           </div>
-          <p className="mb-2 text-center text-[11px] text-slate-400">
+          <p className="mb-2 text-center text-xs text-slate-500">
             Đơn vị: số lần xuất hiện. Vòng ngoài là quan hệ tương sinh, đường đứt bên trong là
             tương khắc. Diện tích hình tròn tỉ lệ với số đếm.
           </p>

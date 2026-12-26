@@ -4,6 +4,29 @@ import { EngineName, EngineNameList } from "./EngineName";
 import { LabeledBadge } from "./LabeledBadge";
 import { RetentionNotice } from "./RetentionNotice";
 
+interface PageSection {
+  id: string;
+  label: string;
+}
+
+/** Jump links, shown in the rail on wide screens and in a fold under the hero on narrow ones. */
+export function SectionLinks({ sections }: { sections: PageSection[] }) {
+  return (
+    <ul className="space-y-0.5 text-sm">
+      {sections.map((s) => (
+        <li key={s.id}>
+          <a
+            href={`#${s.id}`}
+            className="block rounded-md px-2 py-1.5 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+          >
+            {s.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
  * Everything about a result that is *not* the reading: how long it will be
  * kept, which engines ran, and the identifiers needed to look it up again.
@@ -23,7 +46,7 @@ export function ResultSidebar({
 }: {
   result: ScenarioRunResponse;
   /** Anchor targets rendered as a jump list; `id` must match a section's DOM id. */
-  sections: { id: string; label: string }[];
+  sections: PageSection[];
   /**
    * Vietnamese labels from `GET /api/v1/labels`.
    *
@@ -46,28 +69,15 @@ export function ResultSidebar({
         />
       )}
 
-      {sections.length > 0 && (
-        <nav className="rounded-xl border border-slate-200 bg-white p-4">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Trong trang này
-          </h2>
-          <ul className="space-y-0.5 text-sm">
-            {sections.map((s) => (
-              <li key={s.id}>
-                <a
-                  href={`#${s.id}`}
-                  className="block rounded-md px-2 py-1.5 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-                >
-                  {s.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+      <nav aria-label="Trong trang này" className="hidden rounded-xl border border-slate-200 bg-white p-4 lg:block">
+        <h2 className="mb-2 font-sans text-xs font-semibold uppercase tracking-wide text-slate-500">
+          Trong trang này
+        </h2>
+        <SectionLinks sections={sections} />
+      </nav>
 
       <section className="rounded-xl border border-slate-200 bg-white p-4">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <h2 className="mb-2 font-sans text-xs font-semibold uppercase tracking-wide text-slate-500">
           Hệ thống đã chạy ({ranCount})
         </h2>
         <ul className="space-y-1.5">
@@ -91,19 +101,19 @@ export function ResultSidebar({
       </section>
 
       <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <h2 className="mb-2 font-sans text-xs font-semibold uppercase tracking-wide text-slate-500">
           Truy vết
         </h2>
         <dl className="space-y-2">
           <div>
             <dt className="text-slate-500">Mã lần tính</dt>
-            <dd className="mt-0.5 font-mono text-[11px] break-all text-slate-700">
+            <dd className="mt-0.5 font-mono text-xs break-all text-slate-700">
               {result.calculationId}
             </dd>
           </div>
           <div>
             <dt className="text-slate-500">Mã xác thực kết quả</dt>
-            <dd className="mt-0.5 font-mono text-[11px] break-all text-slate-700">
+            <dd className="mt-0.5 font-mono text-xs break-all text-slate-700">
               {result.resultHash}
             </dd>
           </div>
@@ -117,7 +127,8 @@ export function ResultSidebar({
           )}
         </dl>
         <p className="mt-3 border-t border-slate-200 pt-2">
-          Lưu mã lần tính để tra cứu lại ở mục <span className="font-medium">Lịch sử</span>.
+          Dùng mã lần tính để mở lại kết quả này trên máy khác, ở mục{" "}
+          <span className="font-medium">Lịch sử</span>.
         </p>
       </section>
     </aside>

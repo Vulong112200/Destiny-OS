@@ -41,6 +41,11 @@ import { ZiweiChartCard } from "./ZiweiChartCard";
  * thành tên kỹ thuật, không được biến thành khoảng trắng.
  */
 
+/** Tarot draws its cards at the top of the page, so a Tarot-only run has nothing to chart. */
+export function hasChartData(result: ScenarioRunResponse): boolean {
+  return result.evidence.some((e) => e.engine !== "TAROT");
+}
+
 export function ResultView({
   result,
   labels = {},
@@ -85,7 +90,7 @@ export function ResultView({
               ? "Điểm cần lưu ý: bằng chứng không thống nhất"
               : "Điểm khác biệt giữa các phương pháp"}
           </h2>
-          <div className="grid gap-3 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
             {result.fusion.conflicts.map((conflict, i) => (
               <div key={i} className="rounded-lg border border-rose-200 bg-rose-50 p-4">
                 <div className="mb-1 flex flex-wrap items-center gap-2">
@@ -113,18 +118,20 @@ export function ResultView({
         because these are reference panels a user compares against each other
         - stacking them was most of the scrolling this page used to demand.
       */}
-      <section id="du-lieu" className="scroll-mt-20 space-y-4">
-        <h2 className="text-lg font-semibold text-slate-900">Dữ liệu tính toán</h2>
-        {/* Bát Tự is a wide four-pillar table; it gets its own full-width row. */}
-        <BaziChartCard evidence={result.evidence} labels={labels} />
-        <ZiweiChartCard evidence={result.evidence} />
-        <div className="grid gap-4 xl:grid-cols-2">
-          <NumerologyResultCard evidence={result.evidence} labels={labels} />
-          <BatTrachCard evidence={result.evidence} labels={labels} />
-          <AstrologyChartCard evidence={result.evidence} labels={labels} />
-          <IChingChartCard evidence={result.evidence} labels={labels} />
-        </div>
-      </section>
+      {hasChartData(result) && (
+        <section id="du-lieu" className="scroll-mt-20 space-y-4">
+          <h2 className="text-lg font-semibold text-slate-900">Dữ liệu tính toán</h2>
+          {/* Bát Tự is a wide four-pillar table; it gets its own full-width row. */}
+          <BaziChartCard evidence={result.evidence} labels={labels} />
+          <ZiweiChartCard evidence={result.evidence} />
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+            <NumerologyResultCard evidence={result.evidence} labels={labels} />
+            <BatTrachCard evidence={result.evidence} labels={labels} />
+            <AstrologyChartCard evidence={result.evidence} labels={labels} />
+            <IChingChartCard evidence={result.evidence} labels={labels} />
+          </div>
+        </section>
+      )}
 
       <section id="bang-chung" className="scroll-mt-20 space-y-3">
         <h2 className="text-lg font-semibold text-slate-900">Vì sao có kết quả này?</h2>
@@ -132,7 +139,7 @@ export function ResultView({
           <summary className="cursor-pointer text-sm font-semibold text-slate-900">
             Toàn bộ bằng chứng ({result.evidence.filter((ev) => !ev.ruleId.endsWith("_READING")).length})
           </summary>
-          <div className="mt-4 grid gap-3 xl:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-3 xl:grid-cols-2">
             {result.evidence.filter((ev) => !ev.ruleId.endsWith("_READING")).map((ev) => (
               <div key={ev.evidenceId} className="rounded-md bg-slate-50 p-3 text-sm">
                 <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
@@ -150,13 +157,13 @@ export function ResultView({
                     đọc). Ghi rõ nó là mã kỹ thuật, thay vì in trần ra như thể
                     một từ tiếng Việt vừa bị quên dịch.
                   */}
-                  <span className="text-slate-400">
+                  <span className="text-slate-500">
                     · mã kỹ thuật{" "}
                     <code className="font-mono">{ev.ruleId}</code> (phiên bản {ev.ruleVersion})
                   </span>
                 </div>
                 <RawFactDetails fact={ev.fact} labels={labels} />
-                {ev.source && <p className="mt-1 text-xs text-slate-400">Nguồn: {ev.source}</p>}
+                {ev.source && <p className="mt-1 text-xs text-slate-500">Nguồn: {ev.source}</p>}
               </div>
             ))}
           </div>

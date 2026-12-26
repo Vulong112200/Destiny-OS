@@ -75,7 +75,7 @@ export function LogViewer() {
     <div className="space-y-4">
       {latestCalculationId && (
         <section className="rounded-xl border border-slate-200 bg-white p-4">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <h2 className="font-sans text-xs font-semibold uppercase tracking-wide text-slate-500">
             Mã lần tính gần nhất
           </h2>
           <p className="mt-1 break-all font-mono text-sm text-slate-800">{latestCalculationId}</p>
@@ -141,14 +141,14 @@ export function LogViewer() {
             autoFocus
             onFocus={(e) => e.currentTarget.select()}
             value={copyFallback}
-            className="h-48 w-full rounded border border-amber-200 bg-white p-2 font-mono text-[11px]"
+            className="h-48 w-full rounded border border-amber-200 bg-white p-2 font-mono text-xs"
           />
         </div>
       )}
 
       {entries.length === 0 ? (
         <p className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
-          Chưa có gì được ghi trong phiên này. Hãy chạy một lần tính ở Trung tâm quyết định rồi
+          Chưa có gì được ghi trong phiên này. Hãy chạy một lần tính ở mục Xem luận giải rồi
           quay lại đây.
         </p>
       ) : filtered.length === 0 ? (
@@ -179,12 +179,12 @@ function LogRow({ entry }: { entry: LogEntry }) {
         onClick={() => setOpen((v) => !v)}
         className="flex w-full flex-wrap items-center gap-2 px-3 py-2 text-left text-xs"
       >
-        <span className="font-mono text-slate-400">{shortTime(entry.at)}</span>
+        <span className="font-mono text-slate-500">{shortTime(entry.at)}</span>
         <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ${meta.className}`}>
           <Icon aria-hidden className="h-3 w-3" />
           {meta.labelVi}
         </span>
-        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">
+        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">
           {entry.origin === "server" ? "máy chủ" : "trình duyệt"}
         </span>
         {entry.method && <span className="font-mono text-slate-500">{entry.method}</span>}
@@ -196,7 +196,7 @@ function LogRow({ entry }: { entry: LogEntry }) {
           <span className="tabular-nums text-slate-500">{Math.round(entry.durationMs)}ms</span>
         )}
         {entry.code && (
-          <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-700">
+          <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700">
             {entry.code}
           </span>
         )}
@@ -207,12 +207,12 @@ function LogRow({ entry }: { entry: LogEntry }) {
         <div className="border-t border-slate-100 px-3 py-2 text-xs">
           <p className="text-slate-700">{entry.message}</p>
           {entry.calculationId && (
-            <p className="mt-1 break-all font-mono text-[11px] text-slate-600">
+            <p className="mt-1 break-all font-mono text-xs text-slate-600">
               Mã lần tính: {entry.calculationId}
             </p>
           )}
           {hasDetail && (
-            <pre className="mt-1 overflow-auto rounded bg-slate-50 p-2 font-mono text-[11px] text-slate-600">
+            <pre className="mt-1 overflow-auto rounded bg-slate-50 p-2 font-mono text-xs text-slate-600">
               {JSON.stringify(entry.detail, null, 2)}
             </pre>
           )}

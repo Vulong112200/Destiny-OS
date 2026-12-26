@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { fetchLabels, findCalculation } from "@/lib/api";
 import { engineName } from "@/lib/labels";
@@ -6,8 +7,8 @@ import { asSupportedScenario } from "@/lib/scenarioMeta";
 import { NarrativePanel, NarrativePanelSkeleton } from "@/components/NarrativePanel";
 import { isSingleReading, readingsOf } from "@/components/ReadingSections";
 import { ResultHero } from "@/components/ResultHero";
-import { ResultSidebar } from "@/components/ResultSidebar";
-import { ResultView } from "@/components/ResultView";
+import { ResultSidebar, SectionLinks } from "@/components/ResultSidebar";
+import { hasChartData, ResultView } from "@/components/ResultView";
 
 /**
  * Hạn thực thi của route này, tính bằng giây.
@@ -27,6 +28,8 @@ import { ResultView } from "@/components/ResultView";
  * chỉ biết trả về 504.
  */
 export const maxDuration = 90;
+
+export const metadata: Metadata = { title: "Kết quả" };
 
 export default async function ResultPage({
   params,
@@ -53,7 +56,7 @@ export default async function ResultPage({
           kết quả nào được tạo ra để thay thế.
         </p>
         <Link href="/trung-tam-quyet-dinh" className="font-medium underline">
-          Quay lại Trung tâm quyết định
+          Xem luận giải mới
         </Link>
       </div>
     );
@@ -72,20 +75,26 @@ export default async function ResultPage({
     ...(!isSingleReading(result) && result.fusion && result.fusion.conflicts.length > 0
       ? [{ id: "mau-thuan", label: "Điểm khác biệt" }]
       : []),
-    { id: "du-lieu", label: "Dữ liệu tính toán" },
+    ...(hasChartData(result) ? [{ id: "du-lieu", label: "Dữ liệu tính toán" }] : []),
     { id: "bang-chung", label: "Vì sao có kết quả này?" },
   ];
 
   return (
     <div className="space-y-6">
       <ResultHero result={result} scenario={scenario} />
+      <details className="rounded-xl border border-slate-200 bg-white px-4 py-3 lg:hidden">
+        <summary className="cursor-pointer text-sm font-semibold text-slate-900">Trong trang này</summary>
+        <nav aria-label="Trong trang này" className="mt-2">
+          <SectionLinks sections={sections} />
+        </nav>
+      </details>
       {/*
         Two columns from `lg` up: the reading in the main column, and the
         reference material (retention, engines, ids, jump links) in a sticky
         rail beside it. Below `lg` the rail stacks under the content, which is
         the right order on a phone - the answer before the housekeeping.
       */}
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8">
         <div className="min-w-0">
           <ResultView
             result={result}

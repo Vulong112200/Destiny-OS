@@ -2,6 +2,7 @@
 
 @theme inline {
   --font-sans: var(--font-be-vietnam);
+  --font-display: var(--font-lora);
   --font-mono: var(--font-geist-mono);
 
   /*
@@ -34,6 +35,55 @@
   /* Mặt lưng lá bài: gold on navy, defined once. */
   --color-la-vien: #d4af37;
   --color-la-nen: #0f172a;
+}
+
+/*
+ * Giấy ấm, mực, son.
+ *
+ * `slate` and `indigo` are redefined here, so every existing class follows:
+ * slate-* is warm paper (50) to ink (900), indigo-* is bronze. slate-500 is the
+ * lightest shade that passes 4.5:1 as text on both white and slate-100; use
+ * 400 and below for borders and decoration only.
+ *
+ * Son (vermilion) marks the main action and the current choice. It never means
+ * "bad": unfavourable results stay rose and always carry a written label.
+ */
+@theme {
+  --color-slate-50: #faf6ee;
+  --color-slate-100: #f1eadc;
+  --color-slate-200: #e3d9c6;
+  --color-slate-300: #cdbfa6;
+  --color-slate-400: #a39378;
+  --color-slate-500: #6b5f4d;
+  --color-slate-600: #574c3c;
+  --color-slate-700: #433a2e;
+  --color-slate-800: #2f2820;
+  --color-slate-900: #211b15;
+
+  --color-indigo-50: #fcf6e8;
+  --color-indigo-100: #f5e9cb;
+  --color-indigo-200: #e6d2a0;
+  --color-indigo-300: #d3b673;
+  --color-indigo-500: #a27a2c;
+  --color-indigo-600: #86611e;
+  --color-indigo-700: #70501a;
+  --color-indigo-800: #5c4115;
+
+  --color-son: #a8321f;
+  --color-son-dam: #8c2717;
+  --color-son-nhat: #fbeee9;
+}
+
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-lora), serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-slate-900);
+    outline-offset: 2px;
+  }
 }
 
 /*

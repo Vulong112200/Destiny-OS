@@ -3,6 +3,13 @@
 import type { SupportedScenarioType } from "@/lib/types";
 import { SCENARIO_META, SCENARIO_ORDER } from "@/lib/scenarioMeta";
 
+/** A selectable card wrapping a visually hidden radio or checkbox; the ring is its keyboard focus. */
+export function choiceCard(selected: boolean) {
+  return `relative block cursor-pointer rounded-xl border p-4 text-slate-900 transition-colors has-focus-visible:ring-2 has-focus-visible:ring-slate-900 has-focus-visible:ring-offset-2 ${
+    selected ? "border-son bg-son-nhat" : "border-slate-200 bg-white hover:border-slate-400"
+  }`;
+}
+
 /**
  * Topic, focus and question. Focus and question change no calculation: they
  * tell the written synthesis what the user actually wants answered.
@@ -55,11 +62,7 @@ export function ScenarioPicker({
             return (
               <label
                 key={type}
-                className={`cursor-pointer rounded-xl border p-4 transition-colors ${
-                  selected
-                    ? "border-slate-900 bg-slate-900 text-white"
-                    : "border-slate-200 bg-white text-slate-800 hover:border-slate-400"
-                }`}
+                className={choiceCard(selected)}
               >
                 <input
                   type="radio"
@@ -70,9 +73,7 @@ export function ScenarioPicker({
                   className="sr-only"
                 />
                 <span className="block font-medium">{item.labelVi}</span>
-                <span
-                  className={`mt-1 block text-xs ${selected ? "text-slate-300" : "text-slate-500"}`}
-                >
+                <span className="mt-1 block text-sm text-slate-600">
                   {item.blurb}
                 </span>
               </label>
@@ -104,7 +105,7 @@ export function ScenarioPicker({
                 aria-pressed={selected}
                 className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
                   selected
-                    ? "border-slate-900 bg-slate-900 text-white"
+                    ? "border-son bg-son-nhat text-slate-900"
                     : "border-slate-300 bg-white text-slate-700 hover:border-slate-500"
                 }`}
               >
@@ -118,7 +119,7 @@ export function ScenarioPicker({
         <label className="block">
           <span className="mb-1 block text-sm text-slate-600">
             Câu hỏi của bạn{" "}
-            <span className="text-slate-400">(không bắt buộc, nhưng nên có)</span>
+            <span className="text-slate-500">(không bắt buộc, nhưng nên có)</span>
           </span>
           <textarea
             value={question}

@@ -44,11 +44,9 @@ export function ResultHero({
           </div>
 
           {context?.question ? (
-            <blockquote className="mt-4 border-l-4 border-slate-300 pl-4">
-              <p className="text-xl leading-snug font-medium text-slate-900 lg:text-2xl">
-                “{context.question}”
-              </p>
-            </blockquote>
+            <h1 className="mt-4 text-xl leading-snug font-semibold text-slate-900 lg:text-2xl">
+              “{context.question}”
+            </h1>
           ) : (
             <h1 className="mt-4 text-xl font-bold text-slate-900 lg:text-2xl">
               Kết quả — {scenarioLabel}

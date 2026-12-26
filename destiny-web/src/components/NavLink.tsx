@@ -17,18 +17,15 @@ export function NavLink({ href, label }: { href: string; label: string }) {
   // concerned - a user who lands on /ket-qua/... arrived from there and
   // should still see where they are.
   const active =
-    href === "/"
-      ? pathname === "/"
-      : pathname.startsWith(href) ||
-        (href === "/trung-tam-quyet-dinh" && pathname.startsWith("/ket-qua"));
+    pathname.startsWith(href) || (href === "/trung-tam-quyet-dinh" && pathname.startsWith("/ket-qua"));
 
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+      className={`rounded-md px-2 py-2 whitespace-nowrap sm:px-3 text-sm font-medium transition-colors ${
         active
-          ? "bg-slate-900 text-white"
+          ? "bg-son-nhat text-son"
           : "text-slate-700 hover:bg-slate-100"
       }`}
     >

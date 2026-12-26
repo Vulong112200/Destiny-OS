@@ -53,11 +53,11 @@ export function HexagramSvg({ lines, className }: { lines: string[]; className?:
         const y = height - BAR_HEIGHT - i * ROW_HEIGHT;
         const yang = isYang(value);
         const moving = isMoving(value);
-        const fill = moving ? "#b45309" : "#1e293b"; // amber-700 : slate-800
+        const fill = moving ? "var(--color-amber-700)" : "var(--color-slate-800)";
         return (
           <m.g
             key={i}
-            initial={reduce ? false : { opacity: 0, x: -8 }}
+            initial={{ opacity: 0, x: -8 }}
             animate={{ opacity: 1, x: 0 }}
             transition={reduce ? { duration: 0 } : { delay: i * 0.12, duration: 0.35, ease: "easeOut" }}
           >
