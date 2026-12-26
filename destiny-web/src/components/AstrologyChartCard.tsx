@@ -1,5 +1,6 @@
 import type { EvidenceDto, LabelRegistries } from "@/lib/types";
 import { BlockedSectionList } from "./BlockedSectionList";
+import { VongHoangDao } from "./charts/VongHoangDao";
 
 /**
  * Renders the Western astrology chart (Sun, Moon, seven planets, Midheaven,
@@ -106,6 +107,8 @@ export function AstrologyChartCard({
           </span>
         </p>
       )}
+
+      <VongHoangDao evidence={astroEvidence} labels={labels} />
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[28rem] border-collapse text-sm">

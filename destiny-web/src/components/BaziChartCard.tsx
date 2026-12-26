@@ -1,4 +1,5 @@
 import type { EvidenceDto, LabelRegistries } from "@/lib/types";
+import { TuTru } from "./charts/TuTru";
 import { NguHanhWheel } from "./charts/NguHanhWheel";
 
 /**
@@ -153,6 +154,8 @@ export function BaziChartCard({
           sẽ là của ngày hôm sau.
         </p>
       )}
+
+      <TuTru evidence={evidence} labels={labels} />
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[32rem] border-collapse text-sm">

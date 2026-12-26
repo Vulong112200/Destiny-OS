@@ -1,4 +1,5 @@
 import type { EvidenceDto, LabelRegistries, NumerologyNumberFact } from "@/lib/types";
+import { BangTen } from "./charts/BangTen";
 import { LabeledBadge } from "./LabeledBadge";
 
 /**
@@ -60,6 +61,7 @@ export function NumerologyResultCard({
   if (numbers.length === 0) {
     return null;
   }
+  const name = numbers.map(({ ev }) => ev.fact.normalizedName).find((n) => typeof n === "string") as string | undefined;
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -70,7 +72,13 @@ export function NumerologyResultCard({
         </p>
       </div>
 
-      <div className="mt-4 space-y-5">
+      {name && (
+        <div className="mt-5">
+          <BangTen name={name} />
+        </div>
+      )}
+
+      <div className="mt-6 space-y-5">
         {numbers.map(({ ruleId, ev }) => {
           const fact = ev.fact as unknown as NumerologyNumberFact;
           const meaning = fact.meaning;

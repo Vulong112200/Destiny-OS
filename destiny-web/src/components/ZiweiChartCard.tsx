@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { facingOf, PLACE } from "@/lib/laSo";
 import type { EvidenceDto } from "@/lib/types";
+import { ChanDung, figureFor } from "./icons/ChanDung";
 
 interface Cell {
   branch: string;
@@ -30,6 +31,7 @@ export function ZiweiChartCard({ evidence }: { evidence: EvidenceDto[] }) {
   const cells = fact.cells as Cell[];
 
   const cell = cells.find((c) => c.branch === picked) ?? null;
+  const lines = cell ?? cells.find((c) => c.palace === "Mệnh");
   const facing = cell ? facingOf(cells, cell.branch) : [];
   const sections = (evidence.find((e) => e.ruleId === "ZIWEI_READING")?.fact.sections ?? []) as {
     title: string;
@@ -86,6 +88,7 @@ export function ZiweiChartCard({ evidence }: { evidence: EvidenceDto[] }) {
               <span className="mt-1 block space-y-0.5 font-semibold text-slate-900 sm:text-sm">
                 {c.majors.map((star) => (
                   <span key={star.name} className="block">
+                    <StarIcon name={star.name} />
                     {star.name}
                     {star.brightness && (
                       <span className="block text-xs font-normal text-slate-500 sm:ml-1 sm:inline">{star.brightness}</span>
@@ -111,8 +114,9 @@ export function ZiweiChartCard({ evidence }: { evidence: EvidenceDto[] }) {
           ))}
           <dl
             style={{ gridArea: "2 / 2 / 4 / 4" }}
-            className="grid content-center gap-2 bg-slate-50 p-2 text-center text-xs text-slate-700 sm:p-4 sm:text-sm"
+            className="relative grid content-center gap-2 bg-slate-50 p-2 text-center text-xs text-slate-700 sm:p-4 sm:text-sm"
           >
+            {lines && <TamHop from={lines.branch} to={facingOf(cells, lines.branch).map((c) => c.branch)} />}
             <Row label="Sinh ngày âm" value={fact.lunarDate} />
             <Row label="Năm, giờ" value={`${fact.yearName}, giờ ${fact.hourName}`} />
             <Row label="Âm dương" value={fact.yinYang} />
@@ -126,6 +130,7 @@ export function ZiweiChartCard({ evidence }: { evidence: EvidenceDto[] }) {
       </div>
       <p className="mt-2 text-xs text-slate-500">
         Ô nền vàng là Đại Hạn bạn đang đi qua. Dòng cuối mỗi ô là tuổi âm của Đại Hạn ở cung đó.
+        Đường nối ở giữa đi từ cung {lines?.palace} tới ba cung chiếu về nó.
       </p>
 
       <div aria-live="polite" className="print:hidden">
@@ -149,9 +154,34 @@ export function ZiweiChartCard({ evidence }: { evidence: EvidenceDto[] }) {
   );
 }
 
+/** Where each branch touches the edge of the middle square, on a 4×4 scale. */
+const EDGE: Record<string, [number, number]> = {
+  "Tỵ": [0, 0], "Ngọ": [1, 0], "Mùi": [3, 0], "Thân": [4, 0],
+  "Thìn": [0, 1], "Dậu": [4, 1], "Mão": [0, 3], "Tuất": [4, 3],
+  "Dần": [0, 4], "Sửu": [1, 4], "Tý": [3, 4], "Hợi": [4, 4],
+};
+
+/** The tam hợp triangle and the line to the palace opposite. */
+function TamHop({ from, to }: { from: string; to: string[] }) {
+  const [a, opposite, b] = to;
+  const points = [from, a, b].map((c) => EDGE[c].join(",")).join(" ");
+  const [[x1, y1], [x2, y2]] = [EDGE[from], EDGE[opposite]];
+  return (
+    <svg aria-hidden viewBox="0 0 4 4" preserveAspectRatio="none" className="absolute inset-0 h-full w-full stroke-indigo-300" fill="none">
+      <polygon points={points} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      <line x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth="1.5" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+function StarIcon({ name }: { name: string }) {
+  const figure = figureFor(name, undefined);
+  return figure && <ChanDung figure={figure} className="mb-0.5 hidden h-9 w-9 text-indigo-600 sm:block print:hidden" />;
+}
+
 function Row({ label, value }: { label: string; value: unknown }) {
   return (
-    <div>
+    <div className="relative">
       <dt className="inline text-slate-500">{label}: </dt>
       <dd className="inline font-medium text-slate-900">{String(value)}</dd>
     </div>

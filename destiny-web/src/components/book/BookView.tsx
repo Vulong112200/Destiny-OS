@@ -1,6 +1,8 @@
 import { Fragment, type ReactNode } from "react";
 import type { LabelRegistries, ScenarioRunResponse } from "@/lib/types";
 import { closingLines, splitOpening, type BookPart, type BookSection, type Chapter } from "@/lib/book";
+import type { Tranh } from "@/lib/tranh";
+import { CuongDo } from "../charts/CuongDo";
 import { DuongVan } from "../charts/DuongVan";
 import { MiniLaSo } from "../charts/MiniLaSo";
 import { NguHanhWheel } from "../charts/NguHanhWheel";
@@ -8,6 +10,7 @@ import { EngineName } from "../EngineName";
 import { TarotFace } from "../tarot/TarotFace";
 import { TarotResultCard } from "../TarotResultCard";
 import { Timeline } from "../Timeline";
+import { TranhCo } from "./TranhCo";
 
 /** The whole life as one book: contents, foreword, five parts. */
 export function BookView({
@@ -36,11 +39,14 @@ export function Parts({
   result,
   labels,
   volume = false,
+  lastPicture,
 }: {
   parts: BookPart[];
   result: ScenarioRunResponse;
   labels: LabelRegistries;
   volume?: boolean;
+  /** Opens the last part. */
+  lastPicture?: Tranh;
 }) {
   const order = parts.flatMap((p) => p.chapters);
   return parts.map((part) => (
@@ -53,6 +59,11 @@ export function Parts({
         <p className="font-display text-2xl text-son">Phần {part.numeral}</p>
         <h2 className="mt-1 text-5xl leading-tight font-semibold text-slate-900 lg:text-6xl">{part.title}</h2>
         <p className="mx-auto mt-3 max-w-md font-doc text-lg text-slate-700 italic">{part.blurb}</p>
+        {lastPicture && part === parts.at(-1) && (
+          <div className="mt-8">
+            <TranhCo tranh={lastPicture} />
+          </div>
+        )}
         <Rule />
       </header>
       <div className="mx-auto max-w-[44rem]">
@@ -163,6 +174,7 @@ function ChapterView({
           labels={labels}
         />
       ))}
+      {chapter.topic === "SUC_LUC" && <CuongDo evidence={result.evidence} labels={labels} />}
       {chapter.topic === "CAN_GI" && <Elements result={result} labels={labels} />}
       {chapter.topic === "CAM_TAY" && <KeepPage parts={parts} />}
       {chapter.timelines.map((timeline) => (

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { buildVolume, VOLUMES } from "@/lib/book";
+import { TRANH } from "@/lib/tranh";
 import type { EvidenceDto, LabelRegistries, ScenarioRunResponse } from "@/lib/types";
 import { AstrologyChartCard } from "../AstrologyChartCard";
 import { BatTrachCard } from "../BatTrachCard";
@@ -16,6 +17,7 @@ import { CoverPlate } from "./BookCover";
 import { Contents, Parts } from "./BookView";
 import { KeSach } from "./KeSach";
 import { MucLuc, type TocPart } from "./MucLuc";
+import { TranhCo } from "./TranhCo";
 import { ViewerName } from "./ViewerName";
 import { volumeCover } from "./VolumeFigure";
 
@@ -42,6 +44,7 @@ export function VolumeView({
 }) {
   const own = result.evidence.filter((e) => e.engine === engine);
   const volume = VOLUMES[engine];
+  const pictures = TRANH[engine] ?? [];
   const parts = buildVolume(own, engine);
   const { figure, line } = volumeCover(engine, own);
   const reading = own.find((e) => e.ruleId.endsWith("_READING"))?.fact;
@@ -92,13 +95,14 @@ export function VolumeView({
         </aside>
         <div className="min-w-0 space-y-10">
           {parts.length > 0 && <Contents parts={parts} className="lg:hidden print:block" />}
+          {pictures[0] && <TranhCo tranh={pictures[0]} first />}
           <CanhBao engines={result.engines.filter((e) => e.engine === engine)} />
           <div id="la-so" className="scroll-mt-20">
             <Chart engine={engine} evidence={own} scenarioId={result.scenarioId} labels={labels} />
           </div>
           {foreword}
           {parts.length > 0 ? (
-            <Parts parts={parts} result={{ ...result, evidence: own }} labels={labels} volume />
+            <Parts parts={parts} result={{ ...result, evidence: own }} labels={labels} volume lastPicture={pictures[1]} />
           ) : (
             <p className="border border-slate-300 bg-white p-6 font-doc text-lg text-slate-700">
               Môn này hiện mới tính lá số, chưa có bài luận thành chương.

@@ -8,6 +8,15 @@ giải thích vì sao kết quả thay đổi.
 
 ## [Unreleased]
 
+### Tranh cổ và biểu đồ trong từng quyển (2026-12-26)
+
+**Kết quả thay đổi:** không. Chỉ thêm hình vẽ từ số liệu đã có.
+
+- **Tám tranh cổ** thuộc phạm vi công cộng hoặc CC0 mở đầu các quyển. Nguồn từng tranh ghi trong `SOURCES.md` và ngay dưới tranh.
+- **Bát Tự:** Tứ Trụ vẽ bằng mười hai con giáp và màu ngũ hành, biểu đồ sức của năm hành.
+- **Tử Vi:** hình chính tinh trong từng cung, đường nối ba cung chiếu.
+- **Chiêm tinh:** vòng hoàng đạo có hành tinh và góc chiếu. **Thần số học:** bảng số của từng chữ trong tên.
+
 ### Cảnh báo của lá số được lưu và tới người đọc (2026-12-26)
 
 **Kết quả thay đổi:** không đổi lá số, tín hiệu hay kết luận.

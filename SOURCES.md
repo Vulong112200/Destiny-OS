@@ -120,6 +120,21 @@ Cột cuối chỉ ghi lại điều repo đã nêu, không phải kết luận 
 | Quy tắc an sao Tử Vi | [destiny-engine-ziwei/](destiny-engine-ziwei/) | Viết lại từ doanguyen/lasotuvi | MIT, © 2016 doanguyen |
 | Tọa độ 34 tỉnh, thành | [vnProvinces.ts](destiny-web/src/lib/vnProvinces.ts) | Tọa độ gần đúng của trung tâm hành chính | Chưa ghi nguồn tọa độ |
 
+### Tranh cổ mở đầu các quyển
+
+Lấy từ Wikimedia Commons, giấy phép theo trang nguồn, xem ngày 2026-12-26. Ảnh được cắt mép, thu nhỏ và đổi sang WebP.
+
+| File | Tranh | Giấy phép | Trang nguồn |
+|---|---|---|---|
+| [tu-vi.webp](destiny-web/public/tranh/tu-vi.webp) | Vùng trời quanh sao Bắc Cực, trích bản đồ sao Đôn Hoàng, Trung Quốc, khoảng thế kỷ 7 đến 8. | Phạm vi công cộng | <https://commons.wikimedia.org/wiki/File:Dunhuang_star_map.jpg> |
+| [bat-tu.webp](destiny-web/public/tranh/bat-tu.webp) | Thiên lý giang sơn đồ (trích đoạn đầu), Vương Hy Mạnh, đời Tống, năm 1113. | Phạm vi công cộng | <https://commons.wikimedia.org/wiki/File:Wang_Ximeng_-_A_Thousand_Li_of_River_(Start).jpg> |
+| [bat-tu-van.webp](destiny-web/public/tranh/bat-tu-van.webp) | Thu thủy hồi ba, trong tập Thủy đồ của Mã Viễn, đời Tống. | Phạm vi công cộng | <https://commons.wikimedia.org/wiki/File:Ma_Yuan_-_Water_Album_-_The_Waving_Surface_of_the_Autumn_Flood.jpg> |
+| [than-so-hoc.webp](destiny-web/public/tranh/than-so-hoc.webp) | Nữ thần Số học đứng giữa Boethius và Pythagoras, tranh khắc trong Margarita philosophica, 1503. | Phạm vi công cộng | <https://commons.wikimedia.org/wiki/File:Houghton_Typ_520.03.736_-_Margarita_philosophica.jpg> |
+| [kinh-dich.webp](destiny-web/public/tranh/kinh-dich.webp) | Thiên địa tự nhiên Hà đồ, trong Lục thư bản nghĩa của Triệu Huy Khiêm, đời Minh. | Phạm vi công cộng | <https://commons.wikimedia.org/wiki/File:Bagua_Zhao_Huiqian.jpg> |
+| [bat-trach.webp](destiny-web/public/tranh/bat-trach.webp) | La bàn phong thủy, hiện vật Wh.0075 của Bảo tàng Whipple, Cambridge. | CC0 | <https://commons.wikimedia.org/wiki/File:Luopan_-_Whipple_Wh.0075.jpg> |
+| [chiem-tinh-2.webp](destiny-web/public/tranh/chiem-tinh-2.webp) | Bầu trời theo Aratus, trong Harmonia Macrocosmica của Andreas Cellarius, 1661. | Phạm vi công cộng | <https://commons.wikimedia.org/wiki/File:Cellarius_Harmonia_Macrocosmica_-_Planisphaerium_Arateum.jpg> |
+| [chiem-tinh.webp](destiny-web/public/tranh/chiem-tinh.webp) | Giả thuyết Ptolemy về quỹ đạo hành tinh, cùng tập bản đồ, 1661. | Phạm vi công cộng | <https://commons.wikimedia.org/wiki/File:Cellarius_Harmonia_Macrocosmica_-_Hypothesis_Ptolemaica.jpg> |
+
 ## Phần chưa có nguồn đủ dùng
 
 | Phần | Tình trạng |
