@@ -77,12 +77,9 @@ import java.util.UUID;
  * no source for one has been evaluated. See
  * {@code BlockedSection("PLUTO_POSITION")}.
  *
- * <p>Emits no signals for the same reason Bát Tự's Phase 8a does not: a
- * signal needs interpretive content (favourable/unfavourable meaning per
- * sign/house/aspect), which has not been authored for anything beyond the
- * Sun and Ascendant ({@link AstrologyMeanings}) — the chart is real hard data
- * now for nine of ten bodies and every aspect among them, but still nothing
- * to fuse into a reading.
+ * <p>Emits no signals. The written reading ({@link AstrologyReadingWriter})
+ * describes a temperament; no sourced rule here says a chart favours or
+ * disfavours a decision, so there is nothing to put into Fusion.
  */
 public final class WesternAstrologyEngine
         implements MetaphysicalEngine<WesternAstrologyInput, WesternAstrologyChart> {
@@ -90,7 +87,7 @@ public final class WesternAstrologyEngine
     public static final String ENGINE_ID = "WESTERN_ASTROLOGY";
     public static final String METHODOLOGY_ID = "WESTERN_ASTROLOGY_CHART_ANGLES";
     public static final String METHODOLOGY_VERSION = "2.0";
-    public static final String RULE_VERSION = "1.0";
+    public static final String RULE_VERSION = "1.1";
     public static final String SCHOOL =
             "Chiêm tinh phương Tây — Hoàng đạo Tropical, hệ nhà Whole Sign";
 
@@ -267,11 +264,10 @@ public final class WesternAstrologyEngine
                         "Góc lá số (Ascendant, Midheaven, 12 nhà), vị trí Mặt Trời, Mặt Trăng, 7 "
                                 + "hành tinh (Mercury-Neptune) và mọi góc chiếu giữa chúng đã lập "
                                 + "xong và là dữ liệu thật (R5/R6 đóng 2026-09-03). Còn thiếu Sao "
-                                + "Diêm Vương (BlockedSection riêng) và toàn bộ phần luận giải ý "
-                                + "nghĩa — engine vẫn không phát sinh tín hiệu nào cho Fusion vì "
-                                + "chưa có nội dung diễn giải cho các thiên thể/góc chiếu mới.",
+                                + "Diêm Vương (BlockedSection riêng). Bài luận chỉ tả tính người, nên "
+                                + "engine không phát sinh tín hiệu nào cho Fusion.",
                         "docs/RESEARCH_BLOCKERS.md R5/R6",
-                        List.of("Sao Diêm Vương", "Nội dung luận giải cho 8 thiên thể + góc chiếu mới")),
+                        List.of("Sao Diêm Vương")),
                 Map.of("methodologyId", METHODOLOGY_ID,
                         "planetsMethodologyId", PLANETS_METHODOLOGY_ID,
                         "aspectsMethodologyId", ASPECTS_METHODOLOGY_ID,
@@ -359,6 +355,7 @@ public final class WesternAstrologyEngine
                     Dimension.OTHER, fact, "research-blocker", groupId, null));
         }
 
+        evidence.add(AstrologyReadingWriter.write(chart));
         return List.copyOf(evidence);
     }
 
@@ -412,9 +409,8 @@ public final class WesternAstrologyEngine
         if (signMeaning != null) {
             fact.put("signKeywordsVi", signMeaning.keywordsVi());
         }
-        // No authored point meaning for these yet (AstrologyMeanings only
-        // covers the Sun and Ascendant) - honest absence, not a filled-in
-        // placeholder, same device pointEvidence already uses for the MC.
+        // AstrologyMeanings covers only the Sun and Ascendant in general; what
+        // this body means in this sign and house is in the reading.
         fact.put("pointMeaningAuthored", false);
         fact.put("meaningSourceNoteVi", AstrologyMeanings.SOURCE_NOTE_VI);
         fact.put("meaningContentVersion", AstrologyMeanings.CONTENT_VERSION);

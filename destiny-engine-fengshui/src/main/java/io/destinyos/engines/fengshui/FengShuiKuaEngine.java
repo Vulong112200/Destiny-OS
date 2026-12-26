@@ -73,7 +73,7 @@ public final class FengShuiKuaEngine implements MetaphysicalEngine<FengShuiKuaIn
     public static final String ENGINE_ID = "FENGSHUI_KUA";
     public static final String METHODOLOGY_ID = "FENGSHUI_KUA";
     public static final String METHODOLOGY_VERSION = "1.0";
-    public static final String RULE_VERSION = "1.1";
+    public static final String RULE_VERSION = "1.2";
     public static final String SCHOOL =
             "Bát Trạch (Bát Biến Du Niên) — cả hai quy ước ranh giới năm được tính, "
                     + "không tự chọn một";

@@ -136,7 +136,7 @@ public final class IChingEngine implements MetaphysicalEngine<IChingCastInput, I
     public static final String ENGINE_ID = "ICHING";
     public static final String METHODOLOGY_ID = "ICHING_HEXAGRAM_CASTING";
     public static final String METHODOLOGY_VERSION = "1.0";
-    public static final String RULE_VERSION = "1.1";
+    public static final String RULE_VERSION = "1.2";
     public static final String SCHOOL = "Kinh Dịch — gieo quẻ (Tam Tiền, Thi Thảo, Mai Hoa Dịch Số)";
 
     /** R24/R25's own methodology (Rule D) — a named translator's text, not this engine's casting rule. */

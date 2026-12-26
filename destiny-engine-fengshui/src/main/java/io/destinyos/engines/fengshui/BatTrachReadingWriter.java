@@ -25,12 +25,19 @@ final class BatTrachReadingWriter {
         Reading reading = new Reading("Cung " + name(kua) + ", " + (kua.group() == TrigramGroup.EAST
                 ? "Đông tứ mệnh" : "Tây tứ mệnh"), "Luận theo Bát Trạch (Bát Biến Du Niên), không trộn với Phi Tinh.")
                 .section("CHAN_DUNG", "Chân dung: cung " + name(kua), Dimension.OTHER, CONTENT.get("cung." + kua),
-                        CONTENT.get("nhom." + kua.group()));
+                        CONTENT.get("nhom." + kua.group()))
+                .because("Cung " + name(kua) + ", tính từ năm sinh và giới tính")
+                .deep("CHAN_DUNG", "Cung " + name(kua) + " trong đời thường", Dimension.OTHER,
+                        "Cung " + name(kua), List.of("Nghề. " + CONTENT.get("doi." + kua + ".career"),
+                                "Tiền. " + CONTENT.get("doi." + kua + ".finance"),
+                                "Tình cảm. " + CONTENT.get("doi." + kua + ".relationship"),
+                                "Nếp sống. " + CONTENT.get("doi." + kua + ".habit")));
         reading.section("NHA_CUA", facing == null ? "Hướng đang xét" : "Hướng đang xét: " + name(profile.facingDirection()),
                 Dimension.HOME, facing == null ? List.of(CONTENT.get("chuaco"))
-                        : List.of(direction(facing, profile.facingDirection()), CONTENT.get("mat." + facing)));
-        reading.section("MAU_HUONG", "Bốn hướng hợp", Dimension.HOME, directions(profile, true));
-        reading.section("MAU_HUONG", "Bốn hướng kém hợp", Dimension.HOME, directions(profile, false));
+                        : List.of(direction(facing, profile.facingDirection()), CONTENT.get("mat." + facing)))
+                .because(facing == null ? "Chưa có hướng nhà" : "Hướng nhà bạn nhập");
+        reading.section("MAU_HUONG", "Bốn hướng hợp", Dimension.HOME, directions(profile, true)).because("Bảng Bát Biến Du Niên của cung " + name(kua));
+        reading.section("MAU_HUONG", "Bốn hướng kém hợp", Dimension.HOME, directions(profile, false)).because("Bảng Bát Biến Du Niên của cung " + name(kua));
         if (facing != null) {
             BatTrachMeanings.dimensionsOf(facing).forEach(d -> reading.meaning(d, CONTENT.get("mat." + facing)));
         }

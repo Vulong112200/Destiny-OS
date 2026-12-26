@@ -14,11 +14,10 @@ import java.util.Map;
  * twelve houses — and said <strong>nothing</strong> about what any of it means,
  * which is what makes a result page read as a table of coordinates.
  *
- * <p><strong>What is not here, and must not be added.</strong> Nothing about
- * the Moon, the seven remaining planets, or aspects between them. Those are not
- * computed at all (research items R5 and R6), so writing meanings for them
- * would be Rule C — content describing a calculation that does not exist. They
- * are already reported as blocked sections on the chart.
+ * <p><strong>What is not here.</strong> These are general keywords from the
+ * reviewed draft. What the Sun, Moon, planets and aspects say about one person
+ * is written by {@link AstrologyReadingWriter} from its own content files.
+ * Pluto is not computed (R5), so nothing may be written about it.
  *
  * <p><strong>The Midheaven has no authored meaning</strong> and gets none. §B's
  * header names it, but §B1 and §B2 author text only for the Sun and the

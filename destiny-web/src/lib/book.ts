@@ -329,9 +329,9 @@ export const VOLUMES: Record<string, VolumePlan> = {
     name: "Thần số học",
     blurb: "Những con số trong ngày sinh và họ tên của bạn.",
     parts: [
-      { title: "Các con số của bạn", blurb: "Năm con số chính, và những số vắng mặt.", topics: ["CHAN_DUNG", "CON_SO", "SO_VANG"] },
+      { title: "Các con số của bạn", blurb: "Năm con số chính, và những số vắng mặt.", topics: ["CHAN_DUNG", "CON_SO", "GAP_NHAU", "SO_VANG"] },
       { title: "Con số trong đời thường", blurb: "Nghề, tiền và chuyện thương yêu.", topics: ["NGHE", "TIEN_VAO", "CACH_YEU"] },
-      { title: "Con số theo thời gian", blurb: "Năm nay, đỉnh cao đang đi qua và nửa đời sau.", topics: ["NAM_NAY", "DINH_CAO", "NUA_DOI_SAU", "NEN_LAM"] },
+      { title: "Con số theo thời gian", blurb: "Năm nay, mười năm tới, từng tháng, bốn đỉnh cao và nửa đời sau.", topics: ["NAM_NAY", "MUOI_NAM", "THANG", "DINH_CAO", "NUA_DOI_SAU", "NEN_LAM"] },
     ],
   },
   TAROT: {
@@ -356,7 +356,25 @@ export const VOLUMES: Record<string, VolumePlan> = {
     slug: "chiem-tinh",
     name: "Chiêm tinh",
     blurb: "Bầu trời đúng lúc bạn sinh ra.",
-    parts: [],
+    parts: [
+      {
+        title: "Mặt Trời, Mặt Trăng, Cung Mọc",
+        blurb: "Bạn là ai, điều gì làm bạn yên, và người ta thấy gì trước.",
+        topics: ["CHAN_DUNG", "MAT_TRANG", "CUNG_MOC", "NGUYEN_TO"],
+      },
+      {
+        title: "Nghĩ, yêu, làm",
+        blurb: "Ba hành tinh đi nhanh và con đường ngoài đời.",
+        topics: ["SAO_THUY", "CACH_YEU", "SAO_HOA", "NGHE"],
+      },
+      {
+        title: "Những hành tinh đi chậm",
+        blurb: "Chỗ được nâng, chỗ phải học, chỗ khác người và chỗ hay mơ.",
+        topics: ["SAO_MOC", "SAO_THO", "SAO_THIEN_VUONG", "SAO_HAI_VUONG"],
+      },
+      { title: "Mười hai Nhà", blurb: "Từng góc đời, mỗi góc một cung.", topics: ["CAC_NHA"] },
+      { title: "Các góc chiếu", blurb: "Hành tinh nào nói chuyện với hành tinh nào.", topics: ["GOC_HOP", "GOC_THUAN", "GOC_CANG"] },
+    ],
   },
 };
 

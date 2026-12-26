@@ -8,6 +8,16 @@ giải thích vì sao kết quả thay đổi.
 
 ## [Unreleased]
 
+### Chiêm tinh, Thần số học, Kinh Dịch, Bát Trạch: quyển riêng dày hơn (2026-12-26)
+
+**Kết quả thay đổi:** chỉ lời luận. Lá số, tín hiệu và kết luận không đổi. Kết quả đã lưu giữ nguyên chữ cũ.
+
+- **Chiêm tinh 1.1:** lần đầu có bài luận `WESTERN_ASTROLOGY_READING`: hành tinh theo cung và theo Nhà, bốn nguyên tố, mười hai Nhà, mọi góc chiếu xếp từ khít tới lỏng. Bài chỉ tả tính người nên môn này vẫn không phát tín hiệu. Trung bình khoảng 1.300 chữ trên 200 lá số ngẫu nhiên, hai lá số trùng khoảng 5% số đoạn.
+- **Thần số học 2.1:** đủ bốn đỉnh cao, mười năm tới, mười hai tháng, và các con số gặp nhau. Khoảng 3.300 chữ.
+- **Kinh Dịch 1.2:** mỗi quẻ có lời riêng khi hỏi về nghề, tiền, tình.
+- **Bát Trạch 1.2:** mỗi cung mệnh có lời về nghề, tiền, tình và nếp sống. Chưa luận theo phòng và đồ vật vì R26 còn mở.
+- **Mỗi chương** của bốn quyển này đều ghi "Dựa vào".
+
 ### Tử Vi 1.3: quyển riêng dày hơn (2026-12-26)
 
 **Kết quả thay đổi:** lời luận, và mỗi cung trong `ZIWEI_CHART` có thêm `lean` (1, 0, -1). Vị trí sao, tín hiệu và kết luận không đổi. Kết quả đã lưu giữ nguyên chữ cũ.

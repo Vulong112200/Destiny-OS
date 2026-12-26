@@ -46,7 +46,7 @@ public final class NumerologyEngine implements MetaphysicalEngine<NumerologyInpu
             "Thần số học (Pythagoras)",
             "NUMEROLOGY_PYTHAGOREAN",
             "1.0",
-            "2.0",
+            "2.1",
             "Pythagorean",
             "Standard A-Z letter table (converging across all sources checked); "
                     + "Vietnamese normalization policy and Life Path reduction order "
@@ -139,7 +139,7 @@ public final class NumerologyEngine implements MetaphysicalEngine<NumerologyInpu
                 ENGINE_ID,
                 METADATA.school(),
                 ruleId,
-                "2.0",
+                "2.1",
                 Dimension.OTHER,
                 fact,
                 "pythagorean-calculation",

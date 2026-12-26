@@ -93,8 +93,8 @@ export function AstrologyChartCard({
         <h2 className="text-lg font-semibold text-slate-900">Lá số Chiêm tinh phương Tây</h2>
         <p className="mt-1 text-xs text-slate-500">
           Dữ liệu tính toán tất định (Mặt Trời, Mặt Trăng, 7 hành tinh, góc chiếu, hệ nhà). Đây là{" "}
-          <span className="font-medium">lá số</span>, chưa phải lời luận giải — phần luận giải xem
-          ở cuối mục này.
+          <span className="font-medium">lá số</span>, chưa phải lời luận giải — phần luận nằm
+          trong các chương của quyển Chiêm tinh.
         </p>
       </div>
 
@@ -195,8 +195,8 @@ export function AstrologyChartCard({
  * Trước đây thẻ này chỉ có tọa độ: Mặt Trời ở Kim Ngưu 23,94 độ, nhà 12 — đúng
  * và không nói gì cả.
  *
- * <p>Thiên Đỉnh có từ khóa cung nhưng **không** có đoạn nói về chính nó, và
- * chỗ đó ghi rõ là chưa soạn chứ không bịa một câu cho đủ hình thức.
+ * <p>Chỉ Mặt Trời và Cung Mọc có đoạn khái quát ở đây; lời cho từng điểm
+ * trong lá số này nằm ở bài luận (`WESTERN_ASTROLOGY_READING`).
  */
 function PointMeanings({
   points,
@@ -219,14 +219,7 @@ function PointMeanings({
           return (
             <li key={name} className="rounded-md border border-slate-200 bg-slate-50 p-3">
               <p className="text-sm font-medium text-slate-900">{POINT_LABELS[name as (typeof POINT_ORDER)[number]] ?? name}</p>
-              {pointMeaning ? (
-                <p className="mt-1 text-sm leading-relaxed text-slate-700">{pointMeaning}</p>
-              ) : (
-                <p className="mt-1 text-xs text-slate-500">
-                  Chưa có đoạn diễn giải riêng cho điểm này — phần nội dung đã soạn và qua rà soát
-                  chỉ bao gồm Mặt Trời và Cung Mọc. Bỏ trống có chủ đích, không phải lỗi.
-                </p>
-              )}
+              {pointMeaning && <p className="mt-1 text-sm leading-relaxed text-slate-700">{pointMeaning}</p>}
               {keywords.length > 0 && (
                 <p className="mt-1.5 text-xs text-slate-600">
                   Từ khóa của cung: <span className="font-medium">{keywords.join(" · ")}</span>
@@ -291,7 +284,7 @@ function HouseThemes({
 /**
  * Mọi góc chiếu (aspect) tìm được giữa Mặt Trời/Mặt Trăng/7 hành tinh, trong
  * phạm vi orb đã khai báo (R6). Chỉ là hình học — chưa phải ý nghĩa của góc
- * chiếu đó; phần đó chưa được soạn (xem `BlockedSectionList`).
+ * chiếu đó; phần đó nằm trong bài luận của quyển Chiêm tinh.
  */
 function AspectsTable({ aspects }: { aspects: Record<string, unknown>[] }) {
   return (

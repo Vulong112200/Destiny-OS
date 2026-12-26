@@ -57,7 +57,8 @@ test("every system in the sample has a volume, and only its own words are in it"
     assert.equal(own.some((c) => c.topic === "KHAC"), false);
     assert.ok(wordCount(buildVolume(result.evidence, reading.engine)) > 100);
   }
-  assert.deepEqual(buildVolume(result.evidence, "WESTERN_ASTROLOGY"), []);
+  const noReading = result.evidence.filter((e) => e.ruleId !== "WESTERN_ASTROLOGY_READING");
+  assert.deepEqual(buildVolume(noReading, "WESTERN_ASTROLOGY"), []);
 });
 
 test("a Tarot volume tells each card once, in its own chapter", () => {

@@ -116,6 +116,17 @@ public final class PythagoreanCalculator {
         return new Pinnacle(4, NumerologyReduction.reduce(month + year), "từ " + (end + 19) + " tuổi");
     }
 
+    /** All four, in order. */
+    static List<Pinnacle> pinnacles(LocalDate birthDate) {
+        int end = 36 - singleDigit(lifePath(birthDate));
+        return IntStream.of(0, end + 1, end + 10, end + 19).mapToObj(age -> pinnacleAt(birthDate, age)).toList();
+    }
+
+    /** The personal year plus the calendar month, again 1 to 9. */
+    static int personalMonth(LocalDate birthDate, int year, int month) {
+        return singleDigit(personalYear(birthDate, year) + month);
+    }
+
     /** Digits 1 to 9 that no letter of the name carries. */
     static List<Integer> missingDigits(String lettersOnly) {
         return IntStream.rangeClosed(1, 9)
@@ -123,7 +134,7 @@ public final class PythagoreanCalculator {
                 .boxed().toList();
     }
 
-    private static int singleDigit(int n) {
+    static int singleDigit(int n) {
         while (n > 9) {
             n = sumOfDigits(n);
         }

@@ -754,7 +754,9 @@ class ScenarioApiIntegrationTest {
         assertThat(body.evidence()).extracting(EvidenceDto::ruleId)
                 .contains("ASTROLOGY_BLOCKED_PLUTO_POSITION");
 
-        // Chart evidence only, same as Bát Tự's chart half - no vote yet.
+        assertThat(body.evidence()).extracting(EvidenceDto::ruleId).contains("WESTERN_ASTROLOGY_READING");
+
+        // The reading describes a temperament; it casts no vote.
         assertThat(body.signals()).noneMatch(signal -> signal.engine().equals("WESTERN_ASTROLOGY"));
     }
 

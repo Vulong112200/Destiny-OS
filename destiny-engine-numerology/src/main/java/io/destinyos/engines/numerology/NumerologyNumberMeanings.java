@@ -9,7 +9,7 @@ import java.util.Optional;
 public final class NumerologyNumberMeanings {
 
     static final ContentTable CONTENT = ContentTable.load(NumerologyNumberMeanings.class,
-            "/content/numerology.txt", "/content/numerology-keywords.txt");
+            "/content/numerology.txt", "/content/numerology-keywords.txt", "/content/numerology-vong.txt");
 
     private NumerologyNumberMeanings() {
     }

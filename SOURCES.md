@@ -69,6 +69,7 @@ Tháng nhuận tính theo chính số của tháng đó, giống `lasotuvi`.
 | Bảy hành tinh | VSOP87 (Bretagnon & Francou 1988) | Trích trực tiếp, đối chiếu JPL Horizons (DE441) | [Vsop87PlanetPosition.java](destiny-engine-astrology/src/main/java/io/destinyos/engines/astrology/Vsop87PlanetPosition.java) |
 | Mặt Trăng | ELP2000-82B (Chapront-Touzé & Chapront 1983/1988) | Trích trực tiếp, đối chiếu JPL Horizons (DE441) | [Elp2000MoonPosition.java](destiny-engine-astrology/src/main/java/io/destinyos/engines/astrology/Elp2000MoonPosition.java) |
 | Góc chiếu và orb | Sakoian & Acker, *The Astrologer's Handbook* (1973), nới rộng khi có Mặt Trời hoặc Mặt Trăng | Quy ước do chủ dự án chọn | [AspectType.java](destiny-engine-astrology/src/main/java/io/destinyos/engines/astrology/AspectType.java) |
+| Lời luận hành tinh theo cung, theo Nhà, và góc chiếu | | Dự án tự soạn, có dùng AI | [astrology-cung.txt](destiny-engine-astrology/src/main/resources/content/astrology-cung.txt), [astrology-nha.txt](destiny-engine-astrology/src/main/resources/content/astrology-nha.txt), [astrology-goc.txt](destiny-engine-astrology/src/main/resources/content/astrology-goc.txt) |
 | Lời giải cung và nhà | Bản nháp nội bộ của dự án | Dự án tự soạn | [AstrologyMeanings.java](destiny-engine-astrology/src/main/java/io/destinyos/engines/astrology/AstrologyMeanings.java) |
 
 ### Kinh Dịch và Mai Hoa (`ICHING_HEXAGRAM_CASTING`, `ICHING_HEXAGRAM_JUDGMENT_NGOTATTO`, `ICHING_CAT_HUNG_LEXICAL`, `ICHING_HAO_LAM_CHU_NGUYENHIENLE`, `ICHING`, `MAIHOA`)
@@ -106,7 +107,7 @@ Tháng nhuận tính theo chính số của tháng đó, giống `lasotuvi`.
 |---|---|---|---|
 | Bảng chữ cái, cách rút gọn | Bảng Pythagoras chuẩn; ví dụ có đáp án từ nguồn ngoài | Đối chiếu nhiều nguồn; repo không ghi tên hết các nguồn | [PythagoreanLetterTable.java](destiny-engine-numerology/src/main/java/io/destinyos/engines/numerology/PythagoreanLetterTable.java) |
 | Bỏ dấu tên tiếng Việt | Unicode NFD, thay riêng `đ/Đ` | Quy tắc kỹ thuật kiểm được; Y là nguyên âm khi không đứng cạnh nguyên âm khác, là một trong nhiều quy tắc đang dùng ở Việt Nam | [VietnameseNameNormalizer.java](destiny-engine-numerology/src/main/java/io/destinyos/engines/numerology/VietnameseNameNormalizer.java) |
-| Lời giải các số, năm cá nhân, đỉnh cao | Theo truyền thống Pythagoras chung | Dự án tự soạn, có dùng AI | [numerology.txt](destiny-engine-numerology/src/main/resources/content/numerology.txt) |
+| Lời giải các số, năm cá nhân, đỉnh cao | Theo truyền thống Pythagoras chung | Dự án tự soạn, có dùng AI | [numerology.txt](destiny-engine-numerology/src/main/resources/content/numerology.txt), [numerology-vong.txt](destiny-engine-numerology/src/main/resources/content/numerology-vong.txt) |
 
 ## Dữ liệu của bên thứ ba đi kèm repo
 

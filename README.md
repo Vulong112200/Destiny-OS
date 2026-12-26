@@ -100,7 +100,7 @@ Hai ràng buộc kiến trúc được **kiểm tra tự động bằng ArchUnit
 | 8b-ii | Bát Tự — luận giải (Dụng Thần, cường độ Nhật Chủ, vận, năm, thần sát) | **Xong** — theo Thiệu Vĩ Hoa, thêm Điều Hầu theo 窮通寶鑑 |
 | **10** | **Phong Thủy — Bát Trạch (cung phi & hướng)** | **Xong** — 4/5 mục R7 đã đóng; ranh giới năm được *biểu diễn* (tính cả hai quy ước) chứ không chọn |
 | 9 | Tử Vi | **Xong** — phái Thiên Lương |
-| 11 | Chiêm tinh | Lập được lá số, hành tinh và góc chiếu; chưa có bài luận dài |
+| 11 | Chiêm tinh | Lập được lá số, hành tinh và góc chiếu; có quyển riêng, không phát tín hiệu |
 
 **Cập nhật bốn môn chính (2026-12-26, quyết định chủ dự án):**
 
@@ -492,7 +492,7 @@ trước khi backend kịp trả lời. Phía web, lệnh gọi narrative có `A
 riêng và trang kết quả export `maxDuration`.
 
 
-Bộ test hiện tại — 777 test, đều qua (một test xuất bài mẫu chỉ chạy khi có `-Dbai-mau`):
+Bộ test hiện tại — 782 test, đều qua (một test xuất bài mẫu chỉ chạy khi có `-Dbai-mau`):
 
 - **bất biến miền** — trạng thái trung thực, tách `NOT_APPLICABLE` khỏi `NEUTRAL`, bảo toàn tính bất định
 - **harness thực thi** — timeout, cô lập ngoại lệ, giới hạn đồng thời, thất bại một phần

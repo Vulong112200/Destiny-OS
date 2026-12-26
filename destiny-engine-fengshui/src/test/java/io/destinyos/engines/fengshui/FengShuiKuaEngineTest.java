@@ -148,7 +148,8 @@ class FengShuiKuaEngineTest {
         @DisplayName("Every Kua and direction has its prose, and signals cite the reading")
         void signalsCiteTheReading() {
             for (Trigram t : Trigram.values()) {
-                assertThat(BatTrachReadingWriter.CONTENT.keys()).contains("cung." + t);
+                assertThat(BatTrachReadingWriter.CONTENT.keys()).contains("cung." + t, "doi." + t + ".career", "doi." + t + ".finance",
+                        "doi." + t + ".relationship", "doi." + t + ".habit");
             }
             for (CompassDirection d : CompassDirection.values()) {
                 var result = run(LocalDateTime.of(1990, 8, 20, 9, 0), Gender.MALE, d);
