@@ -67,8 +67,8 @@ class ScenarioEngineTest {
     }
 
     @Test
-    @DisplayName("BUSINESS scenario runs only the engines its policy names, from what's available")
-    void businessScenarioRunsOnlyPolicyEngines() {
+    @DisplayName("Every engine the user chose runs; one outside the policy is listed as such")
+    void chosenEnginesAlwaysRun() {
         var tarot = EngineTask.of(stubEngine("TAROT", Polarity.SUPPORT, Applicability.HIGH), "q");
         var unrelated = EngineTask.of(stubEngine("UNRELATED_ENGINE", Polarity.CAUTION,
                 Applicability.HIGH), "q");
@@ -77,9 +77,10 @@ class ScenarioEngineTest {
                 Map.of("TAROT", tarot, "UNRELATED_ENGINE", unrelated), context());
 
         assertThat(result.policyDefined()).isTrue();
-        assertThat(result.execution().executions()).hasSize(1);
+        assertThat(result.execution().executions()).hasSize(2);
         assertThat(result.execution().forEngine("TAROT")).isNotNull();
-        assertThat(result.execution().forEngine("UNRELATED_ENGINE")).isNull();
+        assertThat(result.execution().forEngine("UNRELATED_ENGINE")).isNotNull();
+        assertThat(result.enginesOutsideScenario()).containsExactly("UNRELATED_ENGINE");
     }
 
     @Test
@@ -144,15 +145,21 @@ class ScenarioEngineTest {
     }
 
     @Test
-    @DisplayName("An engine outside the scenario's policy never influences the fused result")
-    void engineOutsidePolicyNeverInfluencesFusion() {
-        var tarot = EngineTask.of(stubEngine("TAROT", Polarity.SUPPORT, Applicability.HIGH), "q");
-        var outsider = EngineTask.of(stubEngine("OUTSIDER", Polarity.NEGATIVE, Applicability.HIGH), "q");
+    @DisplayName("An engine outside the policy takes part in the fused result")
+    void engineOutsidePolicyIsHeard() {
+        var bazi = EngineTask.of(stubEngine("BAZI", Polarity.SUPPORT, Applicability.HIGH), "q");
 
-        var result = scenario.run(ScenarioType.BUSINESS, Map.of("TAROT", tarot, "OUTSIDER", outsider),
-                context());
+        var result = scenario.run(ScenarioType.PURCHASE, Map.of("BAZI", bazi), context());
 
-        assertThat(result.fusion().overallOutcome()).isEqualTo(FusionOutcome.CONSENSUS_SUPPORT);
-        assertThat(result.execution().forEngine("OUTSIDER")).isNull();
+        assertThat(result.fusion().dimensions().get(0).supportingEngines()).containsExactly("BAZI");
+    }
+
+    @Test
+    @DisplayName("LIFE_READING takes all seven systems and every dimension")
+    void lifeReadingTakesEverything() {
+        var definition = ScenarioRegistry.get(ScenarioType.LIFE_READING);
+
+        assertThat(definition.applicableEngines()).hasSize(7);
+        assertThat(definition.dimensions()).containsExactlyInAnyOrder(Dimension.values());
     }
 }

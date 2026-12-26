@@ -34,11 +34,11 @@ public class NarrativeService {
 
         if (!properties.isEnabled()) {
             return NarrativeResult.fallback(
-                    HardDataNarrativeFallback.build(pruned, FallbackReason.AI_DISABLED), FallbackReason.AI_DISABLED);
+                    HardDataNarrativeFallback.build(rawInput, FallbackReason.AI_DISABLED), FallbackReason.AI_DISABLED);
         }
         if (provider.isEmpty()) {
             return NarrativeResult.fallback(
-                    HardDataNarrativeFallback.build(pruned, FallbackReason.NO_API_KEY), FallbackReason.NO_API_KEY);
+                    HardDataNarrativeFallback.build(rawInput, FallbackReason.NO_API_KEY), FallbackReason.NO_API_KEY);
         }
 
         AiNarrativeProvider activeProvider = provider.get();
@@ -53,7 +53,7 @@ public class NarrativeService {
 
         if (!callResult.success()) {
             return NarrativeResult.fallback(
-                    HardDataNarrativeFallback.build(pruned, callResult.failureReason()), callResult.failureReason());
+                    HardDataNarrativeFallback.build(rawInput, callResult.failureReason()), callResult.failureReason());
         }
 
         // Re-parsed rather than trusting the predicate's verdict. Honouring
@@ -65,7 +65,7 @@ public class NarrativeService {
         Optional<NarrativeResponse> parsed = parser.parse(callResult.rawContent());
         if (parsed.isEmpty()) {
             return NarrativeResult.fallback(
-                    HardDataNarrativeFallback.build(pruned, FallbackReason.MALFORMED_JSON),
+                    HardDataNarrativeFallback.build(rawInput, FallbackReason.MALFORMED_JSON),
                     FallbackReason.MALFORMED_JSON);
         }
 

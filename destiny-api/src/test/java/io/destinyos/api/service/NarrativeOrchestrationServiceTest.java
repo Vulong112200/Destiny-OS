@@ -273,7 +273,7 @@ class NarrativeOrchestrationServiceTest {
         service.generate(calculationId);
 
         assertThat(captureNarrativeInput().signals()).singleElement().satisfies(item -> {
-            assertThat(item.engine()).isEqualTo("TAROT");
+            assertThat(item.engine()).isEqualTo("Tarot");
             assertThat(item.title()).isNull();
             assertThat(item.meaning()).isNull();
         });

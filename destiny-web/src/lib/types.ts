@@ -126,8 +126,8 @@ export interface ScenarioRunResponse {
   engines: EngineOutcomeDto[];
   unavailableEngines: string[];
   /**
-   * Hệ mà người dùng ĐÃ nhập dữ liệu nhưng kịch bản đang chọn không dùng, nên
-   * không chạy. Khác `unavailableEngines` (kịch bản muốn nhưng request không có
+   * Hệ người dùng đã chọn nhưng không nằm trong chính sách của kịch bản. Vẫn
+   * chạy, ở mức áp dụng thấp. Khác `unavailableEngines` (kịch bản muốn nhưng request không có
    * dữ liệu). Có từ 2026-09-01: trước đó phần input bị bỏ không xuất hiện ở đâu
    * cả, nên người chọn Tarot cho "Mua sắm" mất lượt bốc mà không được báo.
    */
@@ -193,7 +193,8 @@ export type SupportedScenarioType =
   | "PURCHASE"
   | "TRAVEL"
   | "PROJECT"
-  | "GENERAL_DECISION";
+  | "GENERAL_DECISION"
+  | "LIFE_READING";
 
 export interface NumerologyRequestInput {
   fullName: string;
@@ -272,8 +273,8 @@ export interface BaziRequestInput {
    * ISO local time, e.g. "07:30", or null if not known.
    *
    * Null is a real answer, not a missing field: Master Spec section 2 forbids
-   * treating an unknown birth time as exact, so the backend returns the year
-   * and month pillars only rather than inventing an hour. Sending "00:00" to
+   * treating an unknown birth time as exact, so the backend reads three
+   * pillars rather than inventing an hour. Sending "00:00" to
    * fill the shape would be the worst possible invention - midnight sits
    * inside the Gio Ty window whose 23:00 boundary rolls the day pillar over.
    */
@@ -352,6 +353,13 @@ export interface AstrologyRequestInput {
   longitudeDegrees: number;
 }
 
+/** Tử Vi needs all three; the hour places cung Mệnh and the gender sets the Đại Hạn direction. */
+export interface ZiweiRequestInput {
+  birthDate: string;
+  birthTime: string;
+  gender: "MALE" | "FEMALE";
+}
+
 export type IChingCastingMethod = "THREE_COINS" | "YARROW" | "MAI_HOA_NUMBER" | "MAI_HOA_TIME";
 
 /**
@@ -390,6 +398,7 @@ export interface ScenarioRunRequestInput {
   fengShui: FengShuiRequestInput | null;
   astrology: AstrologyRequestInput | null;
   iching: IChingRequestInput | null;
+  ziwei: ZiweiRequestInput | null;
 }
 
 /**

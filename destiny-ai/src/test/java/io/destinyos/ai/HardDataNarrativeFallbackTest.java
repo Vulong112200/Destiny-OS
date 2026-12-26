@@ -79,10 +79,7 @@ class HardDataNarrativeFallbackTest {
 
         assertThat(response.summary())
                 .contains("Toi co nen doi viec khong?")
-                .contains("Doi viec / nhay viec")
-                .as("this class assembles hard data by template and cannot reason about a "
-                        + "question - it must not imply otherwise")
-                .contains("chưa phải câu trả lời trực tiếp");
+                .contains("Doi viec / nhay viec");
     }
 
     @Test
@@ -94,9 +91,8 @@ class HardDataNarrativeFallbackTest {
         NarrativeResponse response = HardDataNarrativeFallback.build(input, FallbackReason.AI_DISABLED);
 
         assertThat(response.summary())
-                .doesNotContain("Câu hỏi của bạn")
-                .doesNotContain("Hướng quan tâm")
-                .doesNotContain("chưa phải câu trả lời trực tiếp");
+                .doesNotContain("Bạn hỏi")
+                .doesNotContain("Điều bạn quan tâm");
     }
 
     @Test
@@ -149,5 +145,28 @@ class HardDataNarrativeFallbackTest {
 
         assertThat(response.reflectionQuestions()).anySatisfy(q ->
                 assertThat(q).contains("TAROT").contains("BAZI"));
+    }
+
+    private static NarrativeSignalItem career(String engine, Polarity polarity) {
+        return new NarrativeSignalItem(engine, Dimension.CAREER, "Sự nghiệp", polarity, "x",
+                Strength.STRONG, "Mạnh", false, "t-" + engine, null, "Câu một. Câu hai. Câu ba.");
+    }
+
+    private static String summary(NarrativeSignalItem... signals) {
+        return HardDataNarrativeFallback.build(new NarrativeInput("Sự nghiệp", null, null,
+                Set.of(Dimension.CAREER), Map.of(), List.of(signals), List.of(), List.of(), List.of(), Map.of()),
+                FallbackReason.AI_DISABLED).summary();
+    }
+
+    @Test
+    @DisplayName("One system is read on its own, two are compared, and a split is explained")
+    void synthesisDependsOnHowManySystemsSpeak() {
+        assertThat(summary(career("Tarot", Polarity.SUPPORT)))
+                .contains("chỗ này đang thuận").doesNotContain("cả Tarot").doesNotContain("Câu ba");
+        assertThat(summary(career("Tarot", Polarity.SUPPORT), career("Tử Vi", Polarity.SUPPORT)))
+                .contains("cả Tarot, Tử Vi cùng nói thuận");
+        assertThat(summary(career("Tarot", Polarity.CAUTION), career("Tử Vi", Polarity.SUPPORT)))
+                .contains("Tử Vi thấy thuận, Tarot nhắc cẩn thận").contains("nền của bạn tốt");
+        assertThat(summary(career("Tarot", Polarity.SUPPORT)).split("\n\n")).hasSize(3);
     }
 }

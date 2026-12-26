@@ -720,6 +720,7 @@ public final class VietnameseLabels {
      */
     private static final Map<String, String> ENGINE_NAME = Map.of(
             "BAZI", "Bát Tự (Tứ Trụ)",
+            "ZIWEI", "Tử Vi",
             "TAROT", "Tarot",
             "NUMEROLOGY_PYTHAGOREAN", "Thần số học (Pythagorean)",
             "FENGSHUI_KUA", "Phong Thủy (Bát Trạch)",

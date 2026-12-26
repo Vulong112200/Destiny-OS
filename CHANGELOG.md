@@ -8,6 +8,19 @@ giải thích vì sao kết quả thay đổi.
 
 ## [Unreleased]
 
+### Bốn môn chính có bài luận đầy đủ, ba cách xem (2026-12-26)
+
+**Kết quả tính thay đổi:**
+
+- **Bát Tự:** luôn ra Dụng Thần (trước đây từ chối 34,4% lá số); thiếu giờ sinh vẫn có Trụ Ngày và Nhật Chủ; Lục Xung trừ 1/3 độ thay vì từ chối; thêm Hỷ Thần, Kỵ Thần, Điều Hầu, vận và năm hiện tại, sáu thần sát; nay có phát tín hiệu. Golden test 10 lá mẫu: khớp 6, trước đây 4.
+- **Bát Tự, Bát Trạch:** sửa lệch một giờ cho người sinh miền Bắc 1955-1959 và 1968-1975.
+- **Thần số học:** Y là nguyên âm khi không đứng cạnh nguyên âm khác, nên Số Linh Hồn và Số Nhân Cách của một số tên thay đổi. Thêm Số Trưởng Thành, năm cá nhân, đỉnh cao, số vắng.
+- **Tarot:** lá ngược có lời luận riêng, không dùng chung đoạn với lá xuôi.
+- **Tử Vi:** engine mới `destiny-engine-ziwei`.
+- **Kịch bản:** thêm `LIFE_READING`; môn người dùng chọn luôn chạy, ngoài chính sách thì ở mức `LOW`.
+
+**Giao diện:** form bắt đầu bằng ba cách xem và chỉ hỏi dữ liệu môn đó cần; trang kết quả đặt tổng luận và bài luận từng môn lên đầu; thêm lá số Tử Vi 12 cung.
+
 ### Kịch bản — hệ người dùng chọn bị bỏ im lặng, và Tarot/Kinh Dịch nay có ở cả 9 kịch bản
 
 Khiếu nại của chủ dự án, tái hiện được nguyên văn: chọn Tarot cho kịch bản

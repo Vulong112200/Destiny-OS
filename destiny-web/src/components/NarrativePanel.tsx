@@ -19,15 +19,8 @@ import { NarrativeRegenerateButton } from "./NarrativeRegenerateButton";
  * degraded, or be a deterministic fallback. Making everything else wait for
  * it gave the least authoritative section the most scheduling power.
  *
- * <p><strong>Lý do fallback phải hiện thành chữ, không phải tooltip.</strong>
- * Backend đã trả về `fallbackReason` dưới dạng `LabeledValue` có sẵn `labelVi`
- * ("Phần diễn giải AI đang tắt", "Chưa cấu hình dịch vụ AI", …), nhưng panel
- * này trước đây chỉ nhét `fallbackReason.technical` vào thuộc tính `title=`.
- * Hệ quả là thông tin duy nhất trả lời được câu hỏi "vì sao phần AI không
- * chạy?" vừa bị ẩn sau thao tác hover, vừa hiện ra dưới dạng enum kỹ thuật —
- * đúng thứ CLAUDE.md §9 cấm. Và vì cả tầng AI được thiết kế để suy giảm im
- * lặng (ADR D8), đó là chỗ duy nhất phân biệt được "AI đang tắt" với "model
- * bị giới hạn tần suất" mà không phải mở log backend.
+ * <p>Lý do dùng bản soạn sẵn hiện thành chữ ở mục "Tổng luận này dựa vào đâu",
+ * để phân biệt được "AI đang tắt" với "model bị giới hạn" mà không phải mở log.
  */
 export async function NarrativePanel({ calculationId }: { calculationId: string }) {
   const narrative = await getOrGenerateNarrative(calculationId);
@@ -38,10 +31,9 @@ export async function NarrativePanel({ calculationId }: { calculationId: string 
         id="dien-giai"
         className="scroll-mt-20 rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600"
       >
-        <h2 className="mb-1 text-sm font-medium text-slate-700">📝 Tổng kết bằng lời văn</h2>
+        <h2 className="mb-1 text-sm font-medium text-slate-700">Tổng luận</h2>
         <p>
-          Không tạo được phần tổng kết bằng lời cho lần tính này. Mọi dữ liệu tính toán bên dưới
-          vẫn đầy đủ và không phụ thuộc vào phần này.
+          Chưa viết được tổng luận cho lần này. Lời luận của từng môn bên dưới vẫn đầy đủ.
         </p>
         <div className="mt-3">
           <NarrativeRegenerateButton calculationId={calculationId} />
@@ -58,37 +50,40 @@ export async function NarrativePanel({ calculationId }: { calculationId: string 
       className="scroll-mt-20 rounded-xl border border-indigo-200 bg-indigo-50 p-6 shadow-sm"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-medium text-indigo-700">📝 Tổng kết bằng lời văn</h2>
+        <h2 className="text-sm font-medium text-indigo-700">Tổng luận</h2>
         <span className="text-xs text-indigo-500">
           Nguồn diễn giải: <LabeledBadge value={narrative.source} />
           {narrative.model && <span className="ml-1">· {narrative.model}</span>}
         </span>
       </div>
 
-      {laFallback && (
-        <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
-          <span className="text-xs text-amber-800">
-            Phần này do hệ thống tự tóm tắt từ dữ liệu tính toán, không phải do AI viết.
-            {" Lý do: "}
-            <strong className="font-medium">{narrative.fallbackReason.labelVi}</strong>.
-          </span>
-          <NarrativeRegenerateButton calculationId={calculationId} />
-        </div>
-      )}
-
-      <p className="max-w-prose text-slate-800">{narrative.summary}</p>
-
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <NarrativeList title="Tín hiệu chính" items={narrative.keySignals} />
-        <NarrativeList title="Mâu thuẫn cần lưu ý" items={narrative.conflicts} />
-        <NarrativeList title="Cảnh báo" items={narrative.cautions} />
-        <NarrativeList title="Câu hỏi để tự suy ngẫm" items={narrative.reflectionQuestions} />
+      <div className="max-w-prose space-y-3 leading-relaxed text-slate-800">
+        {narrative.summary.split(/\n{2,}/).map((paragraph, i) => (
+          <p key={i}>{paragraph}</p>
+        ))}
       </div>
 
-      <p className="mt-4 text-xs text-indigo-500">
-        Phần này là diễn giải, không phải dữ liệu tính toán — mọi số liệu/lá số/quẻ ở các mục
-        dưới đây mới là dữ liệu thật, không đổi theo lời văn này.
-      </p>
+      <div className="mt-5">
+        <NarrativeList title="Để bạn tự hỏi" items={narrative.reflectionQuestions} />
+      </div>
+
+      <details className="mt-4 text-sm">
+        <summary className="cursor-pointer font-medium text-indigo-700">Tổng luận này dựa vào đâu</summary>
+        <div className="mt-3 grid gap-4 md:grid-cols-2">
+          <NarrativeList title="Tín hiệu chính" items={narrative.keySignals} />
+          <NarrativeList title="Chỗ các môn lệch nhau" items={narrative.conflicts} />
+          <NarrativeList title="Lưu ý" items={narrative.cautions} />
+        </div>
+        {laFallback && (
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-600">
+            <span>
+              Bản này do hệ thống ghép từ lời luận soạn sẵn, không phải AI viết. Lý do:{" "}
+              {narrative.fallbackReason.labelVi}.
+            </span>
+            <NarrativeRegenerateButton calculationId={calculationId} />
+          </div>
+        )}
+      </details>
     </section>
   );
 }
@@ -101,10 +96,9 @@ export function NarrativePanelSkeleton() {
       className="scroll-mt-20 rounded-xl border border-indigo-200 bg-indigo-50 p-6"
       aria-busy="true"
     >
-      <h2 className="text-sm font-medium text-indigo-700">📝 Tổng kết bằng lời văn</h2>
+      <h2 className="text-sm font-medium text-indigo-700">Tổng luận</h2>
       <p className="mt-2 text-sm text-indigo-600">
-        Đang soạn phần tổng kết… Dữ liệu tính toán bên dưới đã sẵn sàng, bạn có thể đọc ngay
-        mà không cần chờ mục này.
+        Đang viết tổng luận. Lời luận của từng môn bên dưới đã sẵn sàng, bạn cứ đọc trước.
       </p>
       <div className="mt-4 space-y-2">
         <div className="h-3 w-full animate-pulse rounded bg-indigo-100" />

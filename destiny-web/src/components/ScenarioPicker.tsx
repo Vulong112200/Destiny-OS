@@ -4,21 +4,8 @@ import type { SupportedScenarioType } from "@/lib/types";
 import { SCENARIO_META, SCENARIO_ORDER } from "@/lib/scenarioMeta";
 
 /**
- * Steps 1 and 2 of UI_UX_VIETNAMESE_SPEC §3's flow ("Chọn chủ đề" then "Nhập
- * câu hỏi/context"), which the form previously collapsed into one radio grid.
- *
- * <p>Two things were wrong before. The question box existed only inside the
- * Tarot section, so a user who did not enable Tarot was never asked what they
- * wanted to know — and even when they were, the backend dropped it. And the
- * scenarios were one-word labels, so "Quan hệ" had to absorb dating, marriage
- * and family alike; a user asking about a life partner and a user asking about
- * a falling-out picked the same button and got the same page.
- *
- * <p>The focus chips fix the second without inventing metaphysics: they are a
- * **user-intent label**, used to phrase the question and to frame the result,
- * and they change no calculation. That is stated to the user rather than left
- * implied, because a UI control that looks like it narrows the reading and
- * silently does not would be the dishonest version of this.
+ * Topic, focus and question. Focus and question change no calculation: they
+ * tell the written synthesis what the user actually wants answered.
  */
 export function ScenarioPicker({
   scenarioType,
@@ -59,7 +46,7 @@ export function ScenarioPicker({
     <div className="space-y-6">
       <fieldset>
         <legend className="mb-3 text-base font-semibold text-slate-900">
-          1. Bạn đang muốn xem điều gì?
+          2. Bạn muốn xem chuyện gì?
         </legend>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SCENARIO_ORDER.map((type) => {
@@ -93,24 +80,20 @@ export function ScenarioPicker({
           })}
         </div>
         <p className="mt-3 text-xs text-slate-500">
-          9 chủ đề đã có chính sách áp dụng hệ thống thật. Riêng &quot;Tương hợp&quot; (so hai lá
-          số trước khi cưới/hợp tác) chưa có ở đây — hệ thống hiện chỉ nhận một lá số mỗi lượt
-          tính, còn thực hành truyền thống mạnh nhất cho tương hợp lại cần hai.
+          Chưa có câu hỏi cụ thể thì chọn Luận giải tổng quan. Xem tuổi hai người chưa có ở đây.
         </p>
       </fieldset>
 
       <fieldset>
         <legend className="mb-1 text-base font-semibold text-slate-900">
-          2. Cụ thể hơn một chút
+          Cụ thể hơn một chút
         </legend>
         <p className="mb-3 text-xs text-slate-500">
-          Chọn trọng tâm và viết câu hỏi của bạn. Phần này{" "}
-          <span className="font-medium text-slate-700">không làm thay đổi phép tính nào</span> —
-          lá số, lá bài và quẻ vẫn y hệt. Nó quyết định phần nào của kết quả được đưa lên trước và
-          lời diễn giải nói về chuyện gì.
+          Câu hỏi không đổi lá số hay lá bài, chỉ giúp lời luận nói đúng chuyện của bạn.
         </p>
 
-        <div className="flex flex-wrap gap-2">
+        {meta.focuses.length > 0 && (
+        <div className="mb-4 flex flex-wrap gap-2">
           {meta.focuses.map((focus) => {
             const selected = focusId === focus.id;
             return (
@@ -130,8 +113,9 @@ export function ScenarioPicker({
             );
           })}
         </div>
+        )}
 
-        <label className="mt-4 block">
+        <label className="block">
           <span className="mb-1 block text-sm text-slate-600">
             Câu hỏi của bạn{" "}
             <span className="text-slate-400">(không bắt buộc, nhưng nên có)</span>
@@ -148,8 +132,7 @@ export function ScenarioPicker({
           />
           <span className="mt-1 flex justify-between text-xs text-slate-500">
             <span>
-              Viết cụ thể thì phần diễn giải bám sát hơn. Câu hỏi được lưu cùng kết quả để bạn mở
-              lại còn biết mình đã hỏi gì.
+              Câu hỏi được lưu cùng kết quả để bạn mở lại.
             </span>
             <span className="shrink-0 tabular-nums">{question.length}/500</span>
           </span>

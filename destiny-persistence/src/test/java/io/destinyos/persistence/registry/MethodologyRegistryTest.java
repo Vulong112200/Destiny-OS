@@ -120,12 +120,12 @@ class MethodologyRegistryTest {
             assertStatus("NUMEROLOGY_CHALDEAN", MethodologyStatus.RESEARCH_REQUIRED, "R8");
             assertStatus("TAROT_RWS", MethodologyStatus.PRODUCTION_READY, "R11");
             // Phase 8 is two entries with genuinely different statuses.
-            assertStatus("BAZI_TUBINH_CHART", MethodologyStatus.CONTENT_REQUIRED, "R18", "R19");
+            assertStatus("BAZI_TUBINH_CHART", MethodologyStatus.PRODUCTION_READY, "R18", "R19");
             // R3 resolved 2026-08-24 (DECISION_LOG.md, six decisions): Thieu
             // Vi Hoa's own point-scoring method, a named school separate
             // from BAZI_TUBINH_CHART's own school, the same split reasoning
             // as WESTERN_ASTROLOGY_CHART_ANGLES vs WESTERN_ASTROLOGY.
-            assertStatus("BAZI_DAY_MASTER_STRENGTH_TVH", MethodologyStatus.CONTENT_REQUIRED, "R3");
+            assertStatus("BAZI_DAY_MASTER_STRENGTH_TVH", MethodologyStatus.PRODUCTION_READY, "R3");
             // R2 (Đại Vận) left this entry on 2026-08-22 when its direction
             // rule and day-to-year conversion were verified against published
             // worked examples; the sequence moved to BAZI_TUBINH_CHART. R20,
@@ -133,9 +133,9 @@ class MethodologyRegistryTest {
             // Spec §13 found three named components (combinations/clashes,
             // Liu Nian/Yue/Ri, Shen Sha) with no research id at all, which is
             // why the engine could not report them as blocked.
-            assertStatus("BAZI", MethodologyStatus.RESEARCH_REQUIRED,
+            assertStatus("BAZI", MethodologyStatus.PRODUCTION_READY,
                     "R1", "R3", "R20", "R21", "R22");
-            assertStatus("ZIWEI", MethodologyStatus.RESEARCH_REQUIRED, "R4");
+            assertStatus("ZIWEI", MethodologyStatus.PRODUCTION_READY, "R4");
             // Phase 11 (2026-08-23): the chart half split off the same way
             // BAZI_TUBINH_CHART split from BAZI, once R5 (ephemeris) and R6
             // (zodiac/house system) were decided for the Sun/angles/houses.
@@ -184,8 +184,8 @@ class MethodologyRegistryTest {
             // BAZI_TUBINH_CHART is CONTENT_REQUIRED: the chart algorithm is
             // verified and calculable while the interpretive content that would
             // make it a reading is not - the same state TAROT_RWS was in before
-            // its meaning corpus was authored. BAZI itself (the interpretive
-            // half) stays non-calculable, which is the point of the split.
+            // its meaning corpus was authored. BAZI and ZIWEI joined on
+            // 2026-12-26 when the owner chose one school for each.
             // ICHING_CAT_HUNG_LEXICAL (CONTENT_REQUIRED) and
             // ICHING_HAO_LAM_CHU_NGUYENHIENLE (PRODUCTION_READY) joined on
             // 2026-09-01. The first is what closed CAT_HUNG_POLARITY and let
@@ -198,7 +198,7 @@ class MethodologyRegistryTest {
                     "BAZI_DAY_MASTER_STRENGTH_TVH", "FENGSHUI_KUA",
                     "WESTERN_ASTROLOGY_CHART_ANGLES", "ICHING_HEXAGRAM_CASTING",
                     "ICHING_HEXAGRAM_JUDGMENT_NGOTATTO", "ICHING_CAT_HUNG_LEXICAL",
-                    "ICHING_HAO_LAM_CHU_NGUYENHIENLE");
+                    "ICHING_HAO_LAM_CHU_NGUYENHIENLE", "BAZI", "ZIWEI");
 
             for (String id : calculable) {
                 assertThat(registry.isCalculable(id)).as("%s should be calculable", id).isTrue();

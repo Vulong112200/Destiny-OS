@@ -1,12 +1,18 @@
 package io.destinyos.ai;
 
+import io.destinyos.core.signal.Dimension;
 import io.destinyos.core.signal.Polarity;
 import io.destinyos.core.signal.Strength;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Deque;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Implements AI_NARRATIVE_SPEC.md section 3's pruning priority:
@@ -36,9 +42,9 @@ import java.util.Set;
  *       their dimension is scenario-relevant (Master Spec section 22's
  *       "irrelevant" is exactly a non-relevant MEDIUM signal); {@code WEAK}
  *       signals are dropped - the spec's priority list has no slot for
- *       them.</li>
- *   <li>Clamp to the section 22 budget (target 8-20). Truncation removes
- *       lowest-priority-class items first and never removes a critical
+ *       them, unless their engine would otherwise go unheard.</li>
+ *   <li>Clamp to the section 22 budget (target 8-20). Truncation takes
+ *       engines in turn, strongest first, and never removes a critical
  *       signal to make room - critical signals are exactly what Fusion
  *       itself guarantees survive majority voting (FUSION_ENGINE_SPEC.md
  *       section 9), and pruning must not undo that guarantee.</li>
@@ -63,7 +69,8 @@ public final class NarrativePruner {
                 .sorted(Comparator.comparingInt(NarrativePruner::priorityRank))
                 .toList();
 
-        List<NarrativeSignalItem> withinBudget = enforceBudget(classified);
+        List<NarrativeSignalItem> withinBudget = enforceBudget(withSilentEngines(classified, deduped,
+                input.scenarioRelevantDimensions()));
         return input.withSignals(withinBudget);
     }
 
@@ -86,17 +93,39 @@ public final class NarrativePruner {
         return signal.strength() == Strength.STRONG ? 1 : 2;
     }
 
+    /**
+     * An engine whose every signal was neutral or weak, such as a spread of
+     * numbered cards, still gets its relevant ones: the user picked it, and a
+     * narrative that never mentions it would look broken.
+     */
+    private static List<NarrativeSignalItem> withSilentEngines(List<NarrativeSignalItem> kept,
+            List<NarrativeSignalItem> all, Set<Dimension> relevant) {
+        Set<String> heard = kept.stream().map(NarrativeSignalItem::engine).collect(Collectors.toSet());
+        List<NarrativeSignalItem> result = new ArrayList<>(kept);
+        all.stream().filter(s -> !heard.contains(s.engine()) && relevant.contains(s.dimension()))
+                .forEach(result::add);
+        return result;
+    }
+
+    /** Critical signals first, then one per engine in turn, so no engine crowds the others out. */
     private static List<NarrativeSignalItem> enforceBudget(List<NarrativeSignalItem> ranked) {
         if (ranked.size() <= MAX_SIGNAL_BUDGET) {
             return ranked;
         }
-
-        // ranked is already priority-sorted (critical first, then STRONG,
-        // then relevant MEDIUM), and stable within each class (Java's sort
-        // is stable) - so simply truncating keeps every critical signal
-        // (there is no scenario in which fewer than MAX_SIGNAL_BUDGET
-        // critical+STRONG signals exist and a later, lower-priority MEDIUM
-        // signal is kept in its place).
-        return ranked.subList(0, MAX_SIGNAL_BUDGET);
+        List<NarrativeSignalItem> result = new ArrayList<>(
+                ranked.stream().filter(NarrativeSignalItem::critical).limit(MAX_SIGNAL_BUDGET).toList());
+        Map<String, Deque<NarrativeSignalItem>> queues = new LinkedHashMap<>();
+        ranked.stream().filter(s -> !s.critical())
+                .forEach(s -> queues.computeIfAbsent(s.engine(), k -> new ArrayDeque<>()).add(s));
+        while (result.size() < MAX_SIGNAL_BUDGET && !queues.isEmpty()) {
+            for (var it = queues.values().iterator(); it.hasNext() && result.size() < MAX_SIGNAL_BUDGET;) {
+                var queue = it.next();
+                result.add(queue.poll());
+                if (queue.isEmpty()) {
+                    it.remove();
+                }
+            }
+        }
+        return List.copyOf(result);
     }
 }

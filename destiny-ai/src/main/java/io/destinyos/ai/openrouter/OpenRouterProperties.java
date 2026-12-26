@@ -84,7 +84,7 @@ public class OpenRouterProperties {
     private int totalDeadlineMs = 45_000;
 
     /**
-     * Output token ceiling. 2000, raised from 800 after measurement — do not
+     * Output token ceiling. 4000, for a multi-paragraph reading; 800 truncated in measurement — do not
      * lower it back without repeating the measurement.
      *
      * <p>800 was silently breaking the AI path in production. Vietnamese costs
@@ -101,7 +101,7 @@ public class OpenRouterProperties {
      * error, it produces a system that looks like it has AI enabled and never
      * uses it. Cutting this number looks free and is not.
      */
-    private int maxTokens = 2_000;
+    private int maxTokens = 4_000;
 
     private double temperature = 0.3;
 

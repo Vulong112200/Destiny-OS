@@ -1,11 +1,13 @@
 package io.destinyos.engines.bazi;
 
+import io.destinyos.calendar.EarthlyBranch;
 import io.destinyos.calendar.FiveElement;
 import io.destinyos.calendar.HeavenlyStem;
 import io.destinyos.calendar.HiddenStems;
+import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 /**
  * Dụng Thần (Useful Element) selection for the "cách phổ thông" (ordinary
@@ -31,16 +33,6 @@ import java.util.Optional;
  *       procedure, and no numeric threshold for detecting when a chart
  *       qualifies as one of them (only a single worked example, Ví dụ 18 of
  *       mục V, shows the pattern being invoked at all).</li>
- *   <li><strong>Dụng Thần Điều Hầu (climate/seasonal adjustment, mục 5,
- *       pp.387-397) is never applied</strong>, even though several of the
- *       Chương 23 golden charts use it (Ví dụ 3b tr.595, Ví dụ 6 tr.605) —
- *       this is a deliberately separate, still-open item
- *       ({@code docs/RESEARCH_BLOCKERS.md} R1, "Điều Hậu / Thông Quan giữ
- *       nguyên BlockedSection riêng"). No precedence rule between Điều Hầu
- *       and Phù Ức is stated anywhere in the source, so this class does not
- *       invent one. Charts whose book answer used Điều Hầu are expected to
- *       mismatch this class's output — recorded, not hidden, in
- *       {@code BaziDungThanResolverGoldenTest}.</li>
  * </ul>
  *
  * <h2>"Cách" (pattern) identification — a stated technical inference, not a
@@ -70,8 +62,8 @@ import java.util.Optional;
  * though no tension existed.
  *
  * <p>{@link TenGod#THIEN_AN} (Thiên Ấn / Kiêu Thần) has no cách in mục 1 at
- * all — the source never writes a "cách thiên ấn" — so a month branch whose
- * chính khí is Thiên Ấn relative to the Day Master always refuses.
+ * all, and the Nhược branch of Chính/Thiên Tài was cut off in the copy that
+ * was read. Both borrow the Chính Ấn chain, which covers the same excesses.
  *
  * <h2>"Nhiều" (a Thập Thần category is numerous) — an undocumented gap in
  * the source, filled by a stated, non-fabricated rule</h2>
@@ -131,8 +123,9 @@ import java.util.Optional;
  *       excess), not the textually-first one - ties keep the source's
  *       listed order.</li>
  * </ul>
- * If no trigger's condition holds at all, this class refuses
- * ({@link RefuseReason#NO_TRIGGER_MATCHED}).
+ * If no trigger's condition holds, the Kiến Lộc rule applies: a strong Day
+ * Master takes the stronger of Tài/Quan Sát, a weak one Ấn or Tỉ Kiếp. Every
+ * chart therefore has an answer (project owner, 2026-12-26).
  *
  * <p>A few clauses list two or three alternative primary elements joined by
  * "hoặc" (or) with no stated tie-break (e.g. Kình Dương Vượng: "chọn tài
@@ -166,101 +159,48 @@ import java.util.Optional;
  *       above exactly like any other chart.</li>
  * </ul>
  *
- * <h2>Hỷ Thần (Favourable Element)</h2>
- * Mục 1 (this class's entire source) states Dụng Thần selection only. Hỷ
- * Thần/Kỵ Thần for the natal chart is mục 3 (pp.382-385) — a different
- * research question (closer to R21, the luck-cycle interaction, per
- * {@code R1_thieuvyhoa_dung_than.md}'s own analysis) and out of this
- * class's scope. {@link DungThanResult#hyThan()} is therefore always empty.
+ * <h2>Hỷ Thần, Kỵ Thần, Điều Hầu</h2>
+ * Phù Ức splits the five groupings in two: a strong Day Master welcomes Thực
+ * Thương, Tài and Quan Sát, a weak one Ấn and Tỉ Kiếp. The welcomed ones other
+ * than the Dụng Thần are Hỷ, the rest Kỵ; this reproduces Ví dụ 8's own
+ * "dụng Mộc, hỷ Hỏa, kỵ Thổ". An element that controls the Dụng Thần is never
+ * Hỷ.
+ *
+ * <p>Điều Hầu is the season rule common to 窮通寶鑑: born in Hợi/Tý/Sửu a chart
+ * wants Hỏa, in Tỵ/Ngọ/Mùi it wants Thủy. It decides the Dụng Thần only where
+ * the book has no rule of its own (month of Thiên Ấn); elsewhere it joins Hỷ.
+ * Letting it override everywhere would lose Ví dụ 3a, which the book answers
+ * with Kim in a Tý month.
  */
 public final class BaziDungThanResolver {
 
     /** Bumps whenever a rule choice in this class's own logic changes. */
-    static final String RULE_VERSION = "1.0";
+    static final String RULE_VERSION = "2.0";
 
     private BaziDungThanResolver() {
     }
 
     /** One of the ten cách phổ thông this class can identify and resolve. */
     public enum Pattern {
-        CHINH_TAI, THIEN_TAI, CHINH_QUAN, CHINH_AN, THUONG_QUAN, THAT_SAT, THUC_THAN, KIEN_LOC, KINH_DUONG
+        CHINH_TAI, THIEN_TAI, CHINH_QUAN, CHINH_AN, THUONG_QUAN, THAT_SAT, THUC_THAN, KIEN_LOC, KINH_DUONG, THIEN_AN
     }
 
-    /** Why {@link #resolve} refused rather than answered. */
-    public enum RefuseReason {
-        /** Month branch's chính khí is {@link TenGod#THIEN_AN} — mục 1 has no rule for it. */
-        PATTERN_NOT_IDENTIFIED,
-        /** No {@link DayMasterStrength} was supplied (e.g. an unresolved Lục Xung, or no hour precision). */
-        DAY_MASTER_STRENGTH_UNAVAILABLE,
-        /** Pattern is Chính Tài/Thiên Tài and the Day Master is Nhược — source's Nhược branch was never transcribed. */
-        NO_RULE_FOR_PATTERN_BRANCH,
-        /** No trigger category in the matched chain was judged "nhiều" for this chart. */
-        NO_TRIGGER_MATCHED
-    }
-
-    /**
-     * @param pattern  the cách phổ thông identified from Nguyệt Lệnh
-     * @param dungThan the Useful Element this chain resolved to
-     * @param hyThan   always empty — see class Javadoc
-     * @param citation which rule fired, quoted, with page number
-     */
-    public record DungThanResult(Pattern pattern, FiveElement dungThan, List<FiveElement> hyThan, String citation) {
+    /** @param climate the element Điều Hầu asks for, or null in spring and autumn */
+    public record DungThanResult(Pattern pattern, FiveElement dungThan, List<FiveElement> hyThan,
+                                 List<FiveElement> kyThan, FiveElement climate, String citation) {
         public DungThanResult {
             Objects.requireNonNull(pattern, "pattern");
             Objects.requireNonNull(dungThan, "dungThan");
-            hyThan = hyThan == null ? List.of() : List.copyOf(hyThan);
+            hyThan = List.copyOf(hyThan);
+            kyThan = List.copyOf(kyThan);
             Objects.requireNonNull(citation, "citation");
         }
     }
 
-    /** Either a resolved verdict, or a refusal that carries its own reason (Rule C — never a silent guess). */
-    public sealed interface Outcome permits Resolved, Refused {
-    }
-
-    public record Resolved(DungThanResult result) implements Outcome {
-    }
-
-    public record Refused(RefuseReason reason, String detail) implements Outcome {
-    }
-
-    /** Convenience for callers that only want the resolved value, discarding the refusal reason. */
-    public static Optional<DungThanResult> resolveOptional(BaziPillar year, BaziPillar month, BaziPillar day,
-                                                     BaziPillar hour, DayMasterStrength strength) {
-        Outcome outcome = resolve(year, month, day, hour, strength);
-        return outcome instanceof Resolved r ? Optional.of(r.result()) : Optional.empty();
-    }
-
-    public static Outcome resolve(BaziPillar year, BaziPillar month, BaziPillar day, BaziPillar hour,
-                           DayMasterStrength strength) {
-        Objects.requireNonNull(year, "year");
-        Objects.requireNonNull(month, "month");
-        Objects.requireNonNull(day, "day");
-        Objects.requireNonNull(hour, "hour");
-
-        if (strength == null) {
-            return new Refused(RefuseReason.DAY_MASTER_STRENGTH_UNAVAILABLE,
-                    "Khong co DayMasterStrength (R3) - khong the xac dinh Vuong/Nhuoc de chon nhanh quy tac.");
-        }
-
+    public static DungThanResult resolve(BaziPillar month, BaziPillar day, DayMasterStrength strength) {
         HeavenlyStem dayMaster = day.stem();
-        HeavenlyStem monthPrincipal = HiddenStems.of(month.branch()).principal();
-        TenGod monthTenGod = TenGods.of(dayMaster, monthPrincipal);
-        Pattern pattern = patternOf(monthTenGod);
-        if (pattern == null) {
-            return new Refused(RefuseReason.PATTERN_NOT_IDENTIFIED,
-                    "Nguyet Lenh chinh khi la " + monthPrincipal + ", Thap Than " + monthTenGod
-                            + " (Thien An/Kieu Than) so voi Nhat Chu " + dayMaster
-                            + " - muc 1 khong co 'cach thien an', khong the tra cuu.");
-        }
-
+        Pattern pattern = patternOf(TenGods.of(dayMaster, HiddenStems.of(month.branch()).principal()));
         boolean vuong = strength.vuong();
-        if ((pattern == Pattern.CHINH_TAI || pattern == Pattern.THIEN_TAI) && !vuong) {
-            return new Refused(RefuseReason.NO_RULE_FOR_PATTERN_BRANCH,
-                    "Cach " + pattern + ", Nhat Chu Nhuoc: nhanh Nhuoc cua muc 1.a (Chinh Tai) chua duoc doc/"
-                            + "trich day du trong docs/research_drafts/R1_thieuvyhoa_dung_than.md (chi co mot phan "
-                            + "nhanh Vuong, cau bi cat o '...', khong co nhanh Nhuoc). Khong tu bia.");
-        }
-
         List<Trigger> chain = chainFor(pattern, vuong);
         FiveElement dm = dayMaster.element();
 
@@ -285,9 +225,7 @@ public final class BaziDungThanResolver {
             }
         }
         if (best == null) {
-            return new Refused(RefuseReason.NO_TRIGGER_MATCHED,
-                    "Cach " + pattern + ", Nhat Chu " + (vuong ? "Vuong" : "Nhuoc")
-                            + ": khong co Thap Than nao trong chuoi quy tac duoc danh gia la 'nhieu' (>= 1/5 tong do).");
+            best = (vuong ? kienLocVuong() : kienLocNhuoc()).get(0);
         }
 
         // The primary element is always the answer once its trigger fires -
@@ -296,8 +234,37 @@ public final class BaziDungThanResolver {
         // ties keeping the source's own listed order.
         Category chosen = pickPrimary(best.primary(), dm, strength);
         FiveElement element = categoryElement(chosen, dm);
-        String citation = best.citation() + " => dung than = " + element + ".";
-        return new Resolved(new DungThanResult(pattern, element, List.of(), citation));
+        String citation = best.citation();
+
+        FiveElement climate = climateOf(month.branch());
+        if (pattern == Pattern.THIEN_AN && climate != null) {
+            element = climate;
+            citation = "Sách không có quy tắc riêng cho tháng Thiên Ấn nên lấy theo Điều Hầu.";
+        }
+
+        EnumSet<FiveElement> own = EnumSet.of(dm, dm.generatedBy());
+        List<FiveElement> hy = new ArrayList<>();
+        List<FiveElement> ky = new ArrayList<>();
+        for (FiveElement e : FiveElement.values()) {
+            if (e == element) {
+                continue;
+            }
+            boolean welcome = own.contains(e) != vuong || e == climate;
+            if (!welcome) {
+                ky.add(e);
+            } else if (e.controls() != element) {
+                hy.add(e);
+            }
+        }
+        return new DungThanResult(pattern, element, hy, ky, climate, citation);
+    }
+
+    private static FiveElement climateOf(EarthlyBranch month) {
+        return switch (month) {
+            case PIG, RAT, OX -> FiveElement.FIRE;
+            case SNAKE, HORSE, GOAT -> FiveElement.WATER;
+            default -> null;
+        };
     }
 
     private static Pattern patternOf(TenGod tg) {
@@ -310,7 +277,7 @@ public final class BaziDungThanResolver {
             case CHINH_TAI -> Pattern.CHINH_TAI;
             case THAT_SAT -> Pattern.THAT_SAT;
             case CHINH_QUAN -> Pattern.CHINH_QUAN;
-            case THIEN_AN -> null;
+            case THIEN_AN -> Pattern.THIEN_AN;
             case CHINH_AN -> Pattern.CHINH_AN;
         };
     }
@@ -386,13 +353,13 @@ public final class BaziDungThanResolver {
 
     private static List<Trigger> chainFor(Pattern pattern, boolean vuong) {
         return switch (pattern) {
-            case CHINH_TAI -> vuong ? chinhTaiVuong("Cach Chinh Tai (a)") : List.of();
+            case CHINH_TAI -> vuong ? chinhTaiVuong("Cach Chinh Tai (a)") : chinhAnNhuoc();
             case THIEN_TAI -> vuong
                     ? chinhTaiVuong("Cach Thien Tai (tai dung logic Chinh Tai/a, tr.380: \"Dung than cua cac cach: "
                             + "thien tai, thien quan, thuc than deu lay theo phuong phap ly luan nhu tren\")")
-                    : List.of();
+                    : chinhAnNhuoc();
             case CHINH_QUAN -> vuong ? chinhQuanVuong() : chinhQuanNhuoc();
-            case CHINH_AN -> vuong ? chinhAnVuong() : chinhAnNhuoc();
+            case CHINH_AN, THIEN_AN -> vuong ? chinhAnVuong() : chinhAnNhuoc();
             case THUONG_QUAN -> vuong ? thuongQuanVuong() : thuongQuanNhuoc();
             case THAT_SAT -> vuong ? thatSatVuong() : thatSatNhuoc();
             case THUC_THAN -> vuong ? thucThanVuong() : thucThanNhuoc();
@@ -403,7 +370,7 @@ public final class BaziDungThanResolver {
 
     // a. Chinh Tai (tr.378) - source text is cut off mid-sentence after the
     // second trigger, and its Nhuoc branch was never transcribed at all
-    // (see class Javadoc and NO_RULE_FOR_PATTERN_BRANCH). Only these two
+    // (see class Javadoc). Only these two
     // Vuong-branch triggers are backed by the source; no third trigger, and
     // no fallback for the second, are implemented because none is quoted.
     private static List<Trigger> chinhTaiVuong(String label) {

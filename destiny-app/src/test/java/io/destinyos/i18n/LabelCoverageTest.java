@@ -129,11 +129,11 @@ class LabelCoverageTest {
         // "Liên quan: ICHING, WESTERN_ASTROLOGY".
         //
         // Pinned by hand against the ENGINE_ID constants the engine modules
-        // actually declare. Adding a seventh engine without a Vietnamese name
+        // actually declare. Adding another engine without a Vietnamese name
         // fails here rather than surfacing on a results page.
         List<String> declaredEngineIds = List.of(
                 "BAZI", "TAROT", "NUMEROLOGY_PYTHAGOREAN",
-                "FENGSHUI_KUA", "WESTERN_ASTROLOGY", "ICHING");
+                "FENGSHUI_KUA", "WESTERN_ASTROLOGY", "ICHING", "ZIWEI");
 
         assertThat(VietnameseLabels.engineNames().keySet())
                 .as("engine ids carrying a Vietnamese name")

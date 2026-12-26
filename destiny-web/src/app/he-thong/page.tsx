@@ -21,7 +21,7 @@ export const metadata: Metadata = {
  *
  * <p>Ba con số cùng đúng và trước đây không chỗ nào nói ra: đặc tả có 9 hệ,
  * registry phương pháp có 18 mục (vì mỗi hệ được tách phần lập lá số và phần
- * luận giải), còn code có 6 engine. Người dùng đếm ô chọn trên form và kết luận
+ * luận giải), còn code có 7 engine. Người dùng đếm ô chọn trên form và kết luận
  * đó là tất cả.
  */
 export default async function HeThongPage() {
@@ -41,8 +41,8 @@ export default async function HeThongPage() {
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold text-slate-900">Hệ thống</h1>
         <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
-          Đặc tả của Destiny OS nêu <strong>9 hệ thống</strong>. Sáu hệ đã có engine và chạy được;
-          ba hệ chưa. Trang này nói rõ hệ nào là hệ nào, và hệ chưa chạy thì còn vướng gì — thay vì
+          Đặc tả của Destiny OS nêu <strong>9 hệ thống</strong>. Bảy hệ đã có engine và chạy được;
+          hai hệ chưa. Trang này nói rõ hệ nào là hệ nào, và hệ chưa chạy thì còn vướng gì — thay vì
           để chúng biến mất khỏi giao diện như thể không tồn tại.
         </p>
       </header>
@@ -76,7 +76,7 @@ export default async function HeThongPage() {
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold text-slate-900">
-          Sáu hệ đang chạy được
+          Bảy hệ đang chạy được
         </h2>
         <div className="grid gap-3 md:grid-cols-2">
           {RUNNABLE_SYSTEMS.map((sys) => (
@@ -86,7 +86,7 @@ export default async function HeThongPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-900">Ba hệ chưa chạy được</h2>
+        <h2 className="text-lg font-semibold text-slate-900">Hai hệ chưa chạy được</h2>
         <div className="grid gap-3 md:grid-cols-2">
           {UNBUILT_SYSTEMS.map((sys) => (
             <SystemCard key={sys.id} system={sys} available={false} />
@@ -127,7 +127,7 @@ export default async function HeThongPage() {
                     {m.notes && <p className="mt-0.5 text-xs text-slate-500">{m.notes}</p>}
                     {m.researchIds.length > 0 && (
                       <p className="mt-0.5 text-[11px] text-slate-400">
-                        Mã mục nghiên cứu đang chặn: {m.researchIds.join(", ")}
+                        Mã mục nghiên cứu liên quan: {m.researchIds.join(", ")}
                       </p>
                     )}
                   </li>

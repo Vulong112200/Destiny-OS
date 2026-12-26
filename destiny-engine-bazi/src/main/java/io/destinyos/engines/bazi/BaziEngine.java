@@ -19,7 +19,6 @@ import io.destinyos.core.evidence.Evidence;
 import io.destinyos.core.result.EngineResult;
 import io.destinyos.core.result.EngineStatus;
 import io.destinyos.core.result.EngineWarning;
-import io.destinyos.core.result.ResearchReference;
 import io.destinyos.core.signal.Dimension;
 import io.destinyos.core.signal.Signal;
 import io.destinyos.engine.EngineCapability;
@@ -36,7 +35,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -51,15 +49,8 @@ import java.util.UUID;
  * 8a is this, 8b is everything the three open items gate. The split is
  * recorded in {@code docs/DECISION_LOG.md}.
  *
- * <p><strong>This engine emits no signals, on purpose.</strong> A
- * {@link Signal} requires a {@link io.destinyos.core.signal.Polarity}, and
- * there is no honest polarity to give: whether Canh Kim in the month pillar is
- * favourable depends entirely on Day Master strength (R3) and on the Dụng Thần
- * school (R1). Emitting NEUTRAL signals to fill the gap would inflate Fusion's
- * source count with content-free votes, which {@code FUSION_ENGINE_SPEC} §4
- * exists to prevent. So the status is {@link EngineStatus#PARTIAL}: real hard
- * data, no interpretation, and a {@link ResearchReference} naming the research
- * that would change that.
+ * <p>Since 2026-12-26 it also reads the chart: {@link BaziReadingWriter}
+ * writes the prose and the signals that go to Fusion.
  *
  * <p><strong>School (Rule D).</strong> Tử Bình / Tứ Trụ with
  * {@link BaziYearBoundary#LAP_XUAN} and solar-term months. When a birth falls
@@ -71,8 +62,8 @@ public final class BaziEngine implements MetaphysicalEngine<BaziInput, BaziChart
 
     public static final String ENGINE_ID = "BAZI";
     public static final String METHODOLOGY_ID = "BAZI_TUBINH_CHART";
-    public static final String METHODOLOGY_VERSION = "1.0";
-    public static final String RULE_VERSION = "1.0";
+    public static final String METHODOLOGY_VERSION = "2.0";
+    public static final String RULE_VERSION = "2.0";
     public static final String SCHOOL =
             "Tử Bình / Tứ Trụ — ranh giới năm tại Lập Xuân, tháng theo Tiết Khí";
 
@@ -120,6 +111,8 @@ public final class BaziEngine implements MetaphysicalEngine<BaziInput, BaziChart
      */
     static final double SOLAR_TERM_GUARD_MINUTES = 40.0;
 
+    private static final java.time.ZoneId VIETNAM = java.time.ZoneId.of("Asia/Ho_Chi_Minh");
+
     private static final EngineMetadata METADATA = new EngineMetadata(
             ENGINE_ID,
             "Bát Tự — Lá số Tứ Trụ",
@@ -128,23 +121,14 @@ public final class BaziEngine implements MetaphysicalEngine<BaziInput, BaziChart
             "1.0",
             SCHOOL,
             SOURCE,
-            // Chart construction is verified; the interpretive content that
-            // would turn it into a reading is not (R1/R2/R3). That is exactly
-            // what CONTENT_REQUIRED means, and it is the status Tarot carried
-            // before its own meaning corpus was authored.
-            MethodologyStatus.CONTENT_REQUIRED
+            MethodologyStatus.PRODUCTION_READY
     );
 
     private static final EngineCapability CAPABILITY = EngineCapability.builder()
-            // Dimensions this engine *could* speak to once R1/R3 resolve. It
-            // declares them so the Applicability layer keeps scheduling it -
-            // the chart itself is useful output today - but it contributes no
-            // signal to any of them yet.
             .dimensions(Dimension.CAREER, Dimension.FINANCE, Dimension.RELATIONSHIP,
                     Dimension.TIMING, Dimension.DECISION, Dimension.DAILY, Dimension.OTHER)
             // False on purpose: without an exact hour this engine still produces
-            // real year and month pillars. It degrades and says which parts are
-            // missing, rather than declining outright.
+            // a reading from three pillars and says so.
             .requiresBirthTime(false)
             // Region is required (R14a/R14b); longitude is optional (R10).
             .requiresLocation(true)
@@ -156,139 +140,24 @@ public final class BaziEngine implements MetaphysicalEngine<BaziInput, BaziChart
                     LocalDate.of(2100, 12, 31)))
             .build();
 
-    /** The three sections R1/R2/R3 gate, reported as blocked rather than omitted. */
-    private static final List<BlockedSection> BLOCKED_SECTIONS = List.of(
-            new BlockedSection("DUNG_THAN_DIEU_HAU_TONG_QUAN",
-                    "Dụng Thần Điều Hầu (theo mùa) và Thông Quan (hòa giải xung khắc)", "R1",
-                    "Chủ dự án đã chọn trường phái Vượng Suy/Phù Ức (Thiệu Vĩ Hoa) cho Dụng "
-                            + "Thần (2026-09-03) — xem mục Dụng Thần ở trên khi có. Nhưng Điều "
-                            + "Hầu (chọn theo khí hậu mùa sinh) và Thông Quan (hòa giải hai hành "
-                            + "xung khắc ngang nhau) vẫn là hai kỹ thuật riêng, cố tình chưa áp "
-                            + "dụng: chính nguồn được chọn cũng dùng Điều Hầu ngay trong các ví "
-                            + "dụ Phù Ức bình thường mà không nêu quy tắc khi nào Điều Hầu thắng "
-                            + "Phù Ức, nên hệ thống không tự chế ra quy tắc đó. Với một số lá số, "
-                            + "Dụng Thần đúng theo Điều Hầu có thể khác Dụng Thần hệ thống đang "
-                            + "hiển thị.",
-                    List.of("Bỏ qua Điều Hầu, chỉ dùng Phù Ức (đang làm)",
-                            "Điều Hầu luôn thắng khi mùa sinh cực lạnh/cực nóng",
-                            "Thông Quan luôn thắng khi hai hành xung khắc ngang lực")),
-            new BlockedSection("NHAT_CHU_CUONG_DO",
-                    "Cường độ Nhật Chủ — thang điểm liên trường phái", "R3",
-                    "Cường độ Nhật Chủ đã được tính, nhưng theo đúng một trường phái có tên: "
-                            + "phép tính điểm độ vượng của Thiệu Vĩ Hoa & Trần Viên, ship dưới "
-                            + "methodology riêng BAZI_DAY_MASTER_STRENGTH_TVH và có golden test "
-                            + "theo chính các ví dụ trong sách (R3 chốt 2026-08-24). Cái chưa có "
-                            + "là một thang điểm dùng chung được giữa các trường phái: các "
-                            + "trường phái khác cân đo vượng/suy theo cách khác — có phái không "
-                            + "quy về điểm số — nên con số của phái này không so sánh được với "
-                            + "phái kia, và không tồn tại 'cường độ Nhật Chủ' chung để hiển thị "
-                            + "như một sự thật của lá số. Hai giới hạn phải đọc kèm kết quả đang "
-                            + "có: phương pháp này không phủ cách cục đặc biệt (chính sách gốc "
-                            + "loại trừ, và engine chưa nhận ra lá số nào thuộc loại đó), và tự "
-                            + "nó không mở được R1 — biết thân vượng hay nhược vẫn chưa suy ra "
-                            + "Dụng Thần. Bảng đếm Ngũ Hành ở trên vẫn là số đếm thô, không phải "
-                            + "điểm độ vượng.",
-                    List.of("Tính điểm định lượng (Thiệu Vĩ Hoa) — phái đang dùng",
-                            "Vượng suy định tính, không quy về điểm (Trích Thiên Tủy / "
-                                    + "Nhậm Thiết Tiều)",
-                            "Nhị phân vượng/nhược hay có thêm bậc trung hòa",
-                            "Có/không xử lý cách cục đặc biệt")),
-            // R20-R22 were added on 2026-08-23. Before that they were absent
-            // from this list entirely - not because the engine computed them,
-            // but because no research id existed to name them, so a reader
-            // had no way to learn they were missing. That is a quieter failure
-            // than an admitted gap, and the reason this list is now checked
-            // against Master Spec section 13 rather than against itself.
-            new BlockedSection("HOP_XUNG_HINH_HAI_PHA",
-                    "Quan hệ Hợp / Xung / Hình / Hại / Phá giữa các trụ", "R20",
-                    "Một phần tầng này đã được tính, nhưng chỉ ở bên trong: Tam Hội, Tam Hợp, "
-                            + "Bán Tam Hợp, Lục Hợp (kèm điều kiện hóa và xử lý tranh hợp), Lục "
-                            + "Xung và Thiên Can Ngũ Hợp được tính trong phạm vi nội bộ để phục "
-                            + "vụ phép tính cường độ Nhật Chủ (R3) — cùng đúng thứ tự ưu tiên "
-                            + "Tam Hội > Tam Hợp > Bán Tam Hợp > Lục Hợp và luật 'tham hợp quên "
-                            + "xung' mà phương pháp đó dùng. Đó là một tập con hẹp chứ chưa phải "
-                            + "tầng phân tích quan hệ: Hình và Hại chưa tính; Phá đã được khai "
-                            + "báo ngoài phạm vi vì không có mặt trong hai cổ thư tham chiếu; "
-                            + "quan hệ giữa các trụ không liền kề chưa được xét (R20 chốt ghi "
-                            + "khoảng cách là một thuộc tính chứ không phải bộ lọc, nhưng không "
-                            + "nguồn nào cho hệ số suy giảm); và lá số có một cặp Lục Xung không "
-                            + "được hóa giải thì chính phép tính R3 cũng dừng thay vì đoán. Quan "
-                            + "trọng hơn: nửa đánh giá của tầng này — một quan hệ cụ thể là tốt "
-                            + "hay xấu cho lá số này — không chặn ở R20 mà chặn ở R1, vì cổ thư "
-                            + "phát biểu mọi phán xét đó bằng từ vựng Hỷ Thần / Kỵ Thần. Nên "
-                            + "phần đã tính vẫn nằm bên trong engine, chưa lộ ra thành mục đọc "
-                            + "riêng, và các bảng đếm Ngũ Hành ở trên vẫn là số đếm thô.",
-                    List.of("Hợp giải được xung / xung phá được hợp",
-                            "Chỉ trụ liền kề mới tác dụng / trụ cách xa vẫn tác dụng yếu hơn",
-                            "Tam hội > Tam hợp > Lục hợp khi cùng xuất hiện",
-                            "Hợp có làm đổi Ngũ Hành của chi (hóa) hay không",
-                            "Tự hình gồm ba chi (Thìn, Ngọ, Dậu) hay bốn (thêm Hợi)")),
-            new BlockedSection("LUU_NIEN",
-                    "Lưu Niên / Lưu Nguyệt / Lưu Nhật (vận theo năm, tháng, ngày)", "R21",
-                    "Đây là tầng nằm ngay trên Đại Vận: Đại Vận cho biết giai đoạn 10 năm, "
-                            + "Lưu Niên cho biết một năm cụ thể trong giai đoạn đó tương tác thế "
-                            + "nào. Đã nghiên cứu xong tầng năm, chưa có gì cho tầng tháng và "
-                            + "tầng ngày. Tầng năm: bộ quy tắc Chương 7 của sách Thiệu Vĩ Hoa đã "
-                            + "được đọc và dựng lại đúng cấu trúc ba danh sách (khi không có "
-                            + "tương tác / khi đang tương tác / sau khi tương tác xong), và thứ "
-                            + "tự đọc Lưu Niên → Đại Vận → Tiểu Vận đã được chốt. Nhưng gần như "
-                            + "mọi quy tắc trong đó kết luận bằng 'cát/hung theo Hỷ - Dụng - Kỵ "
-                            + "Thần', tức lấy đầu ra của R1 làm đầu vào; đúng một quy tắc (đủ "
-                            + "bốn chi Tý, Ngọ, Mão, Dậu) tính được mà không cần R1, và một quy "
-                            + "tắc lẻ thì chưa thành một tầng phân tích. Ngoài ra tương tác đi "
-                            + "qua các quan hệ Hợp/Xung mà R20 mới chỉ đặc tả xong ở tầng cơ "
-                            + "học. Tầng tháng và tầng ngày: bốn vòng nghiên cứu không tìm được "
-                            + "nguồn nào, và suy quy tắc của tầng năm xuống tháng/ngày chính là "
-                            + "bước nghe-có-lý mà mục này tồn tại để chặn. Can chi của một "
-                            + "năm/tháng/ngày thì hệ thống tính được từ lâu; cái thiếu là luật "
-                            + "đọc nó.",
-                    List.of("Ba tầng năm/tháng/ngày đọc độc lập hay phân cấp",
-                            "Tương tác với lá số gốc, với Đại Vận, hay với cả hai")),
-            new BlockedSection("THAN_SAT",
-                    "Thần Sát (các sao phụ: Đào Hoa, Dịch Mã, Thiên Ất Quý Nhân…)", "R22",
-                    "Khác các mục trên, câu hỏi đầu tiên ở đây là có dùng Thần Sát hay không, "
-                            + "trước cả câu hỏi tính thế nào — Master Spec ghi Thần Sát kèm điều "
-                            + "kiện 'nếu methodology hỗ trợ', vì một số trường phái dùng rất "
-                            + "nhiều còn một số coi đây là phần thêm về sau và gần như không "
-                            + "dùng. Câu hỏi đó đã được đặt và đã có câu trả lời cho trường phái "
-                            + "đang chọn: có dùng. Điều kiện tiên quyết Thai Nguyên / Cung Mệnh "
-                            + "đã có công thức và đã dò lại đúng theo ví dụ trong sách. Cái chặn "
-                            + "không còn là phương pháp mà là nền dẫn nguồn: 31 trong 33 bảng "
-                            + "sao vẫn chỉ dựa vào một nguồn duy nhất, mà nguồn đó dự án chỉ có "
-                            + "Quyển 1 nên 13 sao tra không ra bảng. Chỉ hai sao — Thiên Ất Quý "
-                            + "Nhân và Kình Dương — đủ điều kiện ship, và riêng bảng Kình Dương "
-                            + "là một biến thể thiểu số phải đi kèm quyết định chiều Trường Sinh "
-                            + "của can âm. Hai sao thì chưa thành một tầng Thần Sát, nên engine "
-                            + "chưa hiển thị tầng này. Với một trường phái khác, 'không dùng "
-                            + "Thần Sát' vẫn là một kết luận hợp lệ.",
-                    List.of("Trường phái có dùng Thần Sát / không dùng",
-                            "Tập sao thay đổi theo nguồn, từ vài sao tới hơn một trăm",
-                            "Kình Dương của can âm: theo chiều nghịch (Ất → Dần) hay theo bảng "
-                                    + "phổ thông (Ất → Thìn)")));
-
     @Override
     public EngineResult<BaziChart> calculate(BaziInput input, CalculationContext context) {
         Objects.requireNonNull(input, "input");
 
         LocalDate utcDate = input.utcInstant().atOffset(ZoneOffset.UTC).toLocalDate();
         var ruleOpt = HistoricalTimezoneRuleTable.resolve(utcDate, input.region());
-        if (ruleOpt.isEmpty()) {
-            // R14b: no sourced rule covers this (date, region). The calendar
-            // module refuses to fabricate an offset, and every pillar depends
-            // on one, so there is nothing partial to salvage here.
-            return EngineResult.researchRequired(new ResearchReference(
-                    "R14b", "Calendar",
-                    "Không có quy tắc múi giờ lịch sử được xác minh cho (" + utcDate + ", "
-                            + input.region() + "). Không thể lập lá số mà không suy đoán "
-                            + "múi giờ.",
-                    "docs/RESEARCH_BLOCKERS.md R14b",
-                    List.of("Bắc (VNDCCH)", "Nam (VNCH)")));
-        }
-
-        HistoricalTimezoneRule rule = ruleOpt.get();
-        double utcOffsetHours = rule.utcOffsetHours();
+        // Unknown region in 1955-1975, when North and South kept different clocks
+        // (R14b): read the clock as given at UTC+7, matching BirthInstants, and warn.
+        double utcOffsetHours = ruleOpt.map(HistoricalTimezoneRule::utcOffsetHours).orElse(7.0);
         List<Uncertainty> uncertainties = new ArrayList<>();
         List<EngineWarning> warnings = new ArrayList<>();
+        if (ruleOpt.isEmpty()) {
+            uncertainties.add(Uncertainty.of(UncertaintyKind.HISTORICAL_TIMEZONE_RULE_UNKNOWN,
+                    "Từ 1955 đến 1975 hai miền dùng giờ khác nhau. Chưa rõ bạn sinh ở miền nào nên lá số "
+                            + "dùng đúng giờ bạn nhập; chọn miền để tính sát hơn.", "R14b"));
+            warnings.add(EngineWarning.of("BAZI_REGION_UNKNOWN",
+                    "Chưa rõ miền nơi sinh trong giai đoạn hai miền khác giờ, lá số dùng đúng giờ bạn nhập."));
+        }
 
         uncertainties.add(Uncertainty.informational(UncertaintyKind.HISTORICAL_TIMEZONE_RULE_UNKNOWN,
                 "Múi giờ lịch sử dựa trên trích dẫn Công Báo qua nguồn thứ cấp; văn bản gốc "
@@ -314,45 +183,47 @@ public final class BaziEngine implements MetaphysicalEngine<BaziInput, BaziChart
         CanChiPillar yearCanChi = BaziPillarResolver.yearPillar(baziYear);
         CanChiPillar monthCanChi = BaziPillarResolver.monthPillar(baziYear, solarMonthIndex);
 
-        CanChiPillar dayCanChi = null;
-        CanChiPillar hourCanChi = null;
-        if (input.precision().supportsHourPrecision()) {
-            dayCanChi = BaziPillarResolver.dayPillar(solarLocal, utcOffsetHours);
-            hourCanChi = BaziPillarResolver.hourPillar(dayCanChi, solarLocal);
-        } else {
+        boolean hourKnown = input.precision().supportsHourPrecision();
+        // The day pillar needs only the date. With no exact hour, midday stands
+        // in, because after 23:00 the pillar already belongs to the next day.
+        LocalDateTime dayMoment = hourKnown ? solarLocal : solarLocal.toLocalDate().atTime(12, 0);
+        CanChiPillar dayCanChi = BaziPillarResolver.dayPillar(dayMoment, utcOffsetHours);
+        CanChiPillar hourCanChi = hourKnown
+                ? BaziPillarResolver.hourPillar(dayCanChi, solarLocal) : null;
+        if (!hourKnown) {
             uncertainties.add(Uncertainty.of(UncertaintyKind.BIRTH_TIME_IMPRECISE,
-                    "Độ chính xác giờ sinh là " + input.precision() + ". Trụ Ngày và Trụ Giờ "
-                            + "cần giờ sinh chính xác nên bị bỏ trống — và cùng với chúng là "
-                            + "Nhật Chủ, tức toàn bộ phần Thập Thần.",
+                    "Chưa có giờ sinh chính xác nên lá số được luận trên ba trụ Năm, Tháng, Ngày. "
+                            + "Nếu bạn sinh sau 23 giờ, Trụ Ngày sẽ là của ngày hôm sau.",
                     null));
-            warnings.add(EngineWarning.critical("BAZI_NO_DAY_MASTER",
-                    "Không có Nhật Chủ vì giờ sinh không chính xác; lá số chỉ gồm Trụ Năm và "
-                            + "Trụ Tháng."));
+            warnings.add(EngineWarning.of("BAZI_NO_HOUR_PILLAR",
+                    "Luận trên ba trụ vì chưa có giờ sinh."));
         }
 
         addSolarTermBoundaryUncertainty(julianDateUt, uncertainties, warnings);
         addYearBoundaryDisagreement(solarLocal.toLocalDate(), utcOffsetHours, baziYear,
                 uncertainties, warnings);
 
-        HeavenlyStem dayMaster = dayCanChi == null ? null : dayCanChi.stem();
+        HeavenlyStem dayMaster = dayCanChi.stem();
 
         BaziPillar yearPillar = pillar(PillarPosition.YEAR, yearCanChi, dayMaster);
         BaziPillar monthPillar = pillar(PillarPosition.MONTH, monthCanChi, dayMaster);
-        BaziPillar dayPillar = dayCanChi == null
-                ? null : pillar(PillarPosition.DAY, dayCanChi, dayMaster);
+        BaziPillar dayPillar = pillar(PillarPosition.DAY, dayCanChi, dayMaster);
         BaziPillar hourPillar = hourCanChi == null
                 ? null : pillar(PillarPosition.HOUR, hourCanChi, dayMaster);
 
         LuckCycles luckCycles = resolveLuckCycles(input, yearCanChi, baziYear, solarMonthIndex,
                 julianDateUt, solarLocal, utcOffsetHours, uncertainties, warnings);
 
-        DayMasterStrength dayMasterStrength = dayPillar == null ? null
-                : resolveDayMasterStrength(yearPillar, monthPillar, dayPillar, hourPillar,
-                        uncertainties, warnings);
-
-        BaziDungThanResolver.DungThanResult dungThan = dayMasterStrength == null ? null
-                : resolveDungThan(yearPillar, monthPillar, dayPillar, hourPillar, dayMasterStrength,
-                        uncertainties, warnings);
+        DayMasterStrength dayMasterStrength =
+                DayMasterStrengthResolver.resolve(yearPillar, monthPillar, dayPillar, hourPillar);
+        BaziDungThanResolver.DungThanResult dungThan =
+                BaziDungThanResolver.resolve(monthPillar, dayPillar, dayMasterStrength);
+        List<BaziPillar> pillars = new ArrayList<>(List.of(yearPillar, monthPillar, dayPillar));
+        if (hourPillar != null) {
+            pillars.add(hourPillar);
+        }
+        LocalDate today = context == null || context.calculatedAt() == null ? null
+                : LocalDate.ofInstant(context.calculatedAt(), VIETNAM);
 
         BaziChart chart = new BaziChart(
                 yearPillar, monthPillar, dayPillar, hourPillar,
@@ -365,34 +236,21 @@ public final class BaziEngine implements MetaphysicalEngine<BaziInput, BaziChart
                 luckCycles,
                 dayMasterStrength,
                 dungThan,
-                BLOCKED_SECTIONS,
+                BaziOutlook.of(pillars, luckCycles, dungThan, today),
                 uncertainties);
 
-        for (BlockedSection blocked : BLOCKED_SECTIONS) {
-            warnings.add(EngineWarning.critical(
-                    "BAZI_SECTION_BLOCKED_" + blocked.sectionId(),
-                    blocked.displayNameVi() + ": " + blocked.reasonVi()
-                            + " (" + blocked.researchId() + ")"));
-        }
+        List<Evidence> evidence = new ArrayList<>(buildEvidence(chart));
+        Evidence reading = BaziReadingWriter.write(chart);
+        evidence.add(reading);
 
         return new EngineResult<>(
-                EngineStatus.PARTIAL,
+                EngineStatus.SUCCESS,
                 chart,
-                buildEvidence(chart),
-                // No signals: see this class's Javadoc. Not an oversight -
-                // BaziEngineTest asserts this list stays empty until R1/R3
-                // resolve, so filling it becomes a deliberate act.
-                List.of(),
+                List.copyOf(evidence),
+                BaziReadingWriter.signals(chart, reading.evidenceId()),
                 List.copyOf(warnings),
                 List.of(),
-                new ResearchReference("R1", "Bát Tự",
-                        "Lá số Tứ Trụ và chuỗi Đại Vận đã lập xong và là dữ liệu thật. Phần "
-                                + "luận giải (Dụng Thần R1, cường độ Nhật Chủ R3) chưa có "
-                                + "trường phái được chọn, nên engine không phát sinh tín hiệu "
-                                + "nào cho Fusion — kể cả về Đại Vận, vì một vận chỉ tốt hay "
-                                + "xấu khi đã có Dụng Thần.",
-                        "docs/RESEARCH_BLOCKERS.md R1/R3",
-                        List.of("R1 Dụng Thần", "R3 cường độ Nhật Chủ")),
+                null,
                 Map.of("methodologyId", METHODOLOGY_ID,
                         "yearBoundary", BaziYearBoundary.LAP_XUAN.name(),
                         "utcOffsetHours", String.valueOf(utcOffsetHours)));
@@ -438,85 +296,6 @@ public final class BaziEngine implements MetaphysicalEngine<BaziInput, BaziChart
 
         return LuckCycleResolver.resolve(yearCanChi, baziYear, solarMonthIndex,
                 input.gender(), julianDateUt, solarLocal, utcOffsetHours);
-    }
-
-    /**
-     * Thiệu Vĩ Hoa's Day Master strength verdict (R3), or {@code null} for a
-     * chart {@link DayMasterStrengthResolver} declines rather than guesses at
-     * (an unmitigated Lục Xung with no fractional-loss table sourced — see
-     * its Javadoc). A named school's own computed answer, independent of and
-     * not a resolution of the "no consensus" gap {@code BLOCKED_SECTIONS}'
-     * {@code NHAT_CHU_CUONG_DO} entry still reports (Rule D,
-     * {@code docs/DECISION_LOG.md}'s R3 decision #4).
-     */
-    private static DayMasterStrength resolveDayMasterStrength(BaziPillar year, BaziPillar month,
-                                                              BaziPillar day, BaziPillar hour,
-                                                              List<Uncertainty> uncertainties,
-                                                              List<EngineWarning> warnings) {
-        Optional<DayMasterStrength> result = DayMasterStrengthResolver.resolve(year, month, day, hour);
-        if (result.isEmpty()) {
-            uncertainties.add(Uncertainty.of(UncertaintyKind.METHODOLOGY_UNRESOLVED,
-                    "Lá số có một cặp Địa Chi Lục Xung không được hóa giải bởi bất kỳ tổ hợp "
-                            + "nào khác, và bảng tra tổn thất chính xác cho trường hợp này (theo "
-                            + "Thiệu Vĩ Hoa) chưa được số hóa. Không có cường độ Nhật Chủ theo "
-                            + "phương pháp này cho lá số này.",
-                    "R3"));
-            warnings.add(EngineWarning.critical("BAZI_DAY_MASTER_STRENGTH_UNAVAILABLE",
-                    "Không tính được cường độ Nhật Chủ (Thiệu Vĩ Hoa) vì lá số có Lục Xung "
-                            + "chưa hóa giải."));
-            return null;
-        }
-        uncertainties.add(Uncertainty.informational(UncertaintyKind.METHODOLOGY_UNRESOLVED,
-                "Cường độ Nhật Chủ dưới đây theo phương pháp tính điểm của Thiệu Vĩ Hoa — một "
-                        + "trường phái cụ thể, không phải sự đồng thuận chung. Phương pháp giả "
-                        + "định lá số thuộc dạng bình thường; các cách cục đặc biệt (tòng cách…) "
-                        + "chưa được hệ thống này nhận diện."));
-        return result.get();
-    }
-
-    /**
-     * Thiệu Vĩ Hoa's Dụng Thần verdict (R1), or {@code null} for a chart
-     * {@link BaziDungThanResolver} declines rather than guesses at — see its
-     * Javadoc for the four distinct refusal reasons. A named school's own
-     * computed answer, independent of R1's own "no consensus between
-     * schools" gap ({@code BLOCKED_SECTIONS} no longer names Dụng Thần
-     * itself, only Điều Hầu/Thông Quan, since 2026-09-03).
-     */
-    private static BaziDungThanResolver.DungThanResult resolveDungThan(
-            BaziPillar year, BaziPillar month, BaziPillar day, BaziPillar hour,
-            DayMasterStrength strength, List<Uncertainty> uncertainties, List<EngineWarning> warnings) {
-        BaziDungThanResolver.Outcome outcome =
-                BaziDungThanResolver.resolve(year, month, day, hour, strength);
-        if (outcome instanceof BaziDungThanResolver.Refused refused) {
-            uncertainties.add(Uncertainty.of(UncertaintyKind.METHODOLOGY_UNRESOLVED,
-                    dungThanRefusalMessageVi(refused.reason()), "R1"));
-            warnings.add(EngineWarning.critical("BAZI_DUNG_THAN_UNAVAILABLE",
-                    "Không xác định được Dụng Thần (Thiệu Vĩ Hoa) cho lá số này: "
-                            + dungThanRefusalMessageVi(refused.reason())));
-            return null;
-        }
-        uncertainties.add(Uncertainty.informational(UncertaintyKind.METHODOLOGY_UNRESOLVED,
-                "Dụng Thần dưới đây theo trường phái Vượng Suy/Phù Ức của Thiệu Vĩ Hoa — không "
-                        + "áp dụng Điều Hầu (theo mùa) hay Thông Quan (xem mục bị chặn riêng), "
-                        + "không phát hiện lá số trung hòa hay cách cục đặc biệt (tòng cách…). "
-                        + "Với một số lá số hiếm, kết quả có thể khác nếu áp Điều Hầu."));
-        return ((BaziDungThanResolver.Resolved) outcome).result();
-    }
-
-    private static String dungThanRefusalMessageVi(BaziDungThanResolver.RefuseReason reason) {
-        return switch (reason) {
-            case DAY_MASTER_STRENGTH_UNAVAILABLE ->
-                    "cần cường độ Nhật Chủ (R3) trước, mà lá số này chưa tính được cường độ đó.";
-            case PATTERN_NOT_IDENTIFIED ->
-                    "khí chủ của Chi Tháng ứng với Thiên Ấn/Kiêu Thần — nguồn đã chọn không có "
-                            + "\"cách thiên ấn\" trong mục quy tắc Dụng Thần.";
-            case NO_RULE_FOR_PATTERN_BRANCH ->
-                    "lá số thuộc cách Chính Tài/Thiên Tài, Nhật Chủ nhược — nhánh Nhược của quy "
-                            + "tắc này chưa đọc/trích đủ từ nguồn (đoạn sách bị cắt giữa câu).";
-            case NO_TRIGGER_MATCHED ->
-                    "không có Thập Thần nào trong chuỗi quy tắc của cách này được đánh giá là "
-                            + "\"nhiều\" đối với lá số cụ thể này.";
-        };
     }
 
     /**
@@ -682,15 +461,12 @@ public final class BaziEngine implements MetaphysicalEngine<BaziInput, BaziChart
                 entry.put("startDate", pillar.startDate().toString());
                 return entry;
             }).toList());
-            fact.put("note", "Chuỗi vận và tuổi khởi vận là dữ liệu lập được. Việc một vận "
-                    + "tốt hay xấu cần Dụng Thần (R1) và cường độ Nhật Chủ (R3), đều chưa "
-                    + "có trường phái được chọn.");
             evidence.add(new Evidence(UUID.randomUUID().toString(), ENGINE_ID, SCHOOL,
                     "BAZI_LUCK_CYCLES", RULE_VERSION, Dimension.TIMING, fact,
                     "dai-van-construction", groupId, null));
         }
 
-        if (chart.dayMasterStrength() != null) {
+        {
             DayMasterStrength strength = chart.dayMasterStrength();
             Map<String, Object> fact = new LinkedHashMap<>();
             fact.put("vuong", strength.vuong());
@@ -698,10 +474,7 @@ public final class BaziEngine implements MetaphysicalEngine<BaziInput, BaziChart
             fact.put("ownSideDegrees", strength.ownSideDegrees());
             fact.put("totalDegrees", strength.totalDegrees());
             fact.put("seasonalElement", strength.seasonalElement().name());
-            fact.put("note", "Kết quả theo phương pháp tính điểm của Thiệu Vĩ Hoa — một "
-                    + "trường phái cụ thể, giả định lá số thuộc dạng bình thường (không phải "
-                    + "cách cục đặc biệt). Không phải sự đồng thuận chung giữa các trường phái "
-                    + "Bát Tự (xem mục Cường độ Nhật Chủ trong danh sách bị chặn).");
+            fact.put("note", "Theo phương pháp tính điểm của Thiệu Vĩ Hoa.");
             // A DIFFERENT school string than ENGINE_ID's SCHOOL, on purpose - this
             // is Thieu Vi Hoa's own named method, not a Tu Binh chart-construction
             // fact (Rule D decision #4, DECISION_LOG.md).
@@ -711,34 +484,22 @@ public final class BaziEngine implements MetaphysicalEngine<BaziInput, BaziChart
                     "day-master-strength-tvh", groupId, null));
         }
 
-        if (chart.dungThan() != null) {
+        {
             BaziDungThanResolver.DungThanResult dungThan = chart.dungThan();
             Map<String, Object> fact = new LinkedHashMap<>();
             fact.put("pattern", dungThan.pattern().name());
             fact.put("dungThan", dungThan.dungThan().name());
             fact.put("hyThan", dungThan.hyThan().stream().map(Enum::name).toList());
+            fact.put("kyThan", dungThan.kyThan().stream().map(Enum::name).toList());
+            if (dungThan.climate() != null) {
+                fact.put("climate", dungThan.climate().name());
+            }
             fact.put("citation", dungThan.citation());
-            fact.put("note", "Kết quả theo trường phái Vượng Suy/Phù Ức của Thiệu Vĩ Hoa, phủ 8/10 "
-                    + "\"cách phổ thông\". KHÔNG áp dụng Điều Hầu (theo mùa) hay Thông Quan, KHÔNG "
-                    + "phát hiện lá số trung hòa hay cách cục đặc biệt (tòng cách…) — xem mục bị "
-                    + "chặn \"Dụng Thần Điều Hầu và Thông Quan\". Không phải sự đồng thuận chung "
-                    + "giữa các trường phái Bát Tự.");
+            fact.put("note", "Theo Phù Ức của Thiệu Vĩ Hoa, có xét Điều Hầu theo mùa sinh.");
             evidence.add(new Evidence(UUID.randomUUID().toString(), ENGINE_ID,
                     DUNG_THAN_SCHOOL, "BAZI_DUNG_THAN",
                     BaziDungThanResolver.RULE_VERSION, Dimension.OTHER, fact,
                     "dung-than-tvh", groupId, null));
-        }
-
-        for (BlockedSection blocked : chart.blockedSections()) {
-            Map<String, Object> fact = new LinkedHashMap<>();
-            fact.put("sectionId", blocked.sectionId());
-            fact.put("displayNameVi", blocked.displayNameVi());
-            fact.put("researchId", blocked.researchId());
-            fact.put("reasonVi", blocked.reasonVi());
-            fact.put("knownVariants", blocked.knownVariants());
-            evidence.add(new Evidence(UUID.randomUUID().toString(), ENGINE_ID, SCHOOL,
-                    "BAZI_BLOCKED_" + blocked.sectionId(), RULE_VERSION,
-                    Dimension.OTHER, fact, "research-blocker", groupId, null));
         }
 
         return List.copyOf(evidence);

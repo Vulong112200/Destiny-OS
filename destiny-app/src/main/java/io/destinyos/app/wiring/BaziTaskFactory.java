@@ -11,7 +11,6 @@ import io.destinyos.engines.bazi.BaziInput;
 import io.destinyos.execution.EngineTask;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.ZoneId;
 import java.util.Locale;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
@@ -33,22 +32,12 @@ import org.springframework.stereotype.Component;
  *       precision, so this value never reaches a pillar — but it would have
  *       reached the date, which is why it is midday.</li>
  *   <li><strong>An unrecognised region is UNKNOWN, not a guess.</strong>
- *       R14b means an unknown region is a real answer for 1955-1975 births, so
- *       falling back to UNKNOWN lets the engine decline honestly instead of
- *       having this layer pick a side the research cannot support.</li>
+ *       For 1955-1975 births the engine then reads the clock time as given and
+ *       warns that North and South kept different clocks.</li>
  * </ul>
  */
 @Component
 public class BaziTaskFactory implements EngineTaskFactory {
-
-    /**
-     * Vietnam's civil timezone today. The engine re-derives the historical
-     * offset for the birth date itself from {@code HistoricalTimezoneRuleTable}
-     * (R14a) — this zone is used only to turn the caller's local date and time
-     * into an instant, which is the same round-trip {@code CalendarEngine}
-     * expects of its own callers.
-     */
-    private static final ZoneId REQUEST_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
     /** See this class's Javadoc: midday, deliberately, not midnight. */
     private static final LocalTime NOMINAL_TIME_WHEN_UNKNOWN = LocalTime.NOON;
@@ -71,7 +60,7 @@ public class BaziTaskFactory implements EngineTaskFactory {
                 timeKnown ? bazi.birthTime() : NOMINAL_TIME_WHEN_UNKNOWN);
 
         var input = new BaziInput(
-                local.atZone(REQUEST_ZONE).toInstant(),
+                BirthInstants.of(local, parseRegion(bazi.region())),
                 parseRegion(bazi.region()),
                 bazi.longitude(),
                 timeKnown ? BirthTimePrecision.EXACT : BirthTimePrecision.UNKNOWN,
@@ -89,7 +78,7 @@ public class BaziTaskFactory implements EngineTaskFactory {
      * whole Tứ Trụ over it would withhold a chart the engine can build
      * perfectly well.
      */
-    private static Gender parseGender(String gender) {
+    static Gender parseGender(String gender) {
         if (gender == null || gender.isBlank()) {
             return null;
         }

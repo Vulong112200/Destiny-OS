@@ -299,7 +299,7 @@ class LuckCycleTest {
         }
 
         @Test
-        @DisplayName("No period carries any judgement — R1 and R3 are still open")
+        @DisplayName("A LuckPillar itself carries no judgement; BaziOutlook does")
         void noVerdictAnywhere() {
             LuckCycles cycles =
                     chart(LocalDateTime.of(1994, 2, 26, 4, 0), 8, Gender.MALE).luckCycles();
@@ -365,26 +365,17 @@ class LuckCycleTest {
         }
 
         @Test
-        @DisplayName("Đại Vận is no longer a blocked section, and the rest still are")
-        void daiVanIsNoLongerBlocked() {
+        @DisplayName("The running period is the last one that has started")
+        void outlookPicksTheCurrentPeriod() {
             BaziChart chart = chart(LocalDateTime.of(1990, 1, 1, 11, 10), 8, Gender.MALE);
-            // R2 leaving this list is the point of this test. The list itself
-            // grew on 2026-08-23 (R20-R22, from the Master Spec §13 audit) —
-            // that is asserted in BaziEngineTest, so this one checks only the
-            // R2 claim it was written for.
-            assertThat(chart.blockedSections())
-                    .extracting(BlockedSection::researchId)
-                    .contains("R1", "R3")
-                    .doesNotContain("R2");
-        }
+            var today = java.time.LocalDate.of(2026, 6, 1);
+            var luck = BaziOutlook.of(chart.pillars(), chart.luckCycles(), chart.dungThan(), today).luck();
+            var expected = chart.luckCycles().pillars().stream()
+                    .filter(p -> !p.startDate().isAfter(today)).toList().getLast();
 
-        @Test
-        @DisplayName("Still no signals: a luck cycle is chart data, not a verdict")
-        void stillNoSignals() {
-            EngineResult<BaziChart> result = calculate(
-                    LocalDateTime.of(1994, 2, 26, 4, 0), 8, Gender.MALE,
-                    BirthTimePrecision.EXACT);
-            assertThat(result.signals()).isEmpty();
+            assertThat(luck.stem()).isEqualTo(expected.stem());
+            assertThat(luck.fromYear()).isLessThanOrEqualTo(2026);
+            assertThat(luck.toYear()).isGreaterThanOrEqualTo(2025);
         }
 
         @Test

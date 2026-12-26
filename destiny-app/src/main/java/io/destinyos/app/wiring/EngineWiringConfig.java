@@ -8,6 +8,7 @@ import io.destinyos.engines.fengshui.FengShuiKuaEngine;
 import io.destinyos.engines.iching.IChingEngine;
 import io.destinyos.engines.numerology.NumerologyEngine;
 import io.destinyos.engines.tarot.TarotEngine;
+import io.destinyos.engines.ziwei.ZiweiEngine;
 import io.destinyos.execution.EngineExecutor;
 import io.destinyos.execution.EngineMetrics;
 import io.destinyos.fusion.FusionEngine;
@@ -43,8 +44,7 @@ public class EngineWiringConfig {
      * Bát Tự, Phase 8a. Registered under the engine id {@code BAZI}, which is
      * the id Master Spec section 7's two worked scenario examples already name -
      * so wiring it here is what finally makes BUSINESS and DAILY_ACTION stop
-     * reporting BAZI as an unavailable engine. It contributes no signal yet
-     * (R1/R2/R3), only chart evidence.
+     * reporting BAZI as an unavailable engine.
      */
     @Bean
     public BaziEngine baziEngine() {
@@ -89,6 +89,11 @@ public class EngineWiringConfig {
         return new IChingEngine();
     }
 
+    @Bean
+    public ZiweiEngine ziweiEngine() {
+        return new ZiweiEngine();
+    }
+
     /**
      * The harness, wired to real metrics (CLAUDE.md section 5, Phase 14).
      *
@@ -126,12 +131,14 @@ public class EngineWiringConfig {
                                                                FengShuiKuaEngine fengShuiKuaEngine,
                                                                WesternAstrologyEngine westernAstrologyEngine,
                                                                IChingEngine ichingEngine,
+                                                               ZiweiEngine ziweiEngine,
                                                                TarotTaskFactory tarotTaskFactory,
                                                                NumerologyTaskFactory numerologyTaskFactory,
                                                                BaziTaskFactory baziTaskFactory,
                                                                FengShuiTaskFactory fengShuiTaskFactory,
                                                                AstrologyTaskFactory astrologyTaskFactory,
-                                                               IChingTaskFactory ichingTaskFactory) {
+                                                               IChingTaskFactory ichingTaskFactory,
+                                                               ZiweiTaskFactory ziweiTaskFactory) {
         Map<String, EngineTaskFactory> factories = new LinkedHashMap<>();
         factories.put(tarotEngine.engineId(), tarotTaskFactory);
         factories.put(numerologyEngine.engineId(), numerologyTaskFactory);
@@ -139,6 +146,7 @@ public class EngineWiringConfig {
         factories.put(fengShuiKuaEngine.engineId(), fengShuiTaskFactory);
         factories.put(westernAstrologyEngine.engineId(), astrologyTaskFactory);
         factories.put(ichingEngine.engineId(), ichingTaskFactory);
+        factories.put(ziweiEngine.engineId(), ziweiTaskFactory);
         return new EngineTaskFactoryRegistry(factories);
     }
 }

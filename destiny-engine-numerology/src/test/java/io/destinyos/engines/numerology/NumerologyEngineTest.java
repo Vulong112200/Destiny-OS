@@ -64,13 +64,13 @@ class NumerologyEngineTest {
         var input = new NumerologyInput("Lê Văn Bình", LocalDate.of(2000, 1, 1));
         var result = engine.calculate(input, context());
 
-        assertThat(result.evidence()).hasSize(5);
+        // five numbers, then the written reading
+        assertThat(result.evidence()).hasSize(6);
         // Every (type, value) pair the engine can produce is authored in
-        // NumerologyNumberMeanings, so all 5 numbers yield a signal.
-        assertThat(result.signals()).hasSize(5);
+        // NumerologyNumberMeanings, so all 5 numbers yield a signal; the reading adds five life areas.
+        assertThat(result.signals()).hasSize(10);
         assertThat(result.signals()).allSatisfy(signal -> {
             assertThat(signal.engine()).isEqualTo(NumerologyEngine.ENGINE_ID);
-            assertThat(signal.dimension()).isEqualTo(io.destinyos.core.signal.Dimension.OTHER);
             assertThat(signal.critical()).isFalse();
             assertThat(signal.evidenceIds()).isNotEmpty();
         });
@@ -111,8 +111,8 @@ class NumerologyEngineTest {
         // NumerologyNumberMeanings (see its own class javadoc), so all 5
         // pieces of evidence must carry a non-empty "meaning" fact - this is
         // the wiring NumerologyEngine.buildEvidence was previously missing.
-        assertThat(result.evidence()).hasSize(5);
-        assertThat(result.evidence()).allSatisfy(ev -> {
+        assertThat(result.evidence()).hasSize(6);
+        assertThat(result.evidence().subList(0, 5)).allSatisfy(ev -> {
             assertThat(ev.fact()).containsKey("value");
             assertThat(ev.fact()).containsKey("isMasterNumber");
             assertThat(ev.fact()).containsKey("meaning");
@@ -136,5 +136,20 @@ class NumerologyEngineTest {
         assertThat(metadata.school()).isEqualTo("Pythagorean");
         assertThat(metadata.source()).isNotBlank();
         assertThat(metadata.methodologyId()).isEqualTo("NUMEROLOGY_PYTHAGOREAN");
+    }
+
+    @Test
+    @DisplayName("Any name and birth date gets a full reading, with one signal per life area")
+    void everyProfileReads() {
+        var names = List.of("Lý Vỹ", "Nguyễn Thị Bích Ngọc", "Ý", "Trần Đăng Khoa", "Ng");
+        var dimensions = java.util.Set.of(io.destinyos.core.signal.Dimension.CAREER,
+                io.destinyos.core.signal.Dimension.FINANCE, io.destinyos.core.signal.Dimension.RELATIONSHIP,
+                io.destinyos.core.signal.Dimension.TIMING, io.destinyos.core.signal.Dimension.DECISION);
+        for (int i = 0; i < 4000; i++) {
+            var result = engine.calculate(new NumerologyInput(names.get(i % names.size()),
+                    LocalDate.of(1935, 1, 1).plusDays(i * 7L)), context());
+            assertThat(result.signals()).extracting(io.destinyos.core.signal.Signal::dimension)
+                    .containsAll(dimensions);
+        }
     }
 }

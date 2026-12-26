@@ -59,6 +59,8 @@ function nonEmptyString(value: unknown): string | null {
 function titleFor(evidence: EvidenceDto): string {
   const fact = evidence.fact ?? {};
 
+  if (evidence.ruleId.endsWith("_READING")) return nonEmptyString(fact.title) ?? "Lời luận";
+
   if (evidence.engine === "TAROT") {
     const cardId = nonEmptyString(fact.cardId);
     const cardName = nonEmptyString(fact.cardName);
@@ -85,7 +87,7 @@ function titleFor(evidence: EvidenceDto): string {
 }
 
 const NUMEROLOGY_RULE_LABELS: Record<string, string> = {
-  NUMEROLOGY_LIFE_PATH: "Số Đường Đời",
+  NUMEROLOGY_LIFE_PATH: "Số Chủ Đạo",
   NUMEROLOGY_EXPRESSION: "Số Sứ Mệnh",
   NUMEROLOGY_SOUL_URGE: "Số Linh Hồn",
   NUMEROLOGY_PERSONALITY: "Số Nhân Cách",
@@ -108,6 +110,11 @@ function textFor(
   scenario: SupportedScenarioType | null,
 ): { text: string | null; keywords: string[]; noTextReason: string | null } {
   const meaning = asRecord(evidence.fact?.meaning);
+
+  // The written reading, keyed by dimension, the same for every engine.
+  if (evidence.ruleId.endsWith("_READING")) {
+    return { text: nonEmptyString(meaning?.[dimension.toLowerCase()]), keywords: [], noTextReason: null };
+  }
 
   if (evidence.engine === "TAROT") {
     if (meaning === null) {

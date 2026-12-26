@@ -72,6 +72,8 @@ export function TarotResultCard({
   scenarioId?: string;
 }) {
   const draws = evidence.filter((e) => e.engine === "TAROT" && e.ruleId === "TAROT_SEEDED_DRAW");
+  // Older saved results have no written reading; their meanings still show here.
+  const hasReading = evidence.some((e) => e.ruleId === "TAROT_READING");
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
   const [revealAllToken, setRevealAllToken] = useState(0);
 
@@ -131,9 +133,7 @@ export function TarotResultCard({
         )}
       </div>
       <p className="mb-4 text-xs text-slate-500">
-        Lá bài đã được rút (thuật toán tất định, có seed) ngay khi bạn bấm Tính toán. Bấm vào từng
-        lá (hoặc &quot;Lật tất cả&quot;) để xem — đây chỉ là diễn lại phần rút bài cho bạn thấy,
-        không phải rút lại.
+        Bài đã được rút lúc bạn gửi câu hỏi. Bấm từng lá để lật, rồi đọc lời luận bên dưới.
       </p>
       <TarotSpreadStage
         spread={inferSpread(stageDraws.map((d) => d.rawPosition)) ?? "FREE_FORM"}
@@ -143,7 +143,7 @@ export function TarotResultCard({
         revealAllToken={revealAllToken}
       />
 
-      {allRevealed && (
+      {allRevealed && !hasReading && (
         <div className="mt-6 space-y-4 border-t border-slate-100 pt-4">
           {draws.map((ev) => {
             const fact = ev.fact as {

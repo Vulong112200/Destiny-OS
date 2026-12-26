@@ -1,6 +1,9 @@
 package io.destinyos.engines.numerology;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
+import java.util.stream.IntStream;
 
 /**
  * Pure computation of the five numbers in {@link NumerologyProfile}
@@ -22,8 +25,8 @@ public final class PythagoreanCalculator {
                 name,
                 NumerologyResult.of(NumerologyNumberType.LIFE_PATH, lifePath(birthDate)),
                 NumerologyResult.of(NumerologyNumberType.EXPRESSION, sumAllLetters(name.lettersOnly())),
-                NumerologyResult.of(NumerologyNumberType.SOUL_URGE, sumVowels(name.lettersOnly())),
-                NumerologyResult.of(NumerologyNumberType.PERSONALITY, sumConsonants(name.lettersOnly())),
+                NumerologyResult.of(NumerologyNumberType.SOUL_URGE, sumVowels(name.displayForm())),
+                NumerologyResult.of(NumerologyNumberType.PERSONALITY, sumConsonants(name.displayForm())),
                 NumerologyResult.of(NumerologyNumberType.BIRTHDAY,
                         NumerologyReduction.reduce(birthDate.getDayOfMonth()))
         );
@@ -51,28 +54,80 @@ public final class PythagoreanCalculator {
         return NumerologyReduction.reduce(sum);
     }
 
-    static int sumVowels(String lettersOnly) {
-        int sum = 0;
-        for (char c : lettersOnly.toCharArray()) {
-            if (VOWELS.indexOf(c) >= 0) {
-                sum += PythagoreanLetterTable.valueOf(c);
-            }
-        }
-        return NumerologyReduction.reduce(sum);
+    /** @param name with its word breaks, since a Y only looks at its neighbours inside the word */
+    static int sumVowels(String name) {
+        return NumerologyReduction.reduce(sumWhere(name, true));
     }
 
-    static int sumConsonants(String lettersOnly) {
+    static int sumConsonants(String name) {
+        return NumerologyReduction.reduce(sumWhere(name, false));
+    }
+
+    private static int sumWhere(String name, boolean vowels) {
+        String upper = name.toUpperCase(Locale.ROOT);
         int sum = 0;
-        for (char c : lettersOnly.toCharArray()) {
-            // Y is always a consonant here: the syllable-dependent vowel/consonant
-            // rule for Y has no sourced basis for a Latin-normalized Vietnamese
-            // name (see RESEARCH_BLOCKERS.md R8 addendum). This is a labelled
-            // simplification, not a researched conclusion.
-            if (VOWELS.indexOf(c) < 0) {
+        for (int i = 0; i < upper.length(); i++) {
+            char c = upper.charAt(i);
+            if (Character.isLetter(c) && isVowel(upper, i) == vowels) {
                 sum += PythagoreanLetterTable.valueOf(c);
             }
         }
-        return NumerologyReduction.reduce(sum);
+        return sum;
+    }
+
+    /** Y is a vowel unless another vowel touches it: Lý, Vỹ yes; Nguyễn, Thúy, Yến no. */
+    private static boolean isVowel(String upper, int i) {
+        if (upper.charAt(i) != 'Y') {
+            return VOWELS.indexOf(upper.charAt(i)) >= 0;
+        }
+        return !(i > 0 && VOWELS.indexOf(upper.charAt(i - 1)) >= 0)
+                && !(i + 1 < upper.length() && VOWELS.indexOf(upper.charAt(i + 1)) >= 0);
+    }
+
+    /** Always 1 to 9: the nine-year cycle has no place for master numbers. */
+    static int personalYear(LocalDate birthDate, int year) {
+        return singleDigit(birthDate.getMonthValue() + birthDate.getDayOfMonth() + sumOfDigits(year));
+    }
+
+    record Pinnacle(int order, int value, String ages) {
+    }
+
+    /**
+     * The four pinnacles: month+day, day+year, the sum of those two, month+year.
+     * The first ends at 36 minus the single-digit Life Path; the next two last nine years each.
+     */
+    static Pinnacle pinnacleAt(LocalDate birthDate, int age) {
+        int month = NumerologyReduction.reduce(birthDate.getMonthValue());
+        int day = NumerologyReduction.reduce(birthDate.getDayOfMonth());
+        int year = NumerologyReduction.reduce(sumOfDigits(birthDate.getYear()));
+        int first = NumerologyReduction.reduce(month + day);
+        int second = NumerologyReduction.reduce(day + year);
+        int end = 36 - singleDigit(lifePath(birthDate));
+        if (age <= end) {
+            return new Pinnacle(1, first, "đến " + end + " tuổi");
+        }
+        if (age <= end + 9) {
+            return new Pinnacle(2, second, (end + 1) + " đến " + (end + 9) + " tuổi");
+        }
+        if (age <= end + 18) {
+            return new Pinnacle(3, NumerologyReduction.reduce(first + second),
+                    (end + 10) + " đến " + (end + 18) + " tuổi");
+        }
+        return new Pinnacle(4, NumerologyReduction.reduce(month + year), "từ " + (end + 19) + " tuổi");
+    }
+
+    /** Digits 1 to 9 that no letter of the name carries. */
+    static List<Integer> missingDigits(String lettersOnly) {
+        return IntStream.rangeClosed(1, 9)
+                .filter(n -> lettersOnly.chars().noneMatch(c -> PythagoreanLetterTable.valueOf((char) c) == n))
+                .boxed().toList();
+    }
+
+    private static int singleDigit(int n) {
+        while (n > 9) {
+            n = sumOfDigits(n);
+        }
+        return n;
     }
 
     private static int sumOfDigits(int n) {

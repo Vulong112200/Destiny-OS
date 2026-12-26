@@ -8,8 +8,7 @@ import java.util.Objects;
  * <p>This is structural fact about a well-documented, public-domain deck
  * design — the card names, numbers, suits and arcana are not in dispute the
  * way a Bát Tự school's rules are, so no research gate applies to this part.
- * What is legitimately missing is {@link #meaning()}, gated by research item
- * R11.
+ * {@link #meaning()} is authored content (R11).
  *
  * @param id        stable identifier, e.g. {@code MAJOR_00_THE_FOOL},
  *                  {@code MINOR_WANDS_01_ACE}
@@ -17,7 +16,7 @@ import java.util.Objects;
  * @param number    0-21 for Major Arcana; 1 (Ace) - 14 (King) for Minor Arcana
  * @param arcana    Major or Minor
  * @param suit      {@code null} for Major Arcana
- * @param meaning   interpretive content; {@link TarotCardMeaning#EMPTY} until R11 lands
+ * @param meaning   authored content for both orientations
  */
 public record TarotCard(
         String id,
@@ -31,7 +30,7 @@ public record TarotCard(
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(arcana, "arcana");
-        meaning = meaning == null ? TarotCardMeaning.EMPTY : meaning;
+        Objects.requireNonNull(meaning, "meaning");
 
         if (arcana == TarotArcana.MAJOR && suit != null) {
             throw new IllegalArgumentException("Major Arcana card " + id + " must not have a suit.");

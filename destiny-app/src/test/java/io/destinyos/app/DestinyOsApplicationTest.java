@@ -54,7 +54,7 @@ class DestinyOsApplicationTest {
 
         var bazi = registry.latestVersion("BAZI").orElseThrow(
                 () -> new AssertionError("BAZI was not auto-registered on startup"));
-        assertThat(bazi.status()).isEqualTo(MethodologyStatus.RESEARCH_REQUIRED);
+        assertThat(bazi.status()).isEqualTo(MethodologyStatus.PRODUCTION_READY);
 
         var tarot = registry.latestVersion("TAROT_RWS").orElseThrow();
         assertThat(tarot.status()).isEqualTo(MethodologyStatus.PRODUCTION_READY);
@@ -77,6 +77,6 @@ class DestinyOsApplicationTest {
                 .as("DESTINY_AI_OPENROUTER_FALLBACK_MODELS must land on this key")
                 .isEqualTo("openrouter/free");
         assertThat(environment.getProperty("destiny.ai.openrouter.max-tokens"))
-                .isEqualTo("2000");
+                .isEqualTo("4000");
     }
 }

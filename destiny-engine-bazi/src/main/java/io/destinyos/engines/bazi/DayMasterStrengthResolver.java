@@ -28,13 +28,6 @@ import java.util.Set;
  *       (pp.356-376, which would identify them) was not read. Every result
  *       from this class is only as good as the assumption that the chart is
  *       an ordinary one — callers must present it with that caveat.</li>
- *   <li><strong>An unmitigated Lục Xung (six-clash).</strong> The source's
- *       exact fractional-loss table for this case ("BẢNG TRA CHI THÁNG LÀM
- *       TỔN THẤT", p.345, a 12x8 grid) was not transcribed during research.
- *       {@link #resolve} returns {@link Optional#empty()} for a chart
- *       containing a genuine, unmitigated clash between two branches
- *       (Rule C: no fabricated fraction) rather than silently reusing the
- *       degrees table for an unrelated case.</li>
  *   <li><strong>Thiên can ngũ hợp's phu tòng thê hóa / thê tòng phu hóa
  *       asymmetric sub-rules</strong> (the source's rules 5-6, p.337) —
  *       transformation success for a stem pair is decided here only by the
@@ -45,14 +38,22 @@ import java.util.Set;
  *       calibrate a broader test against. A stem pair whose transformation
  *       genuinely depends on the asymmetric rule is treated as failing to
  *       transform, which understates rather than overstates any resulting
- *       strength — the same "decline toward the conservative case" this
- *       class uses for Lục Xung.</li>
+ *       strength.</li>
+ * </ul>
+ *
+ * <p><strong>Two estimates of this project's own</strong> (project owner,
+ * 2026-12-26: answer with a stated approximation instead of declining):
+ * <ul>
+ *   <li>An unmitigated Lục Xung takes one third off both clashing branches.
+ *       The source has a 12x8 table for this (p.345) that was never
+ *       transcribed; one third is the loss it uses for "khắc gần".</li>
+ *   <li>With no birth hour the same arithmetic runs on three pillars.</li>
  * </ul>
  */
 final class DayMasterStrengthResolver {
 
     /** Bumps whenever a rule choice in this class's own logic changes (the six DECISION_LOG.md decisions). */
-    static final String RULE_VERSION = "1.0";
+    static final String RULE_VERSION = "1.1";
 
     private DayMasterStrengthResolver() {
     }
@@ -78,27 +79,22 @@ final class DayMasterStrengthResolver {
         return Optional.empty();
     }
 
-    /**
-     * @param year, month, day, hour the four pillars, Day Master taken from
-     *              {@code day}'s stem
-     * @return empty if this chart cannot be scored by this method — an
-     *         unmitigated Lục Xung was found (see class Javadoc)
-     */
-    static Optional<DayMasterStrength> resolve(BaziPillar year, BaziPillar month,
-                                               BaziPillar day, BaziPillar hour) {
-        HeavenlyStem[] stems = { year.stem(), month.stem(), day.stem(), hour.stem() };
-        EarthlyBranch[] branches = { year.branch(), month.branch(), day.branch(), hour.branch() };
+    /** @param hour may be null when the birth hour is unknown */
+    static DayMasterStrength resolve(BaziPillar year, BaziPillar month,
+                                     BaziPillar day, BaziPillar hour) {
+        java.util.List<BaziPillar> pillars = java.util.stream.Stream.of(year, month, day, hour)
+                .filter(java.util.Objects::nonNull).toList();
+        int n = pillars.size();
+        HeavenlyStem[] stems = pillars.stream().map(BaziPillar::stem).toArray(HeavenlyStem[]::new);
+        EarthlyBranch[] branches = pillars.stream().map(BaziPillar::branch).toArray(EarthlyBranch[]::new);
 
         BranchResolution br = resolveBranches(branches, stems);
-        if (br.unmitigatedXung) {
-            return Optional.empty();
-        }
 
         // --- Stems: cho dua (support) base ---
         Set<FiveElement> supportingElements = effectiveBranchElements(branches, br);
-        int[] stemDegree = new int[4];
-        boolean[] stemHasSupport = new boolean[4];
-        for (int i = 0; i < 4; i++) {
+        int[] stemDegree = new int[n];
+        boolean[] stemHasSupport = new boolean[n];
+        for (int i = 0; i < n; i++) {
             HeavenlyStem s = stems[i];
             boolean supported = supportingElements.contains(s.element())
                     || supportingElements.contains(s.element().generatedBy());
@@ -107,18 +103,18 @@ final class DayMasterStrengthResolver {
         }
 
         // --- Stems: Ngu Hop among adjacent pairs, with tranh hop handling ---
-        boolean[] stemInAttemptedCombination = new boolean[4];
-        FiveElement[] stemFinalElement = new FiveElement[4];
-        for (int i = 0; i < 4; i++) {
+        boolean[] stemInAttemptedCombination = new boolean[n];
+        FiveElement[] stemFinalElement = new FiveElement[n];
+        for (int i = 0; i < n; i++) {
             stemFinalElement[i] = stems[i].element();
         }
         resolveStemCombinations(stems, branches, br, stemDegree, stemHasSupport,
                 stemInAttemptedCombination, stemFinalElement);
 
         // --- Stems: Tuong khac (mutual control), skipping combined stems ---
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < n; i++) {
             if (stemInAttemptedCombination[i]) continue;
-            for (int j = 0; j < 4; j++) {
+            for (int j = 0; j < n; j++) {
                 if (i == j || stemInAttemptedCombination[j]) continue;
                 if (stemFinalElement[i].controls() == stemFinalElement[j]) {
                     // i controls j - can i still exert force?
@@ -135,7 +131,7 @@ final class DayMasterStrengthResolver {
         }
 
         // --- Stems: same-pillar branch influence (5 cases), using the branch's OWN natural element ---
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < n; i++) {
             FiveElement stemEl = stemFinalElement[i];
             FiveElement branchEl = branches[i].element();
             if (branchEl == stemEl || branchEl.generates() == stemEl) {
@@ -153,7 +149,7 @@ final class DayMasterStrengthResolver {
         // --- Branches: degree contributions (groups lumped once, others individually) ---
         Map<FiveElement, Integer> totals = new EnumMap<>(FiveElement.class);
         for (FiveElement e : FiveElement.values()) totals.put(e, 0);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < n; i++) {
             totals.merge(stemFinalElement[i], stemDegree[i], Integer::sum);
         }
 
@@ -163,7 +159,7 @@ final class DayMasterStrengthResolver {
             totals.merge(g.element, g.lumpDegree, Integer::sum);
             lumped.addAll(g.positions);
         }
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < n; i++) {
             if (lumped.contains(i)) continue;
             Map<FiveElement, Integer> branchDegrees = br.khuBi.contains(i)
                     ? khuBiDegrees(branches[i])
@@ -198,6 +194,10 @@ final class DayMasterStrengthResolver {
             // by the example's own final Tho total (137), which is exactly
             // ban-khi-only-Tuat + boosted-Mui and off by 6 (a second boosted
             // branch) or by -6 (no boosted branch) under either alternative.
+            if (br.xung.contains(i)) {
+                branchDegrees = new EnumMap<>(branchDegrees);
+                branchDegrees.replaceAll((el, deg) -> deg - deg / 3);
+            }
             FiveElement principalEl = BranchDegreeTable.principal(branches[i]).element();
             FiveElement samePillarStemEl = stemFinalElement[i];
             boolean branchInLucHop = br.inLucHop.contains(i);
@@ -245,7 +245,7 @@ final class DayMasterStrengthResolver {
         int ownSide = seasoned.get(dmElement) + seasoned.get(dmElement.generatedBy());
         boolean vuong = 5L * ownSide >= 2L * total;
 
-        return Optional.of(new DayMasterStrength(vuong, seasoned, ownSide, total, seasonal));
+        return new DayMasterStrength(vuong, seasoned, ownSide, total, seasonal);
     }
 
     /** Khử bì: only the branch's own bản khí (principal stem's element/degree) survives. */
@@ -266,7 +266,7 @@ final class DayMasterStrengthResolver {
             result.add(g.element);
             lumped.addAll(g.positions);
         }
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < branches.length; i++) {
             if (lumped.contains(i)) continue;
             if (br.khuBi.contains(i)) {
                 result.add(BranchDegreeTable.principal(branches[i]).element());
@@ -288,7 +288,7 @@ final class DayMasterStrengthResolver {
                                                  FiveElement[] stemFinalElement) {
         boolean[][] adjacentPairIsNguHop = new boolean[4][4];
         FiveElement[][] pairElement = new FiveElement[4][4];
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < stems.length - 1; i++) {
             int j = i + 1;
             Optional<FiveElement> el = nguHopElement(stems[i], stems[j]);
             if (el.isPresent()) {
@@ -308,7 +308,7 @@ final class DayMasterStrengthResolver {
             applyTranhHop(new int[]{1, 2, 3}, stemDegree, stemInAttemptedCombination);
         }
 
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < stems.length - 1; i++) {
             int j = i + 1;
             if (!adjacentPairIsNguHop[i][j]) continue;
             if (stemInAttemptedCombination[i] || stemInAttemptedCombination[j]) continue; // already handled by tranh hop
@@ -331,7 +331,7 @@ final class DayMasterStrengthResolver {
             if (iHuPhu != jHuPhu) {
                 int weakPos = iHuPhu ? i : j;
                 int outsideNeighbor = weakPos == i ? i - 1 : j + 1;
-                if (outsideNeighbor >= 0 && outsideNeighbor <= 3) {
+                if (outsideNeighbor >= 0 && outsideNeighbor < stems.length) {
                     FiveElement weakEl = stems[weakPos].element();
                     if (stems[outsideNeighbor].element().controls() == weakEl) {
                         continue;
@@ -401,7 +401,7 @@ final class DayMasterStrengthResolver {
      * calibrate a broader rule against. Erring toward "does not transform"
      * degrades toward the conservative case (an unmerged pair scored by
      * treat-as-khắc) rather than fabricating a transform Rule C would not
-     * license, the same posture this class takes for Lục Xung.
+     * license.
      */
     private static boolean danHoa(FiveElement resultElement, HeavenlyStem[] stems,
                                   EarthlyBranch[] branches, BranchResolution br, int i, int j) {
@@ -422,7 +422,7 @@ final class DayMasterStrengthResolver {
             Set<Integer> khuBi,
             Set<Integer> inAnyRelation,
             Set<Integer> inLucHop,
-            boolean unmitigatedXung,
+            Set<Integer> xung,
             FiveElement monthTransformedTo
     ) {
     }
@@ -489,7 +489,7 @@ final class DayMasterStrengthResolver {
         // of them, since a contested pairing transforms nothing and reverts
         // all three positions to khu bi rather than forming a group.
         Map<Integer, BranchRelations.LucHopPair> pairAt = new java.util.HashMap<>();
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < stems.length - 1; i++) {
             int j = i + 1;
             if (consumed.contains(i) || consumed.contains(j)) continue;
             for (BranchRelations.LucHopPair pair : BranchRelations.LUC_HOP) {
@@ -528,12 +528,13 @@ final class DayMasterStrengthResolver {
             inLucHop.addAll(positions);
         }
         // Luc Xung (adjacent pairs only, exempt if either branch already in a relation - "tham hop quen xung")
-        boolean unmitigatedXung = false;
-        for (int i = 0; i < 3; i++) {
+        Set<Integer> xung = new HashSet<>();
+        for (int i = 0; i < stems.length - 1; i++) {
             int j = i + 1;
             if (inAnyRelation.contains(i) || inAnyRelation.contains(j)) continue;
             if (BranchRelations.isLucXung(branches[i], branches[j])) {
-                unmitigatedXung = true;
+                xung.add(i);
+                xung.add(j);
             }
         }
 
@@ -544,7 +545,7 @@ final class DayMasterStrengthResolver {
             }
         }
 
-        return new BranchResolution(groups, khuBi, inAnyRelation, inLucHop, unmitigatedXung, monthTransformedTo);
+        return new BranchResolution(groups, khuBi, inAnyRelation, inLucHop, xung, monthTransformedTo);
     }
 
     /**
@@ -568,7 +569,7 @@ final class DayMasterStrengthResolver {
             return Optional.of(Set.copyOf(used));
         }
         EarthlyBranch want = members.get(idx);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < branches.length; i++) {
             if (consumed.contains(i) || used.contains(i) || branches[i] != want) continue;
             used.add(i);
             Optional<Set<Integer>> result = assign(members, idx + 1, branches, consumed, used);
@@ -599,9 +600,9 @@ final class DayMasterStrengthResolver {
                                                              EarthlyBranch[] branches, Set<Integer> consumed) {
         EarthlyBranch first = pair.get(0);
         EarthlyBranch second = pair.get(1);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < branches.length; i++) {
             if (consumed.contains(i) || branches[i] != first) continue;
-            for (int j = 0; j < 4; j++) {
+            for (int j = 0; j < branches.length; j++) {
                 if (j == i || consumed.contains(j) || branches[j] != second) continue;
                 if (Math.abs(i - j) == 1) {
                     return Optional.of(Set.of(i, j));

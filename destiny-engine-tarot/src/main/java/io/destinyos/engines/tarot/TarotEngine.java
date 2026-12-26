@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Random;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /**
  * Seeded, reproducible Tarot draws against the Rider-Waite-Smith deck
@@ -36,16 +37,11 @@ import java.util.UUID;
  * replayed could not be audited, so the two properties are sequential steps,
  * not alternatives.
  *
- * <p><strong>Signals (research item R11, resolved):</strong> each drawn card
- * emits up to five signals, one per non-empty {@link TarotCardMeaning} field
- * ({@link TarotCardMeaningsMajor} and its four suit counterparts carry the
- * authored Vietnamese content, versioned as {@link TarotCardMeanings#CONTENT_VERSION}).
- * A card with no authored meaning yields no signal for that draw — an honest
- * omission, never a fabricated one. Polarity is authored once per orientation
- * (not per dimension, see {@link TarotCardMeaning#polarityFor}); strength
- * follows the standard convention that Major Arcana carry major life themes,
- * court cards a secondary significance, and numbered Minor cards day-to-day
- * matters.
+ * <p><strong>Signals:</strong> each drawn card emits five signals (career,
+ * finance, relationship, decision, general), read for the orientation it
+ * landed in. Strength follows the standard convention that Major Arcana carry
+ * major life themes, court cards a secondary significance, and numbered Minor
+ * cards day-to-day matters.
  */
 public final class TarotEngine implements MetaphysicalEngine<TarotDrawInput, TarotReading> {
 
@@ -57,10 +53,10 @@ public final class TarotEngine implements MetaphysicalEngine<TarotDrawInput, Tar
             "Tarot",
             "TAROT_RWS",
             "1.0",
-            "1.0",
+            "2.0",
             "Rider-Waite-Smith (RWS) - 78 cards: 22 Major Arcana, 56 Minor Arcana",
             "DESTINY_OS_MASTER_SPECIFICATION.md section 17",
-            MethodologyStatus.CONTENT_REQUIRED
+            MethodologyStatus.PRODUCTION_READY
     );
 
     private static final EngineCapability CAPABILITY = EngineCapability.builder()
@@ -119,57 +115,29 @@ public final class TarotEngine implements MetaphysicalEngine<TarotDrawInput, Tar
             signals.addAll(buildSignals(evidenceId, card, orientation, drawGroupId));
         }
 
+        evidence.add(TarotReadingWriter.write(draws));
+
         var reading = new TarotReading(input.spread(), draws, seed, TarotDeck.DECK_VERSION,
                 SHUFFLE_ALGORITHM_VERSION, input.orientationPolicy());
 
         return EngineResult.success(reading, evidence, signals);
     }
 
-    /**
-     * One signal per non-empty meaning field on the drawn card (up to 5:
-     * career, finance, relationship, decision, general), per R11's now-authored
-     * content. A card with no authored meaning ({@link TarotCardMeaning#EMPTY})
-     * yields no signals for that draw — an honest omission, not a fabricated one.
-     *
-     * <p>Polarity is authored once per orientation, not per dimension
-     * ({@link TarotCardMeaning#polarityFor}) — a documented simplification,
-     * see that method's Javadoc. Strength follows the standard Tarot
-     * convention that Major Arcana carry the deck's major life themes, court
-     * cards a secondary significance, and numbered Minor cards day-to-day
-     * matters: {@code MAJOR -> STRONG}, court card -> {@code MEDIUM},
-     * numbered Minor -> {@code WEAK}.
-     */
+    /** Five signals per card: MAJOR is STRONG, court cards MEDIUM, numbered Minor cards WEAK. */
     private static List<Signal> buildSignals(String evidenceId, TarotCard card,
                                              TarotOrientation orientation, String groupId) {
-        TarotCardMeaning meaning = card.meaning();
-        Polarity polarity = meaning.polarityFor(orientation);
-        if (polarity == null) {
-            return List.of();
-        }
+        Polarity polarity = card.meaning().side(orientation).polarity();
         Strength strength = card.arcana() == TarotArcana.MAJOR ? Strength.STRONG
                 : card.isCourtCard() ? Strength.MEDIUM : Strength.WEAK;
-
-        List<Signal> signals = new ArrayList<>();
-        addSignalIfPresent(signals, card, Dimension.CAREER, meaning.careerMeaning(),
-                polarity, strength, evidenceId, groupId);
-        addSignalIfPresent(signals, card, Dimension.FINANCE, meaning.financeMeaning(),
-                polarity, strength, evidenceId, groupId);
-        addSignalIfPresent(signals, card, Dimension.RELATIONSHIP, meaning.relationshipMeaning(),
-                polarity, strength, evidenceId, groupId);
-        addSignalIfPresent(signals, card, Dimension.DECISION, meaning.decisionMeaning(),
-                polarity, strength, evidenceId, groupId);
-        addSignalIfPresent(signals, card, Dimension.OTHER, meaning.generalMeaning(),
-                polarity, strength, evidenceId, groupId);
-        return signals;
+        return Stream.of(Dimension.CAREER, Dimension.FINANCE, Dimension.RELATIONSHIP,
+                        Dimension.DECISION, Dimension.OTHER)
+                .map(dimension -> signal(card, dimension, polarity, strength, evidenceId, groupId))
+                .toList();
     }
 
-    private static void addSignalIfPresent(List<Signal> signals, TarotCard card, Dimension dimension,
-                                           String text, Polarity polarity, Strength strength,
-                                           String evidenceId, String groupId) {
-        if (text == null) {
-            return;
-        }
-        signals.add(new Signal(
+    private static Signal signal(TarotCard card, Dimension dimension, Polarity polarity,
+                                 Strength strength, String evidenceId, String groupId) {
+        return new Signal(
                 UUID.randomUUID().toString(),
                 ENGINE_ID,
                 METADATA.school(),
@@ -181,7 +149,7 @@ public final class TarotEngine implements MetaphysicalEngine<TarotDrawInput, Tar
                 false,
                 List.of(evidenceId),
                 groupId
-        ));
+        );
     }
 
     private static Evidence buildEvidence(String evidenceId, String position, TarotCard card,
@@ -208,29 +176,19 @@ public final class TarotEngine implements MetaphysicalEngine<TarotDrawInput, Tar
             fact.put("suit", card.suit().name());
         }
         fact.put("orientation", orientation.name());
-        // The authored meaning text itself (TarotCardMeaningsMajor/Wands/Cups/
-        // Swords/Pentacles) was previously only consumed internally to derive
-        // Signal polarity/strength, then discarded - never reaching the API
-        // response, so the frontend had nothing to render beyond the bare card
-        // name. Exposing the already-authored, already research-gated (R11)
-        // text here is not new content, just no longer throwing away content
-        // that exists. Evidence.fact goes through Map.copyOf (disallows null
-        // values), so a card with no authored meaning yet omits the "meaning"
-        // key entirely rather than mapping it to null - the nested map below
-        // is never copyOf'd, so its own per-dimension nulls (a real, honest
-        // "not authored for this dimension") are fine.
+        // What the card says in the orientation it landed in. The nested keys
+        // are what the narrative layer looks up by dimension.
         TarotCardMeaning meaning = card.meaning();
-        if (!meaning.isEmpty()) {
-            Map<String, Object> meaningFact = new LinkedHashMap<>();
-            meaningFact.put("uprightKeywords", meaning.uprightKeywords());
-            meaningFact.put("reversedKeywords", meaning.reversedKeywords());
-            meaningFact.put("career", meaning.careerMeaning());
-            meaningFact.put("finance", meaning.financeMeaning());
-            meaningFact.put("relationship", meaning.relationshipMeaning());
-            meaningFact.put("decision", meaning.decisionMeaning());
-            meaningFact.put("general", meaning.generalMeaning());
-            fact.put("meaning", meaningFact);
-        }
+        TarotCardMeaning.Side side = meaning.side(orientation);
+        Map<String, Object> meaningFact = new LinkedHashMap<>();
+        meaningFact.put("uprightKeywords", meaning.upright().keywords());
+        meaningFact.put("reversedKeywords", meaning.reversed().keywords());
+        meaningFact.put("career", side.career());
+        meaningFact.put("finance", side.finance());
+        meaningFact.put("relationship", side.relationship());
+        meaningFact.put("decision", side.decision());
+        meaningFact.put("general", side.general());
+        fact.put("meaning", meaningFact);
 
         return new Evidence(
                 evidenceId,

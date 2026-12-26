@@ -27,6 +27,7 @@ package io.destinyos.api.dto;
  * @param fengShui   Bát Trạch input, or {@code null}
  * @param astrology  Western astrology input, or {@code null}
  * @param iching     Kinh Dịch input, or {@code null}
+ * @param ziwei      Tử Vi input, or {@code null}
  */
 public record ScenarioRunRequest(
         ScenarioContextRequest context,
@@ -35,7 +36,8 @@ public record ScenarioRunRequest(
         BaziRequest bazi,
         FengShuiRequest fengShui,
         AstrologyRequest astrology,
-        IChingRequest iching
+        IChingRequest iching,
+        ZiweiRequest ziwei
 ) {
 
     /**
@@ -51,7 +53,7 @@ public record ScenarioRunRequest(
      */
     public ScenarioRunRequest(NumerologyRequest numerology, TarotRequest tarot, BaziRequest bazi,
                               FengShuiRequest fengShui, AstrologyRequest astrology, IChingRequest iching) {
-        this(null, numerology, tarot, bazi, fengShui, astrology, iching);
+        this(null, numerology, tarot, bazi, fengShui, astrology, iching, null);
     }
 
     /**

@@ -1,7 +1,8 @@
 package io.destinyos.scenario;
 
 /**
- * The ten MVP scenario types (Master Spec section 11).
+ * The ten MVP scenario types (Master Spec section 11), plus {@code LIFE_READING}:
+ * a reading with no particular topic, used when someone just wants their chart read.
  *
  * <p>Every value here is registered (D7-style honesty). {@code BUSINESS} and
  * {@code DAILY_ACTION} carry the two applicability policies Master Spec
@@ -24,5 +25,6 @@ public enum ScenarioType {
     TRAVEL,
     PROJECT,
     DAILY_ACTION,
-    GENERAL_DECISION
+    GENERAL_DECISION,
+    LIFE_READING
 }

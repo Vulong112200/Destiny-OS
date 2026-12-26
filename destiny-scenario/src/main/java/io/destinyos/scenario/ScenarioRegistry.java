@@ -234,6 +234,22 @@ public final class ScenarioRegistry {
                 ),
                 Set.of(Dimension.DECISION, Dimension.OTHER)));
 
+        // Project owner, 2026-12-26: a full reading with no topic chosen. Every
+        // engine takes part and every dimension matters. The two lifelong-chart
+        // systems lead; nothing here narrows what an engine says about itself.
+        map.put(ScenarioType.LIFE_READING, new ScenarioDefinition(
+                ScenarioType.LIFE_READING, "Luận giải tổng quan", true,
+                Map.of(
+                        "BAZI", Applicability.HIGH,
+                        "ZIWEI", Applicability.HIGH,
+                        "NUMEROLOGY_PYTHAGOREAN", Applicability.HIGH,
+                        "TAROT", Applicability.HIGH,
+                        "ICHING", Applicability.MEDIUM,
+                        "WESTERN_ASTROLOGY", Applicability.MEDIUM,
+                        "FENGSHUI_KUA", Applicability.MEDIUM
+                ),
+                Set.of(Dimension.values())));
+
         // The one scenario left undefined on purpose: its strongest evidence
         // (Bát Tự hợp hôn, Tử Vi xem tuổi, Chiêm tinh synastry) is entirely
         // dual-chart, and every ScenarioDefinition here — and every engine

@@ -7,7 +7,6 @@ import io.destinyos.calendar.FiveElement;
 import io.destinyos.calendar.HeavenlyStem;
 import io.destinyos.calendar.HiddenStems;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -38,9 +37,7 @@ class DayMasterStrengthResolverTest {
         var day = pillar(PillarPosition.DAY, HeavenlyStem.QUY, EarthlyBranch.RABBIT);
         var hour = pillar(PillarPosition.HOUR, HeavenlyStem.KY, EarthlyBranch.GOAT);
 
-        Optional<DayMasterStrength> result = DayMasterStrengthResolver.resolve(year, month, day, hour);
-        assertThat(result).isPresent();
-        DayMasterStrength s = result.get();
+        DayMasterStrength s = DayMasterStrengthResolver.resolve(year, month, day, hour);
 
         // Book's own arithmetic: Moc=52, Tho=137 (Moc's nam-truc-dinh-Mao
         // loses 8, not 6). This implementation's -6 choice makes Moc=54
@@ -67,9 +64,7 @@ class DayMasterStrengthResolverTest {
         var day = pillar(PillarPosition.DAY, HeavenlyStem.BINH, EarthlyBranch.MONKEY);
         var hour = pillar(PillarPosition.HOUR, HeavenlyStem.TAN, EarthlyBranch.RABBIT);
 
-        Optional<DayMasterStrength> result = DayMasterStrengthResolver.resolve(year, month, day, hour);
-        assertThat(result).isPresent();
-        DayMasterStrength s = result.get();
+        DayMasterStrength s = DayMasterStrengthResolver.resolve(year, month, day, hour);
 
         assertThat(s.elementDegrees())
                 .containsEntry(FiveElement.WOOD, 27)
@@ -91,9 +86,7 @@ class DayMasterStrengthResolverTest {
         var day = pillar(PillarPosition.DAY, HeavenlyStem.QUY, EarthlyBranch.ROOSTER);
         var hour = pillar(PillarPosition.HOUR, HeavenlyStem.MAU, EarthlyBranch.HORSE);
 
-        Optional<DayMasterStrength> result = DayMasterStrengthResolver.resolve(year, month, day, hour);
-        assertThat(result).isPresent();
-        DayMasterStrength s = result.get();
+        DayMasterStrength s = DayMasterStrengthResolver.resolve(year, month, day, hour);
 
         assertThat(s.elementDegrees())
                 .containsEntry(FiveElement.WOOD, 6)
@@ -105,5 +98,20 @@ class DayMasterStrengthResolverTest {
         assertThat(s.ownSideDegrees()).isEqualTo(115);
         assertThat(s.totalDegrees()).isEqualTo(218);
         assertThat(s.vuong()).isTrue(); // 115/218 ~= 52.8% >= 40%
+    }
+
+    @Test
+    @DisplayName("An unmitigated Lục Xung weakens both branches by a third instead of refusing the chart")
+    void lucXungIsEstimated() {
+        var day = pillar(PillarPosition.DAY, HeavenlyStem.NHAM, EarthlyBranch.RAT);
+        var hour = pillar(PillarPosition.HOUR, HeavenlyStem.NHAM, EarthlyBranch.TIGER);
+        var year = pillar(PillarPosition.YEAR, HeavenlyStem.NHAM, EarthlyBranch.MONKEY);
+        var clash = DayMasterStrengthResolver.resolve(year,
+                pillar(PillarPosition.MONTH, HeavenlyStem.BINH, EarthlyBranch.HORSE), day, null);
+
+        assertThat(clash.totalDegrees()).isPositive();
+        assertThat(DayMasterStrengthResolver.resolve(year,
+                pillar(PillarPosition.MONTH, HeavenlyStem.BINH, EarthlyBranch.HORSE), day, hour)
+                .totalDegrees()).as("the hour pillar adds to the count").isGreaterThan(clash.totalDegrees());
     }
 }

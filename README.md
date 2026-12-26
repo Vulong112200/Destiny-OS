@@ -13,15 +13,23 @@ Destiny OS **không phải** ứng dụng "AI bói toán". Đây là một rule 
 | Nguyên tắc | Ý nghĩa |
 |---|---|
 | **Tất định trước, AI sau** | Không dùng LLM để tính Bát Tự, Can Chi, Ngũ Hành, Tử Vi, lịch, Tarot hay bất kỳ hard data nào |
-| **Không bịa thuật toán** | Phương pháp chưa được xác minh sẽ trả `RESEARCH_REQUIRED`, không trả kết quả "có vẻ đúng" |
-| **Mâu thuẫn là kết quả hợp lệ** | Các trường phái bất đồng được giữ nguyên, không ép về một "sự thật duy nhất" |
+| **Mỗi môn theo một trường phái** | Khi các trường phái khác nhau, dự án chọn một, ghi tên trường phái đó cạnh kết quả và theo nhất quán. Không gán nguồn giả |
+| **Mâu thuẫn là kết quả hợp lệ** | Các môn nói khác nhau thì bài tổng luận nói rõ chỗ lệch và cách hiểu, không ép về một đáp án |
 | **Không có xác suất giả** | Không có điểm số, trọng số hay phần trăm nào trong domain model |
 | **Cô lập lỗi** | Một engine hỏng không làm sập các engine độc lập |
 | **Tái lập được** | Cùng input + phiên bản + seed ⇒ cùng kết quả |
 
-Nguyên tắc cuối cùng, và là nguyên tắc quan trọng nhất:
+Trước 2026-12-26 dự án theo luật "không chắc thì không trả lời". Chủ dự án đã bỏ luật đó cho Bát Tự, Tử Vi, Thần số học và Tarot: bốn môn này luôn có lời luận, theo trường phái ghi ở [SOURCES.md](SOURCES.md). Chỗ nào là ước lượng thì kết quả ghi là ước lượng.
 
-> Nếu phải chọn giữa *"có kết quả nhưng thuật toán không chắc"* và *"chưa có kết quả nhưng trung thực về giới hạn"* — **luôn chọn phương án thứ hai.**
+### Ba cách xem
+
+| Cách xem | Chạy môn nào |
+|---|---|
+| **Xem tổng hợp** | Bát Tự, Tử Vi, Thần số học, Tarot; thêm được Kinh Dịch, Bát Trạch, Chiêm tinh |
+| **Xem một môn** | Đúng một môn |
+| **Tự chọn môn** | Các môn người dùng ghép, ví dụ Bát Tự với Tarot |
+
+Môn người dùng đã chọn thì luôn chạy, kể cả khi chính sách của chủ đề không nêu tên nó; lúc đó nó có trọng lượng thấp hơn trong kết luận chung.
 
 ---
 
@@ -48,10 +56,11 @@ Input → Validation → Calendar/Astronomy
 | `destiny-execution` | Virtual Threads, timeout, cô lập lỗi |
 | `destiny-i18n` | Registry nhãn tiếng Việt |
 | `destiny-persistence` | JPA + Flyway migrations + methodology registry |
-| `destiny-engine-tarot` | Tarot — bộ bài RWS, rút bài có seed, tái lập được |
-| `destiny-engine-numerology` | Thần số học Pythagoras — 5 chỉ số, chuẩn hóa tên tiếng Việt |
+| `destiny-engine-tarot` | Tarot — bộ bài RWS, rút bài có seed, lời luận riêng cho lá xuôi và lá ngược, theo vị trí trong trải bài |
+| `destiny-engine-numerology` | Thần số học Pythagoras — 5 chỉ số, Số Trưởng Thành, năm cá nhân, 4 đỉnh cao, số vắng trong tên |
 | `destiny-engine-bazi` | Bát Tự — **lập lá số Tứ Trụ và Đại Vận**: Tứ Trụ, Ngũ Hành, Tàng Can, Thập Thần, đếm Ngũ Hành, chuỗi vận 10 năm. Không phát sinh tín hiệu nào (phần luận giải còn chờ R1/R3) |
 | `destiny-engine-fengshui` | Phong Thủy **Bát Trạch** (Phase 10): cung phi + tám hướng Bát Biến Du Niên. Bảng hướng **dẫn xuất từ quy tắc biến hào**, không chép. Phát sinh tín hiệu thật khi có hướng để đối chiếu |
+| `destiny-engine-ziwei` | Tử Vi phái Thiên Lương — an sao 12 cung, Tứ Hóa, miếu hãm, Tuần/Triệt, Đại Hạn, Tiểu Hạn, và lời luận từng cung |
 | `destiny-fusion` | Tổng hợp kết luận theo luật (không phải trung bình có trọng số) |
 | `destiny-scenario` | Điều phối kịch bản — chọn engine áp dụng, không phụ thuộc engine cụ thể |
 | `destiny-ai` | Lớp diễn giải AI (Phase 12) — pruning, prompt, provider OpenRouter, fallback phi-AI. Không phụ thuộc engine/fusion/scenario |
@@ -88,9 +97,21 @@ Hai ràng buộc kiến trúc được **kiểm tra tự động bằng ArchUnit
 | 12 | AI Narrative (`destiny-ai`) | **Xong** — pruning, prompt, provider OpenRouter (tùy chọn, tắt mặc định), fallback phi-AI luôn render được; lưu trữ V7 |
 | **8a** | **Bát Tự — lập lá số Tứ Trụ** | **Xong** — Tứ Trụ theo Tử Bình (Lập Xuân + Tiết Khí), Tàng Can, Thập Thần, đếm Ngũ Hành; golden test đối chiếu bảng đã công bố |
 | **8b-i** | **Bát Tự — Đại Vận (chuỗi vận 10 năm)** | **Xong** — R2 đóng bằng xác minh, không phải chọn trường phái; golden vector cả hai chiều |
-| 8b-ii | Bát Tự — luận giải (Dụng Thần, cường độ Nhật Chủ) | Chờ nghiên cứu (R1, R3) |
+| 8b-ii | Bát Tự — luận giải (Dụng Thần, cường độ Nhật Chủ, vận, năm, thần sát) | **Xong** — theo Thiệu Vĩ Hoa, thêm Điều Hầu theo 窮通寶鑑 |
 | **10** | **Phong Thủy — Bát Trạch (cung phi & hướng)** | **Xong** — 4/5 mục R7 đã đóng; ranh giới năm được *biểu diễn* (tính cả hai quy ước) chứ không chọn |
-| 9, 11 | Tử Vi, Chiêm tinh | Chờ nghiên cứu |
+| 9 | Tử Vi | **Xong** — phái Thiên Lương |
+| 11 | Chiêm tinh | Lập được lá số, hành tinh và góc chiếu; chưa có bài luận dài |
+
+**Cập nhật bốn môn chính (2026-12-26, quyết định chủ dự án):**
+
+- **Bài luận thật cho từng môn.** Mỗi engine phát một evidence `<ENGINE>_READING` gồm nhiều phần, mỗi phần gắn với một chiều (sự nghiệp, tài chính, quan hệ...). Lời văn nằm trong `src/main/resources/content/*.txt` của từng engine, sửa văn không phải sửa code.
+- **Bát Tự** luôn ra Dụng Thần, kể cả khi thiếu giờ sinh (luận trên ba trụ). Trước đây 34,4% lá số bị từ chối. So với 10 lá mẫu trong sách, khớp 6 (trước đây 4).
+- **Tử Vi** là engine mới. Vị trí sao trùng `lasotuvi` trên 500 lá số ngẫu nhiên.
+- **Thần số học** sửa chữ Y: "Lý Vỹ" trước đây ra Số Linh Hồn bằng 0.
+- **Tổng luận** viết thành bài hoàn chỉnh cả khi AI tắt.
+- **Sửa lỗi múi giờ:** người sinh ở miền Bắc các năm 1955-1959 và 1968-1975 trước đây bị lệch một giờ ở Bát Tự và Bát Trạch.
+
+Các mục cập nhật bên dưới là ghi chép theo thời điểm; chỗ nào nói Bát Tự không phát tín hiệu hoặc Dụng Thần bị chặn thì mục này thay thế.
 
 **Cập nhật Scenario + R5 (2026-08-23, quyết định chủ dự án):**
 
@@ -253,7 +274,7 @@ bảng nhãn sang TypeScript) đều tệ hơn.
 
 **Cập nhật Calendar Engine (2026-08-19):** R10 (ranh giới giờ Tý 23:00 + chính sách giờ mặt trời) đã được chủ dự án chốt. R9, R14a, R15, R16 (tiết khí, múi giờ lịch sử, điểm sóc, tháng nhuận) đã **`RESOLVED`** — cài đặt độc lập bằng Java, trích dẫn Jean Meeus *Astronomical Algorithms* (1998), đối chiếu byte-chính-xác với 2 bản port cộng đồng lâu năm và golden-test trực tiếp với bảng ví dụ gốc của Hồ Ngọc Đức. Riêng **ranh giới địa lý Bắc/Nam** giai đoạn 1955–1975 (R14b) vẫn `RESEARCH_REQUIRED` — không có nguồn nào cho phần này; một lần tính rơi vào vùng chưa xác định sẽ trả về "chưa xác định được", không suy đoán. Chi tiết ở `docs/RESEARCH_BLOCKERS.md` và `docs/DECISION_LOG.md` (không push lên git).
 
-**18** methodology đã được đăng ký vào registry với trạng thái thật (đối chiếu `docs/RESEARCH_BLOCKERS.md`): **5** `PRODUCTION_READY` (Tarot, Thần số học Pythagoras, Lịch Việt Nam truyền thống, Phong Thủy Bát Trạch, và Kinh Dịch — hào làm chủ), nhiều mục `CONTENT_REQUIRED` tính được (`BAZI_TUBINH_CHART` — lập lá số Tứ Trụ **và Đại Vận**; các lớp quẻ từ/hào từ của Kinh Dịch; góc chiếu lá số chiêm tinh), còn lại `RESEARCH_REQUIRED`/`DECISION_REQUIRED`/`OUT_OF_SCOPE`. Phase 8 chiếm **hai** entry chứ không phải một: gộp lại thì buộc phải nói sai theo hướng này (che một lá số đang chạy được sau `RESEARCH_REQUIRED`) hoặc hướng kia (hàm ý đã có Dụng Thần).
+**18** methodology đã được đăng ký vào registry với trạng thái thật: **9** `PRODUCTION_READY` (Tarot, Thần số học Pythagoras, Lịch Việt Nam truyền thống, ba mục Bát Tự, Tử Vi, Phong Thủy Bát Trạch, và Kinh Dịch — hào làm chủ), nhiều mục `CONTENT_REQUIRED` tính được (các lớp quẻ từ/hào từ của Kinh Dịch; góc chiếu lá số chiêm tinh), còn lại `RESEARCH_REQUIRED`/`DECISION_REQUIRED`/`OUT_OF_SCOPE`.
 
 Các engine chưa triển khai **vẫn được đăng ký và hiển thị**, kèm lý do — thay vì bị ẩn đi. Người dùng nhìn thấy `Chưa triển khai` hoặc `Cần xác minh thuật toán`, không phải một câu trả lời tự tin nhưng sai.
 
@@ -454,7 +475,7 @@ trước khi backend kịp trả lời. Phía web, lệnh gọi narrative có `A
 riêng và trang kết quả export `maxDuration`.
 
 
-Bộ test hiện tại — 696 test:
+Bộ test hiện tại — 753 test. Một test kiến trúc (`ArchitectureRulesTest.noProbabilityInAnyEngine`) đang đỏ từ trước đợt 2026-12-26, vì các trường số thực của phần thiên văn trong engine Chiêm tinh:
 
 - **bất biến miền** — trạng thái trung thực, tách `NOT_APPLICABLE` khỏi `NEUTRAL`, bảo toàn tính bất định
 - **harness thực thi** — timeout, cô lập ngoại lệ, giới hạn đồng thời, thất bại một phần
@@ -463,7 +484,7 @@ Bộ test hiện tại — 696 test:
 - **phủ nhãn tiếng Việt** — mọi enum hướng tới người dùng đều có nhãn, không nhãn nào ngụ ý xác suất
 - **Calendar** — bảng ví dụ tính mẫu gốc của Hồ Ngọc Đức (1983-1986), 4 năm lệch Việt/Trung có tên cụ thể (1985, 2007, 2030, 2053), quét Tết toàn bộ 1900-2100, chu kỳ Can Chi 60 năm, ranh giới giờ Tý 23:00, không suy đoán khi vùng miền chưa xác định (R14b)
 - **Tarot** — đúng cấu trúc 78 lá RWS, rút bài xác định theo seed, không thiên vị khi xoay lá, không trùng lá trong một lần rút, cả 78 lá đều có nội dung diễn giải thật và sinh đúng tối đa 5 signal/lá
-- **Thần số học** — golden test đối chiếu ví dụ tính mẫu từ nguồn độc lập (không tự sinh từ code), chuẩn hóa tên tiếng Việt đúng (kể cả trường hợp `đ` không phân rã Unicode), giữ số chủ đạo 11/22/33, cả 65 tổ hợp (loại số × giá trị) đều có nội dung diễn giải và sinh signal thật
+- **Thần số học** — golden test đối chiếu ví dụ tính mẫu từ nguồn độc lập (không tự sinh từ code), chuẩn hóa tên tiếng Việt đúng (kể cả trường hợp `đ` không phân rã Unicode), giữ số chủ đạo 11/22/33, cả 65 tổ hợp (loại số × giá trị) đều có nội dung diễn giải và sinh signal thật; chữ Y là nguyên âm khi không đứng cạnh nguyên âm khác
 - **Kinh Dịch** — 4 phương pháp gieo quẻ với phân phối xác suất tự suy ra bằng tổ hợp học (Tam Tiền 1:3:3:1, Thi Thảo 4:20:28:12); đủ 64 quẻ từ + 386 hào từ, và **mọi khẳng định về nội dung đều kiểm một tính chất suy dẫn được ĐỘC LẬP với chính dữ liệu đang kiểm** — nhãn hào phải khớp âm/dương thật của quẻ (phép này bắt được 2 lỗi thật của sách nguồn), chữ Hán phải là CJK Unified chứ không phải Kangxi Radical, quẻ từ phải mở đầu bằng tên quẻ của chính nó, lời dịch không được chứa marker lời bình, và bảng phải có đúng 386 entry; cực tính cát/hung được **đối chiếu chéo với chính bản dịch Ngô Tất Tố** (吉→"tốt" 113/119, 咎→"lỗi" 88/91) nên đảo một cực tính sẽ làm build đỏ; golden test hào làm chủ đối chiếu hai ví dụ in trong nguồn (quẻ 16→hào 4, quẻ 43→hào 6)
 - **Fusion** — đủ 14/14 test case bắt buộc của đặc tả: đếm nguồn theo engine riêng biệt (không theo signal), tín hiệu critical sống sót qua đa số, methodology conflict không bị tự động gộp
 - **Scenario** — chỉ chạy engine được chính sách nêu tên, applicability chỉ thu hẹp không mở rộng, scenario chưa có chính sách thì không chạy gì cả thay vì đoán
@@ -472,7 +493,8 @@ Bộ test hiện tại — 696 test:
 - **REST API** — unit test cho từng service (dùng `StubEngine` cục bộ, không phụ thuộc engine thật), slice `@WebMvcTest` cho từng controller (status code, `ApiExceptionHandler`, methodology bị chặn nghiên cứu trả 200 chứ không phải 404), và một test tích hợp HTTP đầu-cuối chạy `TarotEngine`+`NumerologyEngine` thật qua cổng ngẫu nhiên, có ghi vào database rồi đọc lại đúng `resultHash`
 - **Bát Trạch** — 4 hàng golden từ nguồn đã công bố và 6 bất biến cấu trúc (đối xứng, hình vuông Latin Đông×Tây, Phục Vị chỉ ở chính hướng…); quét 1900–2100 × 2 giới tính xác nhận không bao giờ lọt ra cung 5; ba mức hung không bị làm phẳng (Hoạ Hại ra `CAUTION`, Tuyệt Mệnh ra `NEGATIVE`); thiếu giới tính là lỗi đầu vào chứ không phải giá trị mặc định; mâu thuẫn ranh giới năm nêu cả hai cung phi và không phát tín hiệu
 - **Retention** — kết quả đã lưu sống sót dù đã quá hạn (assertion quan trọng nhất: đây là ca mà job sẽ hủy thứ người dùng chủ động yêu cầu giữ), dry-run không xóa gì nhưng vẫn ghi audit, xóa đúng thứ tự khóa ngoại trên fixture *đầy đủ* (evidence + signal trích evidence + fusion + conflict), chạy hai lần thì lần sau không còn gì, thời hạn ≤ 0 bị từ chối lúc khởi động, và `EPHEMERAL` không có expiry là **không biểu diễn được**
-- **Bát Tự** — golden test đối chiếu bảng Tứ Trụ đã công bố cho 6 mốc, trong đó cặp 4/5-02-1984 nằm hai bên Lập Xuân (23:18:44 giờ Bắc Kinh) trong khi Tết 1984 đã qua từ 2/2 — đúng cặp phân biệt quy ước Lập Xuân với quy ước Tết; quy tắc Thập Thần kiểm cả 100 cặp can và xác nhận mỗi Nhật Chủ ánh xạ song ánh lên 10 vai; không có signal nào; ba phần bị chặn có mã nghiên cứu và biến thể trường phái; không có giờ sinh thì không có Nhật Chủ và không có Thập Thần ở bất kỳ đâu; khoảng trống R14b trả `RESEARCH_REQUIRED` chứ không đoán múi giờ; mâu thuẫn R18 nêu cả hai đáp án; cờ ranh giới Tiết Khí có và không báo động giả
+- **Bát Tự** — golden test đối chiếu bảng Tứ Trụ đã công bố cho 6 mốc, trong đó cặp 4/5-02-1984 nằm hai bên Lập Xuân (23:18:44 giờ Bắc Kinh) trong khi Tết 1984 đã qua từ 2/2 — đúng cặp phân biệt quy ước Lập Xuân với quy ước Tết; quy tắc Thập Thần kiểm cả 100 cặp can và xác nhận mỗi Nhật Chủ ánh xạ song ánh lên 10 vai; lá số ngẫu nhiên nào cũng ra Dụng Thần, kể cả khi thiếu giờ sinh; sinh 1955-1975 mà không rõ miền thì dùng UTC+7 kèm cảnh báo; mâu thuẫn R18 nêu cả hai đáp án; cờ ranh giới Tiết Khí có và không báo động giả
+- **Tử Vi** — các lá số cố định đối chiếu với `lasotuvi`, và 2.000 lá số ngẫu nhiên xác nhận mọi cung đều có lời luận
 - **Can Chi mở rộng** — bảng Ngũ Hành/Âm Dương, Thổ xuất hiện đúng 4 lần trong 12 chi, hai vòng Tương Sinh/Tương Khắc là song ánh và nghịch đảo của nhau, `relationTo` phân hoạch đúng 5 quan hệ; Tàng Can khớp cả hai nguồn và chính khí luôn trùng Ngũ Hành của chi; đúng Sửu và Tỵ được đánh cờ "thứ tự vai chưa thống nhất"; độ lệch thời điểm Tiết Khí được assert trực tiếp với hai mốc Lập Xuân đã công bố
 - **AI Narrative** — pruning đúng thứ tự ưu tiên và ngân sách 8–20 signal (không bao giờ loại critical để lấy chỗ), prompt hệ thống chứa nguyên văn từng điều cấm của đặc tả, parser từ chối JSON hỏng/rỗng/kèm văn bản thừa, mọi nhánh lỗi provider (timeout, 429, 5xx, unavailable) đều rơi về fallback phi-AI dựng từ đúng dữ liệu tính toán — không throw, không render trống; provider OpenRouter được test bằng `MockRestServiceServer` giả HTTP (không gọi mạng thật); test tích hợp đầu-cuối gọi `POST`/`GET /api/v1/calculations/{id}/narrative` thật qua Spring context thật, AI tắt theo mặc định nên xác nhận đúng nhánh fallback thật, không phải mock
 
@@ -492,4 +514,4 @@ Phương pháp Trung Quốc có thể được triển khai như một methodolo
 
 ## Giấy phép
 
-Chưa xác định.
+Chưa xác định. Nguồn và giấy phép của dữ liệu bên thứ ba: xem [SOURCES.md](SOURCES.md).

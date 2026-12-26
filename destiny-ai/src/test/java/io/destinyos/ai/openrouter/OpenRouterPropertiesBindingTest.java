@@ -50,13 +50,13 @@ class OpenRouterPropertiesBindingTest {
     }
 
     @Test
-    @DisplayName("max-tokens binds, and its default is the measured 2000")
+    @DisplayName("max-tokens binds, and its default is the 4000 a long reading needs")
     void maxTokensBindsAndDefaultsToTheMeasuredValue() {
         // 800 truncated 2 of 3 real replies mid-string; see
         // OpenRouterProperties#maxTokens. Pinned so a future "trim the token
         // budget" change has to argue with a test rather than slip through.
         runner.run(context -> assertThat(context.getBean(OpenRouterProperties.class).getMaxTokens())
-                .isEqualTo(2000));
+                .isEqualTo(4000));
         runner.withPropertyValues("destiny.ai.openrouter.max-tokens=1234")
                 .run(context -> assertThat(context.getBean(OpenRouterProperties.class).getMaxTokens())
                         .isEqualTo(1234));

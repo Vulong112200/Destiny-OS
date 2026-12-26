@@ -13,8 +13,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Orchestrates one scenario: picks which of the caller's available engines
- * actually apply, runs them, clamps every signal to the scenario's declared
+ * Orchestrates one scenario: runs every engine the caller supplied, clamps every signal to the scenario's declared
  * applicability, and hands the result to {@link FusionEngine}
  * (Master Spec section 11).
  *
@@ -42,12 +41,12 @@ public final class ScenarioEngine {
     }
 
     /**
-     * Runs {@code scenarioType} using whichever of {@code availableTasks}
-     * the scenario's policy actually names.
+     * Runs {@code scenarioType} with every task supplied. Engines the
+     * scenario's policy names count at the level it gives them; the rest
+     * count at LOW.
      *
      * @param availableTasks engineId to a ready-to-run task, supplied by
-     *                       the caller — only entries whose key appears in
-     *                       the scenario's applicability policy are used
+     *                       the caller
      */
     public ScenarioResult run(ScenarioType scenarioType, Map<String, EngineTask<?, ?>> availableTasks,
                               CalculationContext context) {
@@ -85,27 +84,23 @@ public final class ScenarioEngine {
             }
         }
 
-        // The other direction, which this loop used to ignore entirely: input
-        // the caller supplied for an engine this scenario's policy does not
-        // name. Only policy-named engines run — that part is deliberate, it is
-        // what makes a scenario a scenario — but until 2026-09-01 the discarded
-        // input was invisible in the result. A user who chose Tarot for "Mua
-        // sắm" got back astrology and feng shui, neither of which emits an
-        // interpretation, and nothing anywhere said their Tarot draw had been
-        // dropped. Running it anyway would break the policy; saying nothing
-        // breaks the honesty rule the rest of this class is built on, so the
-        // fix is to report it.
+        // Engines the user chose that this scenario's policy does not name still
+        // run, at LOW: whoever picks Bát Tự for "Mua sắm" gets a Bát Tự reading
+        // (project owner, 2026-12-26). They stay listed so the UI can say the
+        // system is a side view on this topic.
         List<String> outsideScenario = new ArrayList<>();
-        for (String suppliedEngineId : availableTasks.keySet()) {
-            if (!definition.applicableEngines().containsKey(suppliedEngineId)) {
-                outsideScenario.add(suppliedEngineId);
+        availableTasks.forEach((engineId, task) -> {
+            if (!definition.applicableEngines().containsKey(engineId)) {
+                outsideScenario.add(engineId);
+                tasksToRun.add(task);
             }
-        }
+        });
 
         ExecutionOutcome execution = executor.runAll(tasksToRun, context);
 
         List<Signal> clampedSignals = execution.flatMap(exec -> {
-            Applicability scenarioLevel = definition.applicabilityFor(exec.engineId());
+            Applicability scenarioLevel = outsideScenario.contains(exec.engineId())
+                    ? Applicability.LOW : definition.applicabilityFor(exec.engineId());
             return exec.result().signals().stream()
                     .map(s -> clampApplicability(s, scenarioLevel))
                     .toList();

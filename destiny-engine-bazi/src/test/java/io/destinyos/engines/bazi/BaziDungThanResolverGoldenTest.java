@@ -7,7 +7,6 @@ import io.destinyos.calendar.FiveElement;
 import io.destinyos.calendar.HeavenlyStem;
 import io.destinyos.calendar.HiddenStems;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -17,33 +16,10 @@ import org.junit.jupiter.api.Test;
  * Trần Viên, <em>Dự đoán theo Tứ trụ</em>, Chương 23, pp.583-629), plus a few
  * direct unit tests of the refusal paths.
  *
- * <p><strong>Honest scorecard (Rule C — mismatches are recorded, not
- * hidden or forced):</strong> 4 of the 10 charts match the book's own stated
- * Dụng Thần exactly (Ví dụ 3a, 5, 8, 9). The other 6 are asserted against
- * this resolver's <em>actual</em> output, each with a comment explaining why
- * it diverges from the book — every one traces to a scope boundary this
- * task deliberately drew, not to an arithmetic bug:
- * <ul>
- *   <li>Ví dụ 1, 2 — the month branch's chính khí is {@link TenGod#THIEN_AN}
- *       relative to the Day Master, and mục 1 has no "cách thiên ấn" —
- *       refuses by design.</li>
- *   <li>Ví dụ 3b, 6 — the book's own text names these "dụng thần điều hầu"
- *       (3b, tr.595) or "dùng ... giải hạn" (6, tr.605), i.e. climate
- *       adjustment, which this resolver never applies (out of scope, see
- *       class Javadoc).</li>
- *   <li>Ví dụ 7 — the book's own analysis states the Day Master "chuyển
- *       nguy thành an, nhật chủ từ nhược biến thành trung hòa" (tr.609) —
- *       a third, balanced state this resolver has no representation for
- *       (see class Javadoc, "trung hòa" gap); it is treated as Vượng
- *       ({@code ownSideDegrees/totalDegrees ~= 52%}), which the book's own
- *       narrative already flags as not quite the right description either.</li>
- *   <li>Ví dụ 10 — the book prefers Thực Thương (tiết, drain) over Tài
- *       (khắc, control) for handling an excess Ấn even though Tài is
- *       present (nonzero) in the chart, which contradicts mục 1.c's own
- *       literal primary-is-Tài wording as transcribed. A genuine tension
- *       between the source's stated rule and its own worked example, not
- *       resolved here — see class Javadoc.</li>
- * </ul>
+ * <p><strong>Scorecard:</strong> 6 of the 10 charts match the book (Ví dụ 1,
+ * 2, 3a, 5, 8, 9). Ví dụ 1 and 2 come from Điều Hầu, which decides only where
+ * the book has no rule. The other four are asserted against this resolver's
+ * actual output, each with the reason in its display name.
  */
 class BaziDungThanResolverGoldenTest {
 
@@ -51,16 +27,14 @@ class BaziDungThanResolverGoldenTest {
         return new BaziPillar(pos, stem, branch, HiddenStems.of(branch), null, List.of());
     }
 
-    private static BaziDungThanResolver.Outcome outcomeFor(HeavenlyStem ys, EarthlyBranch yb,
+    private static BaziDungThanResolver.DungThanResult outcomeFor(HeavenlyStem ys, EarthlyBranch yb,
             HeavenlyStem ms, EarthlyBranch mb, HeavenlyStem ds, EarthlyBranch db, HeavenlyStem hs, EarthlyBranch hb) {
         var year = pillar(PillarPosition.YEAR, ys, yb);
         var month = pillar(PillarPosition.MONTH, ms, mb);
         var day = pillar(PillarPosition.DAY, ds, db);
         var hour = pillar(PillarPosition.HOUR, hs, hb);
-        Optional<DayMasterStrength> strength = DayMasterStrengthResolver.resolve(year, month, day, hour);
-        assertThat(strength).as("DayMasterStrength (R3) must resolve for every one of these 10 published charts")
-                .isPresent();
-        return BaziDungThanResolver.resolve(year, month, day, hour, strength.get());
+        return BaziDungThanResolver.resolve(month, day,
+                DayMasterStrengthResolver.resolve(year, month, day, hour));
     }
 
     // ------------------------------------------------------------------
@@ -68,27 +42,13 @@ class BaziDungThanResolverGoldenTest {
     // ------------------------------------------------------------------
 
     @Test
-    @DisplayName("No DayMasterStrength supplied -> refuses DAY_MASTER_STRENGTH_UNAVAILABLE")
-    void refusesWithoutStrength() {
-        var year = pillar(PillarPosition.YEAR, HeavenlyStem.GIAP, EarthlyBranch.RAT);
-        var month = pillar(PillarPosition.MONTH, HeavenlyStem.GIAP, EarthlyBranch.RAT);
-        var day = pillar(PillarPosition.DAY, HeavenlyStem.GIAP, EarthlyBranch.RAT);
-        var hour = pillar(PillarPosition.HOUR, HeavenlyStem.GIAP, EarthlyBranch.RAT);
-
-        var outcome = BaziDungThanResolver.resolve(year, month, day, hour, null);
-        assertThat(outcome).isInstanceOfSatisfying(BaziDungThanResolver.Refused.class,
-                r -> assertThat(r.reason()).isEqualTo(BaziDungThanResolver.RefuseReason.DAY_MASTER_STRENGTH_UNAVAILABLE));
-    }
-
-    @Test
-    @DisplayName("Cach Chinh Tai + Nhat Chu Nhuoc -> refuses NO_RULE_FOR_PATTERN_BRANCH (Nhuoc branch never transcribed)")
-    void refusesChinhTaiNhuoc() {
-        // Thang Ky Suu -> chinh khi Ky; TenGods.of(Giap, Ky) = CHINH_TAI. Heavily Kim/Tho, Giap ends up Nhuoc.
+    @DisplayName("Cach Chinh Tai, Nhat Chu nhuoc -> borrows the Chinh An chain, so the weak side is always helped")
+    void chinhTaiNhuocIsAnswered() {
         var outcome = outcomeFor(HeavenlyStem.CANH, EarthlyBranch.MONKEY, HeavenlyStem.KY, EarthlyBranch.OX,
                 HeavenlyStem.GIAP, EarthlyBranch.HORSE, HeavenlyStem.CANH, EarthlyBranch.MONKEY);
 
-        assertThat(outcome).isInstanceOfSatisfying(BaziDungThanResolver.Refused.class,
-                r -> assertThat(r.reason()).isEqualTo(BaziDungThanResolver.RefuseReason.NO_RULE_FOR_PATTERN_BRANCH));
+        assertThat(outcome.pattern()).isEqualTo(BaziDungThanResolver.Pattern.CHINH_TAI);
+        assertThat(outcome.dungThan()).isIn(FiveElement.WATER, FiveElement.WOOD);
     }
 
     // ------------------------------------------------------------------
@@ -96,27 +56,23 @@ class BaziDungThanResolverGoldenTest {
     // ------------------------------------------------------------------
 
     @Test
-    @DisplayName("Vi du 1 (tr.583): Dinh Mui / Dinh Mui / Tan Mao (ND) / Canh Dan "
-            + "-> refuses PATTERN_NOT_IDENTIFIED (thang chinh khi Ky = Thien An so voi Tan; muc 1 khong co cach do). "
-            + "Book's own answer is Thuy (Thuc Thuong) - not reproducible in scope by design.")
-    void viDu1RefusesThienAn() {
+    @DisplayName("Vi du 1 (tr.583): Dinh Mui / Dinh Mui / Tan Mao (ND) / Canh Dan -> MATCH: Thuy, by Dieu Hau "
+            + "(thang Mui, cach Thien An has no rule in muc 1)")
+    void viDu1MatchesBook() {
         var outcome = outcomeFor(HeavenlyStem.DINH, EarthlyBranch.GOAT, HeavenlyStem.DINH, EarthlyBranch.GOAT,
                 HeavenlyStem.TAN, EarthlyBranch.RABBIT, HeavenlyStem.CANH, EarthlyBranch.TIGER);
 
-        assertThat(outcome).isInstanceOfSatisfying(BaziDungThanResolver.Refused.class,
-                r -> assertThat(r.reason()).isEqualTo(BaziDungThanResolver.RefuseReason.PATTERN_NOT_IDENTIFIED));
+        assertThat(outcome.dungThan()).isEqualTo(FiveElement.WATER);
     }
 
     @Test
-    @DisplayName("Vi du 2 (tr.588): Nham Dan / Binh Ngo / Ky Suu (ND) / Giap Tuat "
-            + "-> refuses PATTERN_NOT_IDENTIFIED (thang chinh khi Dinh = Thien An so voi Ky). "
-            + "Book's own answer is Thuy+Kim - not reproducible in scope by design.")
-    void viDu2RefusesThienAn() {
+    @DisplayName("Vi du 2 (tr.588): Nham Dan / Binh Ngo / Ky Suu (ND) / Giap Tuat -> MATCH: Thuy, by Dieu Hau; "
+            + "the book adds Kim")
+    void viDu2MatchesBook() {
         var outcome = outcomeFor(HeavenlyStem.NHAM, EarthlyBranch.TIGER, HeavenlyStem.BINH, EarthlyBranch.HORSE,
                 HeavenlyStem.KY, EarthlyBranch.OX, HeavenlyStem.GIAP, EarthlyBranch.DOG);
 
-        assertThat(outcome).isInstanceOfSatisfying(BaziDungThanResolver.Refused.class,
-                r -> assertThat(r.reason()).isEqualTo(BaziDungThanResolver.RefuseReason.PATTERN_NOT_IDENTIFIED));
+        assertThat(outcome.dungThan()).isEqualTo(FiveElement.WATER);
     }
 
     @Test
@@ -127,24 +83,20 @@ class BaziDungThanResolverGoldenTest {
         var outcome = outcomeFor(HeavenlyStem.QUY, EarthlyBranch.RABBIT, HeavenlyStem.GIAP, EarthlyBranch.RAT,
                 HeavenlyStem.GIAP, EarthlyBranch.DRAGON, HeavenlyStem.GIAP, EarthlyBranch.RAT);
 
-        assertThat(outcome).isInstanceOfSatisfying(BaziDungThanResolver.Resolved.class, r -> {
-            assertThat(r.result().pattern()).isEqualTo(BaziDungThanResolver.Pattern.CHINH_AN);
-            assertThat(r.result().dungThan()).isEqualTo(FiveElement.METAL);
-        });
+        assertThat(outcome.pattern()).isEqualTo(BaziDungThanResolver.Pattern.CHINH_AN);
+        assertThat(outcome.dungThan()).isEqualTo(FiveElement.METAL);
     }
 
     @Test
     @DisplayName("Vi du 3b (tr.595): Canh Tuat / Nham Ngo / Canh Than (ND) / Dinh Suu -> resolver gives Hoa "
             + "(Chinh Quan, Ti Kiep nhieu -> Quan Sat) via ordinary Phu Uc; book's own answer is Thuy, explicitly "
-            + "named \"dung than dieu hau\" (tr.595) - Dieu Hau is out of scope, mismatch is expected and recorded.")
+            + "named \"dung than dieu hau\" (tr.595): Dieu Hau is only Hy Than here, mismatch recorded.")
     void viDu3bDivergesDueToDieuHau() {
         var outcome = outcomeFor(HeavenlyStem.CANH, EarthlyBranch.DOG, HeavenlyStem.NHAM, EarthlyBranch.HORSE,
                 HeavenlyStem.CANH, EarthlyBranch.MONKEY, HeavenlyStem.DINH, EarthlyBranch.OX);
 
-        assertThat(outcome).isInstanceOfSatisfying(BaziDungThanResolver.Resolved.class, r -> {
-            assertThat(r.result().pattern()).isEqualTo(BaziDungThanResolver.Pattern.CHINH_QUAN);
-            assertThat(r.result().dungThan()).isEqualTo(FiveElement.FIRE);
-        });
+        assertThat(outcome.pattern()).isEqualTo(BaziDungThanResolver.Pattern.CHINH_QUAN);
+        assertThat(outcome.dungThan()).isEqualTo(FiveElement.FIRE);
     }
 
     @Test
@@ -156,10 +108,8 @@ class BaziDungThanResolverGoldenTest {
         var outcome = outcomeFor(HeavenlyStem.GIAP, EarthlyBranch.HORSE, HeavenlyStem.MAU, EarthlyBranch.DRAGON,
                 HeavenlyStem.QUY, EarthlyBranch.RABBIT, HeavenlyStem.AT, EarthlyBranch.RABBIT);
 
-        assertThat(outcome).isInstanceOfSatisfying(BaziDungThanResolver.Resolved.class, r -> {
-            assertThat(r.result().pattern()).isEqualTo(BaziDungThanResolver.Pattern.CHINH_QUAN);
-            assertThat(r.result().dungThan()).isEqualTo(FiveElement.METAL);
-        });
+        assertThat(outcome.pattern()).isEqualTo(BaziDungThanResolver.Pattern.CHINH_QUAN);
+        assertThat(outcome.dungThan()).isEqualTo(FiveElement.METAL);
     }
 
     @Test
@@ -171,10 +121,8 @@ class BaziDungThanResolverGoldenTest {
         var outcome = outcomeFor(HeavenlyStem.CANH, EarthlyBranch.TIGER, HeavenlyStem.MAU, EarthlyBranch.RAT,
                 HeavenlyStem.QUY, EarthlyBranch.SNAKE, HeavenlyStem.NHAM, EarthlyBranch.RAT);
 
-        assertThat(outcome).isInstanceOfSatisfying(BaziDungThanResolver.Resolved.class, r -> {
-            assertThat(r.result().pattern()).isEqualTo(BaziDungThanResolver.Pattern.KIEN_LOC);
-            assertThat(r.result().dungThan()).isEqualTo(FiveElement.EARTH);
-        });
+        assertThat(outcome.pattern()).isEqualTo(BaziDungThanResolver.Pattern.KIEN_LOC);
+        assertThat(outcome.dungThan()).isEqualTo(FiveElement.EARTH);
     }
 
     @Test
@@ -186,10 +134,8 @@ class BaziDungThanResolverGoldenTest {
         var outcome = outcomeFor(HeavenlyStem.GIAP, EarthlyBranch.DRAGON, HeavenlyStem.AT, EarthlyBranch.PIG,
                 HeavenlyStem.BINH, EarthlyBranch.DOG, HeavenlyStem.KY, EarthlyBranch.PIG);
 
-        assertThat(outcome).isInstanceOfSatisfying(BaziDungThanResolver.Resolved.class, r -> {
-            assertThat(r.result().pattern()).isEqualTo(BaziDungThanResolver.Pattern.THAT_SAT);
-            assertThat(r.result().dungThan()).isEqualTo(FiveElement.METAL);
-        });
+        assertThat(outcome.pattern()).isEqualTo(BaziDungThanResolver.Pattern.THAT_SAT);
+        assertThat(outcome.dungThan()).isEqualTo(FiveElement.METAL);
     }
 
     @Test
@@ -200,10 +146,10 @@ class BaziDungThanResolverGoldenTest {
         var outcome = outcomeFor(HeavenlyStem.AT, EarthlyBranch.GOAT, HeavenlyStem.GIAP, EarthlyBranch.MONKEY,
                 HeavenlyStem.CANH, EarthlyBranch.DOG, HeavenlyStem.QUY, EarthlyBranch.GOAT);
 
-        assertThat(outcome).isInstanceOfSatisfying(BaziDungThanResolver.Resolved.class, r -> {
-            assertThat(r.result().pattern()).isEqualTo(BaziDungThanResolver.Pattern.KIEN_LOC);
-            assertThat(r.result().dungThan()).isEqualTo(FiveElement.WOOD);
-        });
+        assertThat(outcome.pattern()).isEqualTo(BaziDungThanResolver.Pattern.KIEN_LOC);
+        assertThat(outcome.dungThan()).isEqualTo(FiveElement.WOOD);
+        assertThat(outcome.hyThan()).contains(FiveElement.FIRE);
+        assertThat(outcome.kyThan()).contains(FiveElement.EARTH);
     }
 
     @Test
@@ -215,10 +161,8 @@ class BaziDungThanResolverGoldenTest {
         var outcome = outcomeFor(HeavenlyStem.NHAM, EarthlyBranch.TIGER, HeavenlyStem.NHAM, EarthlyBranch.RAT,
                 HeavenlyStem.DINH, EarthlyBranch.ROOSTER, HeavenlyStem.TAN, EarthlyBranch.OX);
 
-        assertThat(outcome).isInstanceOfSatisfying(BaziDungThanResolver.Resolved.class, r -> {
-            assertThat(r.result().pattern()).isEqualTo(BaziDungThanResolver.Pattern.THAT_SAT);
-            assertThat(r.result().dungThan()).isEqualTo(FiveElement.WOOD);
-        });
+        assertThat(outcome.pattern()).isEqualTo(BaziDungThanResolver.Pattern.THAT_SAT);
+        assertThat(outcome.dungThan()).isEqualTo(FiveElement.WOOD);
     }
 
     @Test
@@ -231,9 +175,7 @@ class BaziDungThanResolverGoldenTest {
         var outcome = outcomeFor(HeavenlyStem.BINH, EarthlyBranch.MONKEY, HeavenlyStem.DINH, EarthlyBranch.ROOSTER,
                 HeavenlyStem.NHAM, EarthlyBranch.DRAGON, HeavenlyStem.TAN, EarthlyBranch.PIG);
 
-        assertThat(outcome).isInstanceOfSatisfying(BaziDungThanResolver.Resolved.class, r -> {
-            assertThat(r.result().pattern()).isEqualTo(BaziDungThanResolver.Pattern.CHINH_AN);
-            assertThat(r.result().dungThan()).isEqualTo(FiveElement.FIRE);
-        });
+        assertThat(outcome.pattern()).isEqualTo(BaziDungThanResolver.Pattern.CHINH_AN);
+        assertThat(outcome.dungThan()).isEqualTo(FiveElement.FIRE);
     }
 }

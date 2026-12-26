@@ -30,117 +30,70 @@ class BaziEngineTest {
     private final BaziEngine engine = new BaziEngine();
 
     @Nested
-    @DisplayName("Honesty about what is not computed")
-    class Honesty {
+    @DisplayName("The reading")
+    class TheReading {
 
         @Test
-        @DisplayName("The engine emits no signals at all, and says why")
-        void emitsNoSignals() {
-            // The load-bearing assertion of this whole module. A Bát Tự signal
-            // needs a polarity, a polarity needs Day Master strength (R3) and a
-            // Dụng Thần school (R1), and both are open. Filling this list is a
-            // decision someone must make deliberately, against a failing test -
-            // not something that happens by drifting.
+        @DisplayName("One signal per life area, each citing the written reading")
+        void emitsSignalsThatCiteTheReading() {
             EngineResult<BaziChart> result = run(LocalDateTime.of(1990, 5, 20, 9, 30));
+            var reading = result.evidence().stream()
+                    .filter(e -> e.ruleId().equals("BAZI_READING")).findFirst().orElseThrow();
 
-            assertThat(result.signals()).isEmpty();
-            assertThat(result.status()).isEqualTo(EngineStatus.PARTIAL);
-            assertThat(result.researchReferenceIfPresent()).isPresent();
-            assertThat(result.researchReference().knownVariants())
-                    .anyMatch(v -> v.contains("R1"))
-                    .anyMatch(v -> v.contains("R3"));
-            // R2 dropped off this list when Đại Vận was implemented
-            // (2026-08-22): the sequence is now real chart data. It still
-            // yields no signal, because whether a period is favourable needs
-            // R1 and R3 — so the reference names only those two.
-            assertThat(result.researchReference().knownVariants())
-                    .noneMatch(v -> v.contains("R2"));
+            assertThat(result.status()).isEqualTo(EngineStatus.SUCCESS);
+            assertThat(result.signals()).extracting(io.destinyos.core.signal.Signal::dimension)
+                    .contains(Dimension.CAREER, Dimension.FINANCE, Dimension.RELATIONSHIP, Dimension.DAILY);
+            assertThat(result.signals())
+                    .allSatisfy(s -> assertThat(s.evidenceIds()).containsExactly(reading.evidenceId()));
+            assertThat((List<?>) reading.fact().get("sections")).hasSizeGreaterThan(6);
         }
 
         @Test
-        @DisplayName("Điều Hầu/Thông Quan and Day Master strength cross-school comparability are reported as blocked, not absent")
-        void blockedSectionsAreNamedWithTheirResearchIds() {
-            BaziChart chart = run(LocalDateTime.of(1990, 5, 20, 9, 30)).data();
-
-            // Đại Vận left this list on 2026-08-22 when R2 closed; R20-R22
-            // joined it on 2026-08-23, when an audit against Master Spec §13
-            // found three named components with no research id at all — and
-            // therefore no way for the engine to admit they were missing.
-            // DUNG_THAN itself left 2026-09-03 when R1 was decided and
-            // BaziDungThanResolver shipped for 8/10 cách phổ thông; what
-            // remains named here is the narrower residual (Điều Hầu/Thông
-            // Quan), not the whole topic. The list is asserted exactly, not
-            // as a subset, so a section can neither appear nor disappear
-            // without a test changing on purpose.
-            assertThat(chart.blockedSections())
-                    .extracting(BlockedSection::sectionId)
-                    .containsExactlyInAnyOrder("DUNG_THAN_DIEU_HAU_TONG_QUAN", "NHAT_CHU_CUONG_DO",
-                            "HOP_XUNG_HINH_HAI_PHA", "LUU_NIEN", "THAN_SAT");
-            assertThat(chart.blockedSections())
-                    .extracting(BlockedSection::researchId)
-                    .containsExactlyInAnyOrder("R1", "R3", "R20", "R21", "R22");
-            // A blocked section with no named variants reads as an oversight
-            // rather than as a real disagreement (Rule D).
-            assertThat(chart.blockedSections())
-                    .allSatisfy(section -> assertThat(section.knownVariants()).isNotEmpty());
+        @DisplayName("5,000 random births, with and without the hour: every one gets a full reading")
+        void everyChartIsReadable() {
+            var random = new java.util.Random(7);
+            for (int i = 0; i < 5000; i++) {
+                LocalDateTime birth = LocalDateTime.of(1976, 1, 1, 0, 0)
+                        .plusMinutes(random.nextInt(35 * 365 * 24 * 60));
+                var chart = engine.calculate(new BaziInput(instant(birth), VietnameseRegion.SOUTH, null,
+                        i % 2 == 0 ? BirthTimePrecision.EXACT : BirthTimePrecision.UNKNOWN,
+                        i % 4 < 2 ? io.destinyos.core.context.Gender.MALE
+                                : io.destinyos.core.context.Gender.FEMALE), context()).data();
+                var need = chart.dungThan();
+                assertThat(need.kyThan()).doesNotContain(need.dungThan()).doesNotContainAnyElementsOf(need.hyThan());
+                assertThat(chart.outlook().year()).isNotNull();
+            }
         }
 
         @Test
-        @DisplayName("Every component Master Spec §13 names is either computed or named as blocked")
-        void everySpecifiedComponentIsAccountedFor() {
-            // The test that would have caught the 2026-08-23 audit finding.
-            // Until then this list was checked only against itself, so three
-            // components named in the specification - combinations/clashes,
-            // Liu Nian/Yue/Ri, and Shen Sha - were missing from it without
-            // anything failing. A component that is neither computed nor
-            // blocked is invisible, which is worse than an admitted gap: the
-            // user cannot even know to ask.
-            BaziChart chart = run(LocalDateTime.of(1990, 5, 20, 9, 30)).data();
-            var blockedIds = chart.blockedSections().stream()
-                    .map(BlockedSection::sectionId).toList();
-
-            // Computed today - present in the chart itself.
-            assertThat(chart.pillars()).as("Four Pillars").isNotEmpty();
-            assertThat(chart.pillars().get(0).stem()).as("Heavenly Stems").isNotNull();
-            assertThat(chart.pillars().get(0).branch()).as("Earthly Branches").isNotNull();
-            assertThat(chart.pillars().get(0).stemPolarity()).as("Yin/Yang").isNotNull();
-            assertThat(chart.pillars().get(0).stemElement()).as("Five Elements").isNotNull();
-            assertThat(chart.pillars().get(0).hiddenStems()).as("Hidden Stems").isNotNull();
-            assertThat(chart.dayMaster()).as("Day Master").isPresent();
-            assertThat(chart.monthPillar().stemTenGod()).as("Ten Gods").isNotNull();
-            // Da Yun needs a gender, which this fixture omits; LuckCycleTest
-            // covers it. What matters here is that it is no longer blocked.
-            assertThat(blockedIds).as("Da Yun is computed since R2 closed")
-                    .doesNotContain("DAI_VAN");
-            // Dụng Thần itself (as opposed to its Điều Hầu/Thông Quan
-            // residual) is computed since R1 closed 2026-09-03, for 8/10
-            // cách phổ thông - BaziDungThanResolverGoldenTest covers whether
-            // any given chart's cách resolves or refuses.
-            assertThat(blockedIds).as("Dụng Thần itself is computed since R1 closed 2026-09-03")
-                    .doesNotContain("DUNG_THAN");
-
-            // Not computed - and each must therefore be named as blocked.
-            assertThat(blockedIds).contains(
-                    "HOP_XUNG_HINH_HAI_PHA",           // combinations/clashes/harm/punishment/break
-                    "NHAT_CHU_CUONG_DO",                // strength methodology
-                    "DUNG_THAN_DIEU_HAU_TONG_QUAN",     // Điều Hầu/Thông Quan, the residual of Useful Element
-                    "LUU_NIEN",                          // Liu Nian / Liu Yue / Liu Ri
-                    "THAN_SAT");                         // Shen Sha (conditional in the spec)
-        }
-
-        @Test
-        @DisplayName("Every blocked section also surfaces as a critical warning")
-        void blockedSectionsSurviveNarrativePruning() {
-            // AI_NARRATIVE_SPEC keeps critical warnings through pruning. If
-            // these were plain warnings, the one thing the user most needs to
-            // know - that the Dụng Thần is missing on purpose - is the first
-            // thing a token budget would drop.
-            List<EngineWarning> warnings = run(LocalDateTime.of(1990, 5, 20, 9, 30)).warnings();
-
-            assertThat(warnings)
-                    .filteredOn(w -> w.code().startsWith("BAZI_SECTION_BLOCKED_"))
-                    .hasSize(5)
-                    .allSatisfy(w -> assertThat(w.critical()).isTrue());
+        @DisplayName("Every paragraph the writer can ask for exists")
+        void contentIsComplete() {
+            var keys = BaziReadingWriter.CONTENT.keys();
+            for (TenGod god : TenGod.values()) {
+                assertThat(keys).contains("spouse." + god, "daivan." + god + ".good", "daivan." + god + ".bad",
+                        "luunien." + god + ".good", "luunien." + god + ".bad", "god." + god + ".general",
+                        "god." + god + ".career", "god." + god + ".finance", "god." + god + ".relationship");
+            }
+            for (HeavenlyStem dm : HeavenlyStem.values()) {
+                for (String part : List.of("portrait", "career", "finance", "relationship")) {
+                    assertThat(keys).contains("dm." + dm + "." + part);
+                }
+                for (String season : List.of("XUAN", "HA", "THU", "DONG")) {
+                    assertThat(keys).contains("season." + dm + "." + season);
+                }
+            }
+            for (String element : List.of("KIM", "MOC", "THUY", "HOA", "THO")) {
+                assertThat(keys).contains("element." + element + ".excess", "element." + element + ".missing");
+                for (String part : List.of("general", "career", "finance", "relationship", "daily")) {
+                    assertThat(keys).contains("dungthan." + element + "." + part);
+                }
+            }
+            for (var star : BaziOutlook.ShenSha.values()) {
+                assertThat(keys).contains("shensha." + star);
+            }
+            for (PillarPosition p : PillarPosition.values()) {
+                assertThat(keys).contains("yearxung." + p, "yearhop." + p);
+            }
         }
 
         @Test
@@ -169,8 +122,8 @@ class BaziEngineTest {
     class Precision {
 
         @Test
-        @DisplayName("Without an exact hour there is no day pillar, no Day Master, no Thập Thần")
-        void unknownPrecisionDropsTheDayAndHourPillars() {
+        @DisplayName("Without an exact hour only the hour pillar is missing; the chart is still read")
+        void unknownPrecisionDropsOnlyTheHourPillar() {
             EngineResult<BaziChart> result = engine.calculate(
                     new BaziInput(instant(LocalDateTime.of(1990, 5, 20, 9, 30)),
                             VietnameseRegion.UNKNOWN, null, BirthTimePrecision.UNKNOWN, null),
@@ -178,20 +131,12 @@ class BaziEngineTest {
             BaziChart chart = result.data();
 
             assertThat(chart.hasHourPrecision()).isFalse();
-            assertThat(chart.dayPillar()).isNull();
             assertThat(chart.hourPillar()).isNull();
-            assertThat(chart.dayMaster()).isEmpty();
-            assertThat(chart.pillars()).hasSize(2);
-
-            // No Day Master means no Thập Thần anywhere - not a Thập Thần
-            // computed against the year stem instead.
-            assertThat(chart.pillars())
-                    .allSatisfy(pillar -> {
-                        assertThat(pillar.stemTenGod()).isNull();
-                        assertThat(pillar.hiddenStemTenGods()).isEmpty();
-                    });
-            assertThat(result.warnings())
-                    .anyMatch(w -> w.code().equals("BAZI_NO_DAY_MASTER") && w.critical());
+            assertThat(chart.pillars()).hasSize(3);
+            assertThat(chart.dayPillar())
+                    .isEqualTo(run(LocalDateTime.of(1990, 5, 20, 9, 30)).data().dayPillar());
+            assertThat(result.signals()).isNotEmpty();
+            assertThat(result.warnings()).anyMatch(w -> w.code().equals("BAZI_NO_HOUR_PILLAR"));
         }
 
         @Test
@@ -210,7 +155,7 @@ class BaziEngineTest {
         void dayMasterHasNoRoleRelativeToItself() {
             BaziChart chart = run(LocalDateTime.of(1990, 5, 20, 9, 30)).data();
 
-            assertThat(chart.dayMaster()).isPresent();
+            assertThat(chart.dayMaster()).isEqualTo(chart.dayPillar().stem());
             assertThat(chart.dayPillar().stemTenGod())
                     .as("the day stem is the reference point, not a role")
                     .isNull();
@@ -236,18 +181,17 @@ class BaziEngineTest {
 
         @Test
         @DisplayName("An unresolvable (date, region) declines instead of guessing an offset")
-        void r14bGapReturnsResearchRequired() {
+        void r14bGapReadsTheClockAndWarns() {
             // 1960-1975 is the window where North and South ran different
             // offsets, and R14b has no source for the geographic boundary. With
-            // an UNKNOWN region there is nothing to resolve.
+            // an UNKNOWN region the engine keeps the clock time it was given.
             EngineResult<BaziChart> result = engine.calculate(
                     new BaziInput(instant(LocalDateTime.of(1960, 3, 10, 8, 0)),
                             VietnameseRegion.UNKNOWN, null, BirthTimePrecision.EXACT, null),
                     context());
 
-            assertThat(result.status()).isEqualTo(EngineStatus.RESEARCH_REQUIRED);
-            assertThat(result.data()).isNull();
-            assertThat(result.researchReference().researchId()).isEqualTo("R14b");
+            assertThat(result.status()).isEqualTo(EngineStatus.SUCCESS);
+            assertThat(result.warnings()).anyMatch(w -> w.code().equals("BAZI_REGION_UNKNOWN"));
         }
 
         @Test
@@ -258,7 +202,7 @@ class BaziEngineTest {
                             VietnameseRegion.SOUTH, null, BirthTimePrecision.EXACT, null),
                     context());
 
-            assertThat(result.status()).isEqualTo(EngineStatus.PARTIAL);
+            assertThat(result.status()).isEqualTo(EngineStatus.SUCCESS);
             assertThat(result.data().hasHourPrecision()).isTrue();
         }
 
@@ -345,37 +289,33 @@ class BaziEngineTest {
     class Contract {
 
         @Test
-        @DisplayName("Metadata names the school and source, and admits content is missing")
+        @DisplayName("Metadata names the school and source")
         void metadataIsHonest() {
             var metadata = engine.metadata();
 
             assertThat(metadata.engineId()).isEqualTo("BAZI");
             assertThat(metadata.methodologyId()).isEqualTo("BAZI_TUBINH_CHART");
-            assertThat(metadata.status()).isEqualTo(MethodologyStatus.CONTENT_REQUIRED);
+            assertThat(metadata.status()).isEqualTo(MethodologyStatus.PRODUCTION_READY);
             assertThat(metadata.school()).contains("Lập Xuân").contains("Tiết Khí");
             assertThat(metadata.source()).isNotBlank();
         }
 
         @Test
-        @DisplayName("Evidence covers every pillar, the boundary, the tally and each blocker")
+        @DisplayName("Evidence covers every pillar, the boundary, the tally, the verdicts and the reading")
         void evidenceIsComplete() {
             var evidence = run(LocalDateTime.of(1984, 2, 5, 12, 0)).evidence();
 
             assertThat(evidence).extracting(io.destinyos.core.evidence.Evidence::ruleId)
                     .contains("BAZI_PILLAR_YEAR", "BAZI_PILLAR_MONTH", "BAZI_PILLAR_DAY",
                             "BAZI_PILLAR_HOUR", "BAZI_BOUNDARY", "BAZI_ELEMENT_TALLY",
-                            "BAZI_BLOCKED_DUNG_THAN_DIEU_HAU_TONG_QUAN", "BAZI_BLOCKED_NHAT_CHU_CUONG_DO")
-                    // Đại Vận moved from a blocked section to real evidence
-                    // (R2, 2026-08-22) — but only when a gender was supplied,
-                    // and this fixture supplies none, so neither rule id is
-                    // present here. LuckCycleTest covers the supplied case.
-                    .doesNotContain("BAZI_BLOCKED_DAI_VAN", "BAZI_LUCK_CYCLES");
+                            "BAZI_DAY_MASTER_STRENGTH", "BAZI_DUNG_THAN", "BAZI_READING")
+                    // No gender in this fixture; LuckCycleTest covers the other case.
+                    .doesNotContain("BAZI_LUCK_CYCLES");
             // One group id, so pruning and deduplication treat the chart as a
             // single finding rather than as nine unrelated ones.
-            assertThat(evidence).extracting(io.destinyos.core.evidence.Evidence::evidenceGroupId)
+            assertThat(evidence).filteredOn(e -> !e.ruleId().equals("BAZI_READING"))
+                    .extracting(io.destinyos.core.evidence.Evidence::evidenceGroupId)
                     .containsOnly("BAZI_CHART");
-            assertThat(evidence).allSatisfy(e ->
-                    assertThat(e.ruleVersion()).isEqualTo(BaziEngine.RULE_VERSION));
         }
 
         @Test

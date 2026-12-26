@@ -144,7 +144,7 @@ public class NarrativeOrchestrationService {
         Map<String, Object> evidenceFact = citedFact(entity, evidenceById);
 
         return new NarrativeSignalItem(
-                entity.engine(),
+                shortName(entity.engine()),
                 entity.dimension(), VietnameseLabels.of(entity.dimension()),
                 entity.polarity(), VietnameseLabels.of(entity.polarity()),
                 entity.strength(), VietnameseLabels.of(entity.strength()),
@@ -256,7 +256,7 @@ public class NarrativeOrchestrationService {
             return "UPRIGHT".equals(orientation) ? cardName + " (xuôi)" : cardName;
         }
         Object value = fact.get("value");
-        return value instanceof Number number ? "Số " + number : null;
+        return value instanceof Number number ? "Số " + number : text(fact.get("title"));
     }
 
     /** Non-blank string content, or {@code null} - blank authored text is no authored text. */
@@ -282,8 +282,13 @@ public class NarrativeOrchestrationService {
         return new NarrativeConflictItem(
                 VietnameseLabels.of(entity.type()),
                 entity.dimension() == null ? null : VietnameseLabels.of(entity.dimension()),
-                entity.involvedEngines().stream().map(VietnameseLabels::engineName).toList(),
+                entity.involvedEngines().stream().map(NarrativeOrchestrationService::shortName).toList(),
                 entity.description());
+    }
+
+    /** "Bát Tự (Tứ Trụ)" reads badly in the middle of a sentence. */
+    private static String shortName(String engineId) {
+        return VietnameseLabels.engineName(engineId).replaceAll(" \\(.*\\)", "");
     }
 
     private Map<String, Object> toHardDataSummary(FusionResultEntity entity) {

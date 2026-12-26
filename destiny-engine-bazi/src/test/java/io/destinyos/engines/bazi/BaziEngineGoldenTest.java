@@ -152,7 +152,7 @@ class BaziEngineGoldenTest {
 
         assertThat(result.status())
                 .as("engine status for %s", vietnamLocal)
-                .isEqualTo(EngineStatus.PARTIAL);
+                .isEqualTo(EngineStatus.SUCCESS);
         return result.data();
     }
 

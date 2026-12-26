@@ -25,6 +25,7 @@ export function ResultHero({
 }) {
   const meta = scenario ? SCENARIO_META[scenario] : null;
   const context = result.context ?? null;
+  const alone = result.engines.length === 1;
   const scenarioLabel = meta?.labelVi ?? result.scenarioId;
 
   return (
@@ -67,13 +68,17 @@ export function ResultHero({
         {result.fusion && (
           <div className="shrink-0 rounded-xl bg-slate-50 px-6 py-5 lg:min-w-56 lg:text-center">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Kết luận tổng hợp
+              {alone ? "Kết luận" : "Kết luận tổng hợp"}
             </p>
             <div className="mt-2 text-xl">
-              <LabeledBadge value={result.fusion.overallOutcome} />
+              {alone && /CONFLICT|MIXED/.test(result.fusion.overallOutcome.technical) ? (
+                <span className="font-medium text-slate-900">Có cả mặt thuận lẫn mặt vướng</span>
+              ) : (
+                <LabeledBadge value={result.fusion.overallOutcome} />
+              )}
             </div>
             <p className="mt-3 text-xs text-slate-500">
-              Tổng hợp từ {result.engines.length} hệ · {result.signals.length} tín hiệu
+              {alone ? `${result.signals.length} tín hiệu` : `Từ ${result.engines.length} môn · ${result.signals.length} tín hiệu`}
             </p>
           </div>
         )}

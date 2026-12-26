@@ -61,6 +61,12 @@ export interface ScenarioMeta {
 }
 
 export const SCENARIO_META: Record<SupportedScenarioType, ScenarioMeta> = {
+  LIFE_READING: {
+    labelVi: "Luận giải tổng quan",
+    blurb: "Con người bạn, công việc, tiền bạc, tình cảm và giai đoạn hiện tại",
+    relevantDimensions: ["CAREER", "FINANCE", "RELATIONSHIP", "TIMING", "DECISION", "HOME", "TRAVEL", "HEALTH_REFLECTION", "DAILY", "OTHER"],
+    focuses: [],
+  },
   CAREER: {
     labelVi: "Sự nghiệp",
     blurb: "Công việc, thăng tiến, đổi nghề, đi hay ở",
@@ -156,6 +162,7 @@ export const SCENARIO_META: Record<SupportedScenarioType, ScenarioMeta> = {
 
 /** Scenario picker order: the common asks first, catch-all last. */
 export const SCENARIO_ORDER: SupportedScenarioType[] = [
+  "LIFE_READING",
   "CAREER",
   "RELATIONSHIP",
   "FINANCE",

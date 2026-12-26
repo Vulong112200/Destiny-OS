@@ -10,21 +10,17 @@ import { EngineName, EngineNameList } from "./EngineName";
 import { RawFactDetails } from "./RawFactDetails";
 import { LabeledBadge } from "./LabeledBadge";
 import { NumerologyResultCard } from "./NumerologyResultCard";
+import { isSingleReading, ReadingSections } from "./ReadingSections";
 import { ScenarioAnswer } from "./ScenarioAnswer";
 import { TarotResultCard } from "./TarotResultCard";
+import { ZiweiChartCard } from "./ZiweiChartCard";
 
 /**
  * One calculation's full explainability record.
  *
- * <p>Ordering follows UI_UX_VIETNAMESE_SPEC §4's priority list, read as the
- * ranking it is rather than a literal top-to-bottom sequence. Fusion's
- * conclusion is first (in `ResultHero`, above this component); the traditional
- * interpretation assembled from authored evidence (§5) comes before the AI
- * summary (§6), so the reading a user acts on is the sourced one and the AI
- * panel is visibly commentary on top of it — §4's "Không để AI text che hard
- * data", enforced by position as well as by styling. Retention, the engine
- * list (§4.2) and the trace ids live in `ResultSidebar`, beside this column
- * rather than interrupting it.
+ * <p>Order: the drawn Tarot cards (so the cards are seen before they are
+ * explained), the synthesis, each system's own reading, then the material
+ * behind them: comparison per area, charts and evidence.
  *
  * <p>`labels` is optional so every existing caller keeps working; without it
  * the Bát Tự chart renders technical names rather than disappearing, which is
@@ -55,39 +51,27 @@ export function ResultView({
   narrativeSlot?: ReactNode;
 }) {
   const scenario = asSupportedScenario(result.scenarioId);
+  const alone = isSingleReading(result);
 
   return (
     <div className="space-y-8">
-      <ScenarioAnswer result={result} scenario={scenario} labels={labels} />
-
-      {/*
-        Đặt TRƯỚC phần diễn giải, không phải cuối trang. Nếu một hệ người dùng
-        chọn đã bị bỏ thì đó là điều đầu tiên họ cần biết — nếu không, họ đọc cả
-        trang mà tưởng đây là toàn bộ câu trả lời. Đây chính là ca chủ dự án gặp:
-        chọn Tarot cho "Mua sắm", nhận về chiêm tinh và phong thủy, không dòng nào
-        nói lượt bốc Tarot đã bị bỏ.
-      */}
-      {result.enginesOutsideScenario?.length > 0 && (
-        <section className="rounded-xl border border-amber-300 bg-amber-50 p-4">
-          <h2 className="mb-1 text-sm font-semibold text-amber-900">
-            Có hệ bạn đã nhập nhưng kịch bản này không dùng
-          </h2>
-          <p className="text-sm text-amber-900">
-            <EngineNameList ids={result.enginesOutsideScenario} labels={labels} /> không
-            nằm trong kịch bản{" "}
-            <span className="font-medium">{scenario ? SCENARIO_META[scenario].labelVi : result.scenarioId}</span>{" "}
-            nên đã không được chạy. Dữ liệu bạn nhập cho (những) hệ đó không bị dùng vào đâu cả.
-          </p>
-          <p className="mt-1 text-xs text-amber-800">
-            Muốn dùng chúng thì chọn một kịch bản có nêu tên hệ đó — hoặc{" "}
-            <span className="font-medium">Quyết định chung</span>, kịch bản dùng nhiều hệ nhất.
-          </p>
-        </section>
-      )}
+      <TarotResultCard evidence={result.evidence} scenarioId={result.scenarioId} />
 
       {narrativeSlot}
 
-      {result.fusion && result.fusion.conflicts.length > 0 && (
+      <ReadingSections result={result} labels={labels} />
+
+      {result.enginesOutsideScenario?.length > 0 && (
+        <p className="rounded-md bg-slate-100 px-4 py-3 text-sm text-slate-700">
+          <EngineNameList ids={result.enginesOutsideScenario} labels={labels} /> không phải môn thường dùng cho{" "}
+          <span className="font-medium">{scenario ? SCENARIO_META[scenario].labelVi : "chủ đề này"}</span>. Bạn đã
+          chọn nên vẫn được luận, chỉ là kết luận chung dựa vào phần này ít hơn.
+        </p>
+      )}
+
+      {!alone && <ScenarioAnswer result={result} scenario={scenario} labels={labels} />}
+
+      {!alone && result.fusion && result.fusion.conflicts.length > 0 && (
         <section id="mau-thuan" className="scroll-mt-20">
           <h2 className="mb-3 text-lg font-semibold text-slate-900">
             {/*
@@ -133,7 +117,7 @@ export function ResultView({
         <h2 className="text-lg font-semibold text-slate-900">Dữ liệu tính toán</h2>
         {/* Bát Tự is a wide four-pillar table; it gets its own full-width row. */}
         <BaziChartCard evidence={result.evidence} labels={labels} />
-        <TarotResultCard evidence={result.evidence} scenarioId={result.scenarioId} />
+        <ZiweiChartCard evidence={result.evidence} />
         <div className="grid gap-4 xl:grid-cols-2">
           <NumerologyResultCard evidence={result.evidence} labels={labels} />
           <BatTrachCard evidence={result.evidence} labels={labels} />
@@ -142,23 +126,14 @@ export function ResultView({
         </div>
       </section>
 
-      {result.signals.length === 0 && result.engines.length > 0 && (
-        <p className="rounded-md bg-slate-100 px-4 py-3 text-sm text-slate-700">
-          Lần chạy này không có tín hiệu nào để tổng hợp. Bát Tự hiện chỉ lập lá số (dữ liệu thật)
-          mà chưa phát sinh tín hiệu, vì mọi tín hiệu Bát Tự đều cần phần luận giải còn đang chờ
-          xác minh; Bát Trạch chỉ phát sinh tín hiệu khi bạn nhập hướng nhà/phòng để đối chiếu.
-          Muốn có kết luận tổng hợp, hãy nhập hướng, hoặc thêm Thần số học hoặc Tarot.
-        </p>
-      )}
-
       <section id="bang-chung" className="scroll-mt-20 space-y-3">
         <h2 className="text-lg font-semibold text-slate-900">Vì sao có kết quả này?</h2>
         <details className="rounded-lg border border-slate-200 bg-white p-4">
           <summary className="cursor-pointer text-sm font-semibold text-slate-900">
-            Toàn bộ bằng chứng ({result.evidence.length})
+            Toàn bộ bằng chứng ({result.evidence.filter((ev) => !ev.ruleId.endsWith("_READING")).length})
           </summary>
           <div className="mt-4 grid gap-3 xl:grid-cols-2">
-            {result.evidence.map((ev) => (
+            {result.evidence.filter((ev) => !ev.ruleId.endsWith("_READING")).map((ev) => (
               <div key={ev.evidenceId} className="rounded-md bg-slate-50 p-3 text-sm">
                 <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                   <EngineName

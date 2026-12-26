@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { fetchLabels, findCalculation } from "@/lib/api";
+import { engineName } from "@/lib/labels";
 import { asSupportedScenario } from "@/lib/scenarioMeta";
 import { NarrativePanel, NarrativePanelSkeleton } from "@/components/NarrativePanel";
+import { isSingleReading, readingsOf } from "@/components/ReadingSections";
 import { ResultHero } from "@/components/ResultHero";
 import { ResultSidebar } from "@/components/ResultSidebar";
 import { ResultView } from "@/components/ResultView";
@@ -64,9 +66,10 @@ export default async function ResultPage({
   // "dien-giai" is unconditional: the narrative slot always renders something
   // at that id - the panel, its skeleton, or an honest "could not generate".
   const sections = [
-    { id: "tra-loi", label: "Trả lời cho điều bạn hỏi" },
-    { id: "dien-giai", label: "Tổng kết bằng lời văn" },
-    ...(result.fusion && result.fusion.conflicts.length > 0
+    { id: "dien-giai", label: "Tổng luận" },
+    ...readingsOf(result).map((e) => ({ id: `luan-${e.engine}`, label: engineName(e.engine, labels) })),
+    ...(isSingleReading(result) ? [] : [{ id: "tra-loi", label: "So từng chuyện giữa các môn" }]),
+    ...(!isSingleReading(result) && result.fusion && result.fusion.conflicts.length > 0
       ? [{ id: "mau-thuan", label: "Điểm khác biệt" }]
       : []),
     { id: "du-lieu", label: "Dữ liệu tính toán" },

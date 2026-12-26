@@ -101,28 +101,16 @@ class TarotDeckTest {
     }
 
     @Test
-    @DisplayName("Every one of the 78 cards has authored meaning content (R11, resolved)")
+    @DisplayName("Every card has its own text for five areas, upright and reversed, with none repeated")
     void everyCardHasAuthoredMeaning() {
-        for (TarotCard card : TarotDeck.allCards()) {
-            assertThat(card.meaning().isEmpty())
-                    .as("card %s must have authored meaning content, not EMPTY", card.id())
-                    .isFalse();
-            assertThat(card.meaning().uprightPolarity())
-                    .as("card %s must have an authored upright polarity", card.id())
-                    .isNotNull();
-            assertThat(card.meaning().reversedPolarity())
-                    .as("card %s must have an authored reversed polarity", card.id())
-                    .isNotNull();
-            assertThat(card.meaning().uprightKeywords())
-                    .as("card %s must have upright keywords", card.id())
-                    .isNotEmpty();
-            assertThat(card.meaning().reversedKeywords())
-                    .as("card %s must have reversed keywords", card.id())
-                    .isNotEmpty();
-            assertThat(card.meaning().generalMeaning())
-                    .as("card %s must have a general meaning", card.id())
-                    .isNotBlank();
-        }
+        // A missing entry already fails while the deck loads; this catches copies.
+        var texts = TarotDeck.allCards().stream()
+                .flatMap(c -> java.util.stream.Stream.of(c.meaning().upright(), c.meaning().reversed()))
+                .flatMap(s -> java.util.stream.Stream.of(s.career(), s.finance(), s.relationship(),
+                        s.decision(), s.general()))
+                .toList();
+
+        assertThat(texts).hasSize(780).doesNotHaveDuplicates().allSatisfy(t -> assertThat(t).isNotBlank());
     }
 
     @Test

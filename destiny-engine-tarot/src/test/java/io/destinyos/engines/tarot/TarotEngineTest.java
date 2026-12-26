@@ -244,8 +244,10 @@ class TarotEngineTest {
         var result = engine.calculate(
                 TarotDrawInput.withSeed(TarotSpread.SITUATION_CHALLENGE_ADVICE, 5L), context());
 
-        assertThat(result.evidence()).hasSize(3);
-        assertThat(result.evidence()).allSatisfy(e -> {
+        // three cards, then the written reading
+        assertThat(result.evidence()).hasSize(4);
+        assertThat(result.evidence().get(3).ruleId()).isEqualTo("TAROT_READING");
+        assertThat(result.evidence().subList(0, 3)).allSatisfy(e -> {
             assertThat(e.dimension()).isEqualTo(Dimension.OTHER);
             assertThat(e.engine()).isEqualTo(TarotEngine.ENGINE_ID);
             assertThat(e.fact()).containsKeys("position", "cardId", "cardName", "orientation");
@@ -292,5 +294,24 @@ class TarotEngineTest {
 
         assertThat(validation.valid()).isFalse();
         assertThat(validation.errors()).isNotEmpty();
+    }
+
+    @Test
+    @DisplayName("Every spread reads, and every named position has its Vietnamese name")
+    void everySpreadReads() {
+        for (TarotSpread spread : TarotSpread.values()) {
+            var input = spread == TarotSpread.FREE_FORM
+                    ? new TarotDrawInput(spread, null, 7L, null, 1, null)
+                    : TarotDrawInput.withSeed(spread, 7L);
+            var result = engine.calculate(input, context());
+            var fact = result.evidence().get(result.evidence().size() - 1).fact();
+
+            @SuppressWarnings("unchecked")
+            var sections = (java.util.List<java.util.Map<String, Object>>) fact.get("sections");
+            assertThat(sections).hasSizeGreaterThanOrEqualTo(result.data().draws().size() + 4);
+            if (spread.hasPositionMeanings()) {
+                assertThat(sections).noneMatch(x -> ((String) x.get("title")).startsWith("Lá thứ"));
+            }
+        }
     }
 }

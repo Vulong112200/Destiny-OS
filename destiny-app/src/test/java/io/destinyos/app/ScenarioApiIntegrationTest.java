@@ -72,14 +72,11 @@ class ScenarioApiIntegrationTest {
         assertThat(body.engines()).allSatisfy(engine ->
                 assertThat(engine.status().labelVi()).isEqualTo("Thành công"));
 
-        // Both engines compute honestly but neither has interpretive content
-        // yet (R8/R11) - evidence is real, signals are not fabricated to fill
-        // the gap.
         assertThat(body.evidence()).isNotEmpty();
         // Both engines now emit real signals (R11/R8 content authored) - 3
-        // Tarot cards x 5 dimension fields + 5 Numerology numbers, for this
-        // fixed seed/name/birthdate.
-        assertThat(body.signals()).hasSize(20);
+        // Tarot cards x 5 dimension fields + 5 Numerology numbers + 5 life
+        // areas from the numerology reading.
+        assertThat(body.signals()).hasSize(25);
 
         assertThat(body.fusion()).isNotNull();
         // A genuine, honest MAJOR_CONFLICT: the three Tarot cards drawn for
@@ -91,8 +88,12 @@ class ScenarioApiIntegrationTest {
         // consensus.
         assertThat(body.fusion().overallOutcome().technical()).isEqualTo("MAJOR_CONFLICT");
         assertThat(body.fusion().dimensions()).isNotEmpty();
-        assertThat(body.fusion().dimensions()).allSatisfy(dimension ->
-                assertThat(dimension.state().technical()).isEqualTo("CONFLICT"));
+        // Numerology also speaks about areas the cards do not (TIMING), where
+        // there is nobody to disagree with, so this checks the asked topic only.
+        assertThat(body.fusion().dimensions())
+                .filteredOn(dimension -> List.of("CAREER", "FINANCE").contains(dimension.dimension().technical()))
+                .hasSize(2)
+                .allSatisfy(dimension -> assertThat(dimension.state().technical()).isEqualTo("CONFLICT"));
 
         ResponseEntity<ScenarioRunResponse> replay = rest.getForEntity(
                 "/api/v1/calculations/" + body.calculationId(), ScenarioRunResponse.class);
@@ -144,7 +145,7 @@ class ScenarioApiIntegrationTest {
                         "  Tôi có nên đổi việc trong năm nay không?  ", "doi-viec", "Đổi việc / nhảy việc"),
                 new NumerologyRequest("Nguyễn Văn C", LocalDate.of(1991, 3, 3)),
                 new io.destinyos.api.dto.TarotRequest("PAST_PRESENT_FUTURE", 42L, null),
-                null, null, null, null);
+                null, null, null, null, null);
 
         ResponseEntity<ScenarioRunResponse> response = rest.postForEntity(
                 "/api/v1/scenarios/career", request, ScenarioRunResponse.class);
@@ -258,15 +259,15 @@ class ScenarioApiIntegrationTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody()).anySatisfy(m -> {
-            assertThat(m.methodologyId()).isEqualTo("BAZI");
+            assertThat(m.methodologyId()).isEqualTo("NUMEROLOGY_CHALDEAN");
             assertThat(m.calculable()).isFalse();
             assertThat(m.status().labelVi()).isEqualTo("Cần xác minh thuật toán");
         });
     }
 
     @Test
-    @DisplayName("A BUSINESS run with Bát Tự returns a real Tứ Trụ chart as evidence and no signals")
-    void baziContributesChartEvidenceButNoSignals() {
+    @DisplayName("A BUSINESS run with Bát Tự returns a real Tứ Trụ chart, a reading and signals")
+    void baziContributesChartReadingAndSignals() {
         // The golden vector from BaziEngineGoldenTest, driven through real HTTP
         // this time: 5 February 1984 is the day after Lập Xuân, so the chart is
         // Giáp Tý / Bính Dần / Kỷ Tỵ. Asserting it here proves the whole path -
@@ -288,8 +289,8 @@ class ScenarioApiIntegrationTest {
                 .as("BAZI must actually have run, not be reported unavailable")
                 .anySatisfy(engine -> {
                     assertThat(engine.engine()).isEqualTo("BAZI");
-                    assertThat(engine.status().technical()).isEqualTo("PARTIAL");
-                    assertThat(engine.status().labelVi()).isEqualTo("Một phần");
+                    assertThat(engine.status().technical()).isEqualTo("SUCCESS");
+                    assertThat(engine.status().labelVi()).isEqualTo("Thành công");
                 });
         assertThat(body.unavailableEngines()).doesNotContain("BAZI");
 
@@ -305,26 +306,16 @@ class ScenarioApiIntegrationTest {
         assertThat(pillar(body.evidence(), "BAZI_PILLAR_YEAR"))
                 .containsEntry("stemTenGod", "CHINH_QUAN");
 
-        // The three blocked sections travel to the client as evidence too, so a
-        // UI cannot render a chart that silently lacks a Dụng Thần.
-        // Đại Vận left this list on 2026-08-22 when R2 closed - no gender was
-        // supplied in this request, so the chart still has no luck cycles, but
-        // for a different reason (missing input, not unresolved research).
-        assertThat(body.evidence()).extracting(EvidenceDto::ruleId)
-                .contains("BAZI_BLOCKED_DUNG_THAN_DIEU_HAU_TONG_QUAN", "BAZI_BLOCKED_NHAT_CHU_CUONG_DO")
-                .doesNotContain("BAZI_BLOCKED_DAI_VAN");
-
-        // And Bát Tự casts no vote: every signal in this run came from
-        // somewhere else (here, nowhere - no other engine was supplied).
-        assertThat(body.signals()).noneMatch(signal -> signal.engine().equals("BAZI"));
+        assertThat(body.evidence()).extracting(EvidenceDto::ruleId).contains("BAZI_READING")
+                .noneMatch(rule -> rule.startsWith("BAZI_BLOCKED"));
+        assertThat(body.signals()).anyMatch(signal -> signal.engine().equals("BAZI"));
     }
 
     @Test
-    @DisplayName("Bát Tự without a birth time returns two pillars, not four, and says so")
+    @DisplayName("Bát Tự without a birth time returns three pillars, not four, and says so")
     void baziWithoutBirthTimeDegradesHonestly() {
-        // Master Spec section 2: UNKNOWN is never treated as EXACT. The client
-        // omitted the time, so there is no Day Master and therefore no Thập
-        // Thần anywhere - not a Thập Thần computed against something else.
+        // Master Spec section 2: UNKNOWN is never treated as EXACT. Only the
+        // hour pillar needs the time, so only that one is missing.
         var request = new ScenarioRunRequest(null, null,
                 new BaziRequest(LocalDate.of(1990, 3, 15), null, null, null, null), null, null, null);
 
@@ -336,10 +327,8 @@ class ScenarioApiIntegrationTest {
         assertThat(body).isNotNull();
 
         assertThat(body.evidence()).extracting(EvidenceDto::ruleId)
-                .contains("BAZI_PILLAR_YEAR", "BAZI_PILLAR_MONTH")
-                .doesNotContain("BAZI_PILLAR_DAY", "BAZI_PILLAR_HOUR");
-        assertThat(pillar(body.evidence(), "BAZI_PILLAR_YEAR"))
-                .doesNotContainKey("stemTenGod");
+                .contains("BAZI_PILLAR_YEAR", "BAZI_PILLAR_MONTH", "BAZI_PILLAR_DAY", "BAZI_READING")
+                .doesNotContain("BAZI_PILLAR_HOUR");
         assertThat(pillar(body.evidence(), "BAZI_BOUNDARY"))
                 .containsEntry("hasHourPrecision", false);
     }
@@ -385,9 +374,6 @@ class ScenarioApiIntegrationTest {
         assertThat(periods).hasSize(8);
         assertThat(periods.get(0)).containsEntry("ordinal", 1);
 
-        // Still no vote. A luck cycle is chart data; calling any period
-        // fortunate needs R1 and R3, which are still open.
-        assertThat(body.signals()).noneMatch(signal -> signal.engine().equals("BAZI"));
     }
 
     @Test
@@ -414,6 +400,37 @@ class ScenarioApiIntegrationTest {
     }
 
     @Test
+    @DisplayName("One system, two, or all four: each picked system runs and brings its reading")
+    void everyWayOfAskingBringsItsReadings() {
+        var date = LocalDate.of(1990, 5, 20);
+        var name = new NumerologyRequest("Lý Vỹ", date);
+        var tarot = new io.destinyos.api.dto.TarotRequest("PAST_PRESENT_FUTURE", 42L, null);
+        var bazi = new BaziRequest(date, LocalTime.of(9, 30), "SOUTH", null, "MALE");
+        var ziwei = new io.destinyos.api.dto.ZiweiRequest(date, LocalTime.of(9, 30), "MALE");
+
+        assertReadings("life_reading", new ScenarioRunRequest(null, null, null, null, null, null, null, ziwei),
+                "ZIWEI_READING");
+        assertReadings("life_reading", new ScenarioRunRequest(null, tarot, bazi, null, null, null),
+                "TAROT_READING", "BAZI_READING");
+        assertReadings("life_reading", new ScenarioRunRequest(null, name, tarot, bazi, null, null, null, ziwei),
+                "NUMEROLOGY_PYTHAGOREAN_READING", "TAROT_READING", "BAZI_READING", "ZIWEI_READING");
+        // Bát Tự is not in this scenario's policy, but the user picked it
+        assertReadings("purchase", new ScenarioRunRequest(null, null, bazi, null, null, null), "BAZI_READING");
+    }
+
+    private void assertReadings(String scenario, ScenarioRunRequest request, String... readings) {
+        ScenarioRunResponse body = rest.postForEntity(
+                "/api/v1/scenarios/" + scenario, request, ScenarioRunResponse.class).getBody();
+        assertThat(body.evidence()).extracting(EvidenceDto::ruleId)
+                .filteredOn(rule -> rule.endsWith("_READING")).containsExactlyInAnyOrder(readings);
+
+        var narrative = rest.postForEntity("/api/v1/calculations/" + body.calculationId() + "/narrative", null,
+                io.destinyos.api.dto.NarrativeResponseDto.class).getBody();
+        assertThat(narrative.summary().split("\n\n")).hasSizeGreaterThanOrEqualTo(3);
+        assertThat(narrative.summary()).doesNotContain("BAZI").doesNotContain("ZIWEI");
+    }
+
+    @Test
     @DisplayName("GET /api/v1/labels gives the frontend every Vietnamese label it needs for a chart")
     void labelEndpointCoversCanChiAndThapThan() {
         @SuppressWarnings("unchecked")
@@ -433,7 +450,7 @@ class ScenarioApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("The registry lists both halves of Phase 8 with their different statuses")
+    @DisplayName("The registry lists both halves of Phase 8 as usable")
     void registryListsBothBaziMethodologies() {
         ResponseEntity<io.destinyos.api.dto.MethodologyDto[]> response = rest.getForEntity(
                 "/api/v1/methodologies", io.destinyos.api.dto.MethodologyDto[].class);
@@ -444,20 +461,12 @@ class ScenarioApiIntegrationTest {
         assertThat(response.getBody()).anySatisfy(m -> {
             assertThat(m.methodologyId()).isEqualTo("BAZI_TUBINH_CHART");
             assertThat(m.calculable()).isTrue();
-            assertThat(m.status().labelVi()).isEqualTo("Thiếu nội dung diễn giải");
+            assertThat(m.status().labelVi()).isEqualTo("Đã sẵn sàng");
             assertThat(m.researchIds()).containsExactlyInAnyOrder("R18", "R19");
         });
         assertThat(response.getBody()).anySatisfy(m -> {
             assertThat(m.methodologyId()).isEqualTo("BAZI");
-            assertThat(m.calculable()).isFalse();
-            // R2 moved to the chart half on 2026-08-22 when Đại Vận was
-            // verified and implemented. What remains here is what genuinely
-            // still needs a school chosen: the Dụng Thần and Day Master
-            // strength.
-            // R20-R22 joined on 2026-08-23 from the Master Spec §13 audit:
-            // combinations/clashes, Liu Nian/Yue/Ri and Shen Sha were named
-            // in the specification with no research id, so nothing could
-            // report them as missing.
+            assertThat(m.calculable()).isTrue();
             assertThat(m.researchIds())
                     .containsExactlyInAnyOrder("R1", "R3", "R20", "R21", "R22");
         });

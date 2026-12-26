@@ -1,45 +1,31 @@
 package io.destinyos.engines.tarot;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Optional;
+import io.destinyos.core.reading.ContentTable;
+import io.destinyos.core.signal.Polarity;
+import java.util.List;
 
-/**
- * Lookup for every authored {@link TarotCardMeaning} (research item R11),
- * merging the five content batches (Major Arcana + four Minor suits) into
- * one table keyed by card id. {@link TarotDeck} reads from this instead of
- * using {@link TarotCardMeaning#EMPTY}.
- *
- * <p>{@code CONTENT_VERSION} travels with every reading's methodology
- * metadata, the same way {@link TarotDeck#DECK_VERSION} and
- * {@code shuffleAlgorithmVersion} already do (Master Spec section 17) — a
- * future content revision is a version bump, not a silent change.
- */
+/** Reads the authored prose for a card from {@code resources/content/tarot-*.txt}. */
 public final class TarotCardMeanings {
 
-    public static final String CONTENT_VERSION = "1.0";
+    public static final String CONTENT_VERSION = "2.0";
 
-    private static final Map<String, TarotCardMeaning> ALL = build();
+    static final ContentTable CONTENT = ContentTable.load(TarotCardMeanings.class,
+            "/content/tarot-keywords.txt", "/content/tarot-major.txt", "/content/tarot-wands.txt",
+            "/content/tarot-cups.txt", "/content/tarot-swords.txt", "/content/tarot-pentacles.txt");
 
     private TarotCardMeanings() {
     }
 
-    /** The authored meaning for a card id, or empty if not yet authored (should not happen once R11 is complete). */
-    public static Optional<TarotCardMeaning> forId(String cardId) {
-        return Optional.ofNullable(ALL.get(cardId));
+    /** Throws if any text of the card is missing. */
+    public static TarotCardMeaning forId(String cardId) {
+        return new TarotCardMeaning(side(cardId + ".up."), side(cardId + ".rev."));
     }
 
-    public static int size() {
-        return ALL.size();
-    }
-
-    private static Map<String, TarotCardMeaning> build() {
-        Map<String, TarotCardMeaning> all = new LinkedHashMap<>();
-        all.putAll(TarotCardMeaningsMajor.entries());
-        all.putAll(TarotCardMeaningsWands.entries());
-        all.putAll(TarotCardMeaningsCups.entries());
-        all.putAll(TarotCardMeaningsSwords.entries());
-        all.putAll(TarotCardMeaningsPentacles.entries());
-        return Map.copyOf(all);
+    private static TarotCardMeaning.Side side(String prefix) {
+        String[] keywords = CONTENT.get(prefix + "keywords").split("; ", 2);
+        return new TarotCardMeaning.Side(List.of(keywords[1].split(", ")), Polarity.valueOf(keywords[0]),
+                CONTENT.get(prefix + "career"), CONTENT.get(prefix + "finance"),
+                CONTENT.get(prefix + "relationship"), CONTENT.get(prefix + "decision"),
+                CONTENT.get(prefix + "general"));
     }
 }

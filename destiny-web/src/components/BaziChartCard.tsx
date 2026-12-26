@@ -1,5 +1,4 @@
 import type { EvidenceDto, LabelRegistries } from "@/lib/types";
-import { BlockedSectionList } from "./BlockedSectionList";
 import { NguHanhWheel } from "./charts/NguHanhWheel";
 
 /**
@@ -13,10 +12,8 @@ import { NguHanhWheel } from "./charts/NguHanhWheel";
  * The cost is that facts hold technical names (`GIAP`, `TY_KIEN`), which is
  * what `labels` is for.
  *
- * <p>Everything shown here is deterministic hard data, displayed independently
- * of any AI narrative (CLAUDE.md section 9). Nothing here is a reading: the
- * blocked sections at the bottom are the reading, and they are absent on
- * purpose.
+ * <p>Everything shown here is chart data. The interpretation is the BAZI_READING
+ * evidence, rendered by `ReadingSections`.
  */
 
 const PILLAR_ORDER = ["YEAR", "MONTH", "DAY", "HOUR"] as const;
@@ -27,6 +24,7 @@ const ELEMENT_ORDER = ["WOOD", "FIRE", "EARTH", "METAL", "WATER"] as const;
 const DUNG_THAN_PATTERN_LABELS: Record<string, string> = {
   CHINH_TAI: "Chính Tài",
   THIEN_TAI: "Thiên Tài",
+  THIEN_AN: "Thiên Ấn",
   CHINH_QUAN: "Chính Quan",
   CHINH_AN: "Chính Ấn",
   THUONG_QUAN: "Thương Quan",
@@ -104,7 +102,6 @@ export function BaziChartCard({
     fact: factOf(baziEvidence, `BAZI_PILLAR_${position}`),
   })).filter((p) => p.fact !== null);
 
-  const blocked = baziEvidence.filter((e) => e.ruleId.startsWith("BAZI_BLOCKED_"));
   const hasHourPrecision = boundary?.hasHourPrecision === true;
   const luck = factOf(baziEvidence, "BAZI_LUCK_CYCLES");
   const dayMasterStrength = factOf(baziEvidence, "BAZI_DAY_MASTER_STRENGTH");
@@ -119,8 +116,7 @@ export function BaziChartCard({
       <div>
         <h2 className="text-lg font-semibold text-slate-900">☯ Lá số Tứ Trụ (Bát Tự)</h2>
         <p className="mt-1 text-xs text-slate-500">
-          Dữ liệu tính toán tất định. Đây là <span className="font-medium">lá số</span>, chưa phải
-          lời luận giải — phần luận giải xem ở cuối mục này.
+          Bảng số liệu đằng sau lời luận Bát Tự ở trên.
         </p>
       </div>
 
@@ -138,8 +134,8 @@ export function BaziChartCard({
 
       {!hasHourPrecision && (
         <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900">
-          Không có giờ sinh chính xác nên chỉ lập được Trụ Năm và Trụ Tháng. Không có Nhật Chủ, do
-          đó cũng không có phần Thập Thần — hệ thống không tự đặt một giờ sinh giả.
+          Chưa có giờ sinh nên lá số được luận trên ba trụ Năm, Tháng, Ngày. Nếu bạn sinh sau 23 giờ, Trụ Ngày
+          sẽ là của ngày hôm sau.
         </p>
       )}
 
@@ -221,7 +217,7 @@ export function BaziChartCard({
                 </td>
               ))}
             </tr>
-            {hasHourPrecision && (
+            {pillars.some(({ position }) => position === "DAY") && (
               <tr>
                 <th scope="row" className="py-2 text-left text-xs font-medium text-slate-500">
                   Thập Thần (theo Can)
@@ -235,7 +231,7 @@ export function BaziChartCard({
                 ))}
               </tr>
             )}
-            {hasHourPrecision && (
+            {pillars.some(({ position }) => position === "DAY") && (
               <tr>
                 <th scope="row" className="py-2 text-left text-xs font-medium text-slate-500">
                   Thập Thần (Tàng Can)
@@ -257,9 +253,7 @@ export function BaziChartCard({
         <div>
           <h3 className="text-sm font-semibold text-slate-900">Số đếm Ngũ Hành</h3>
           <p className="mb-2 text-xs text-slate-500">
-            Ba nhóm đếm riêng, cố tình <span className="font-medium">không</span> cộng gộp: các
-            trường phái không thống nhất đếm cái gì, nên một con số tổng sẽ là chọn giúp bạn một
-            trường phái. Đây là số đếm thô, không phải đánh giá cường độ Ngũ Hành (R3).
+            Ba nhóm đếm riêng, mỗi nhóm nhìn lá số từ một lớp.
           </p>
           {/*
             Ba vòng riêng, không phải một. Xem Javadoc của NguHanhWheel: gộp
@@ -331,9 +325,7 @@ export function BaziChartCard({
         <div>
           <h3 className="text-sm font-semibold text-slate-900">Đại Vận (các vận 10 năm)</h3>
           <p className="mb-2 text-xs text-slate-500">
-            Chuỗi vận và tuổi khởi vận là <span className="font-medium">dữ liệu lập được</span>.
-            Một vận <span className="font-medium">tốt hay xấu</span> thì chưa — điều đó cần Dụng
-            Thần (R1) và cường độ Nhật Chủ (R3), nên bảng dưới đây cố tình không có cột đánh giá.
+            Mỗi vận dài mười năm. Vận bạn đang đi qua được luận ở phần Bát Tự phía trên.
           </p>
 
           <dl className="mb-3 grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
@@ -408,11 +400,7 @@ export function BaziChartCard({
         <div>
           <h3 className="text-sm font-semibold text-slate-900">Cường độ Nhật Chủ</h3>
           <p className="mb-2 text-xs text-slate-500">
-            Theo <span className="font-medium">{dayMasterStrengthSchool ?? "một trường phái"}</span>{" "}
-            — kết quả của <span className="font-medium">một trường phái cụ thể</span>, không phải
-            sự đồng thuận chung giữa các trường phái Bát Tự (xem mục &ldquo;Cường độ Nhật Chủ&rdquo;
-            trong phần luận giải chưa cung cấp bên dưới). Giả định lá số thuộc dạng bình thường —
-            các cách cục đặc biệt (tòng cách…) chưa được hệ thống này nhận diện.
+            Theo {dayMasterStrengthSchool ?? "Thiệu Vĩ Hoa"}.
           </p>
 
           <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -471,13 +459,7 @@ export function BaziChartCard({
         <div>
           <h3 className="text-sm font-semibold text-slate-900">Dụng Thần</h3>
           <p className="mb-2 text-xs text-slate-500">
-            Theo <span className="font-medium">{dungThanSchool ?? "một trường phái"}</span> — kết
-            quả của <span className="font-medium">một trường phái cụ thể</span> (Vượng Suy/Phù
-            Ức), phủ 8/10 &ldquo;cách phổ thông&rdquo;.{" "}
-            <span className="font-medium">Chưa</span> áp dụng Điều Hầu (theo mùa sinh) hay Thông
-            Quan, và chưa nhận diện lá số trung hòa hay cách cục đặc biệt (tòng cách…) — xem mục
-            &ldquo;Dụng Thần Điều Hầu và Thông Quan&rdquo; trong phần luận giải chưa cung cấp bên
-            dưới. Với một số lá số hiếm, kết quả đúng theo Điều Hầu có thể khác kết quả này.
+            Theo {dungThanSchool ?? "Thiệu Vĩ Hoa"}.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-900">
@@ -495,6 +477,14 @@ export function BaziChartCard({
                   .join(", ")}
               </span>
             )}
+            {asStringArray(dungThan.kyThan).length > 0 && (
+              <span className="text-xs text-slate-500">
+                Kỵ Thần:{" "}
+                {asStringArray(dungThan.kyThan)
+                  .map((el) => label(labels, "FiveElement", el))
+                  .join(", ")}
+              </span>
+            )}
           </div>
           {typeof dungThan.citation === "string" && (
             <p className="mt-2 rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">
@@ -503,8 +493,6 @@ export function BaziChartCard({
           )}
         </div>
       )}
-
-      <BlockedSectionList items={blocked} />
     </section>
   );
 }

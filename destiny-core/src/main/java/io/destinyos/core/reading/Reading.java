@@ -1,0 +1,73 @@
+package io.destinyos.core.reading;
+
+import io.destinyos.core.evidence.Evidence;
+import io.destinyos.core.signal.Dimension;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Builds one engine's written reading: ordered sections of prose, plus the
+ * short text per dimension that signals cite. Stored as an ordinary
+ * {@link Evidence} row, so persistence and the API need nothing new.
+ *
+ * <p>Fact keys: {@code title}, {@code basis} (which school the reading
+ * follows), {@code sections} ({@code title}/{@code dimension}/{@code text},
+ * paragraphs separated by a blank line) and {@code meaning} keyed by
+ * lower-case dimension, the convention the narrative layer already reads.
+ */
+public final class Reading {
+
+    public static final String RULE_SUFFIX = "_READING";
+
+    private final String title;
+    private final String basis;
+    private final List<Map<String, Object>> sections = new ArrayList<>();
+    private final Map<Dimension, String> meaning = new EnumMap<>(Dimension.class);
+
+    public Reading(String title, String basis) {
+        this.title = title;
+        this.basis = basis;
+    }
+
+    /** Adds a section; blank paragraphs are skipped, and so is a section left empty. */
+    public Reading section(String sectionTitle, Dimension dimension, List<String> paragraphs) {
+        String text = String.join("\n\n",
+                paragraphs.stream().filter(p -> p != null && !p.isBlank()).toList());
+        if (!text.isEmpty()) {
+            Map<String, Object> section = new LinkedHashMap<>();
+            section.put("title", sectionTitle);
+            section.put("dimension", dimension.name());
+            section.put("text", text);
+            sections.add(section);
+        }
+        return this;
+    }
+
+    public Reading section(String sectionTitle, Dimension dimension, String... paragraphs) {
+        return section(sectionTitle, dimension, java.util.Arrays.asList(paragraphs));
+    }
+
+    /** The text a signal of this dimension stands for. */
+    public Reading meaning(Dimension dimension, String text) {
+        meaning.put(dimension, text);
+        return this;
+    }
+
+    public Evidence toEvidence(String engineId, String school, String ruleVersion) {
+        Map<String, Object> fact = new LinkedHashMap<>();
+        fact.put("title", title);
+        fact.put("basis", basis);
+        fact.put("sections", List.copyOf(sections));
+        Map<String, Object> byDimension = new LinkedHashMap<>();
+        meaning.forEach((d, text) -> byDimension.put(d.name().toLowerCase(Locale.ROOT), text));
+        fact.put("meaning", byDimension);
+        return new Evidence(UUID.randomUUID().toString(), engineId, school,
+                engineId + RULE_SUFFIX, ruleVersion, Dimension.OTHER, fact,
+                "authored-reading", null, null);
+    }
+}

@@ -55,6 +55,8 @@ export function NumerologyResultCard({
     ev: evidence.find((e) => e.engine === "NUMEROLOGY_PYTHAGOREAN" && e.ruleId === ruleId),
   })).filter((n): n is { ruleId: (typeof NUMBER_ORDER)[number]; ev: EvidenceDto } => n.ev !== undefined);
 
+  const hasReading = evidence.some((e) => e.ruleId === "NUMEROLOGY_PYTHAGOREAN_READING");
+
   if (numbers.length === 0) {
     return null;
   }
@@ -64,8 +66,7 @@ export function NumerologyResultCard({
       <div>
         <h2 className="text-lg font-semibold text-slate-900">🔢 Thần số học (Pythagoras)</h2>
         <p className="mt-1 text-xs text-slate-500">
-          Dữ liệu tính toán tất định từ tên và ngày sinh. Phần luận giải cho từng con số ở ngay
-          dưới mỗi số.
+          Các con số tính từ tên và ngày sinh.
         </p>
       </div>
 
@@ -104,11 +105,11 @@ export function NumerologyResultCard({
                 <div className="mt-2 rounded-lg border border-teal-200 bg-teal-50 p-3">
                   <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                     <h4 className="text-xs font-semibold uppercase tracking-wide text-teal-700">
-                      Giải thích
+                      Từ khóa và tính chất
                     </h4>
                     {polarity && <LabeledBadge value={polarity} />}
                   </div>
-                  <p className="text-sm text-slate-800">{meaning.text}</p>
+                  {!hasReading && <p className="text-sm text-slate-800">{meaning.text}</p>}
                   {meaning.keywords.length > 0 && (
                     <p className="mt-2 text-xs text-teal-800">
                       Từ khoá: {meaning.keywords.join(" · ")}
@@ -135,9 +136,7 @@ export function NumerologyResultCard({
       </p>
 
       <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-400">
-        Ý nghĩa theo hệ thống Thần số học Pythagoras — kho tàng diễn giải hội tụ theo các nguồn
-        tiêu chuẩn (không dùng Chaldean, vì chưa có cách quy đổi chữ cái tiếng Việt được xác minh —
-        xem mục nghiên cứu R8) — đây là ý nghĩa con số, không phải AI viết riêng cho bạn.
+        Theo Thần số học Pythagoras.
       </p>
     </section>
   );

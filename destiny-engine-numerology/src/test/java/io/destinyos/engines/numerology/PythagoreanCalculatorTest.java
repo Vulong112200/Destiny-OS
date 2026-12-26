@@ -109,7 +109,7 @@ class PythagoreanCalculatorTest {
     }
 
     @Nested
-    @DisplayName("Soul Urge / Personality (Y-as-consonant simplification, R8 addendum)")
+    @DisplayName("Soul Urge / Personality (Y by its neighbours)")
     class VowelConsonantSplit {
 
         @Test
@@ -125,14 +125,31 @@ class PythagoreanCalculatorTest {
         }
 
         @Test
-        @DisplayName("Y is always treated as a consonant (labelled simplification, not a sourced rule)")
-        void yIsAlwaysAConsonant() {
-            // "YYYY" has no vowel under the adopted simplification, so
-            // sumVowels must be 0 and sumConsonants must carry all four Y's.
-            assertThat(PythagoreanCalculator.sumVowels("YYYY")).isEqualTo(0);
+        @DisplayName("Y is a vowel unless another vowel touches it inside the word")
+        void yDependsOnItsNeighbours() {
+            // Lý Vỹ: Y+Y = 14 -> 5 ; Ly An: the A is in the next word
+            assertThat(PythagoreanCalculator.sumVowels("Ly Vy")).isEqualTo(5);
+            assertThat(PythagoreanCalculator.sumVowels("Ly An")).isEqualTo(8);
+            // Nguyen: U(3)+E(5); Thuy: U(3)
+            assertThat(PythagoreanCalculator.sumVowels("Nguyen")).isEqualTo(8);
+            assertThat(PythagoreanCalculator.sumVowels("Thuy")).isEqualTo(3);
+            assertThat(PythagoreanCalculator.compute("Lý Vỹ", LocalDate.of(1990, 3, 15)).soulUrge().value())
+                    .isEqualTo(5);
+        }
 
-            // Y=7, four of them = 28 -> 2+8=10 -> 1+0=1
-            assertThat(PythagoreanCalculator.sumConsonants("YYYY")).isEqualTo(1);
+        @Test
+        @DisplayName("Personal year, pinnacle and missing digits, worked by hand")
+        void currentPeriod() {
+            var birth = LocalDate.of(1990, 3, 15);
+            // 3 + 15 + (2+0+2+6) = 28 -> 10 -> 1
+            assertThat(PythagoreanCalculator.personalYear(birth, 2026)).isEqualTo(1);
+            // Life Path 1, so the first pinnacle ends at 35: 3+6 = 9, then 6+1 = 7, then 16 -> 7, then 3+1 = 4
+            assertThat(PythagoreanCalculator.pinnacleAt(birth, 35).value()).isEqualTo(9);
+            assertThat(PythagoreanCalculator.pinnacleAt(birth, 36).value()).isEqualTo(7);
+            assertThat(PythagoreanCalculator.pinnacleAt(birth, 45).value()).isEqualTo(7);
+            assertThat(PythagoreanCalculator.pinnacleAt(birth, 54).value()).isEqualTo(4);
+            // A=1, N=5
+            assertThat(PythagoreanCalculator.missingDigits("AN")).containsExactly(2, 3, 4, 6, 7, 8, 9);
         }
 
         @Test

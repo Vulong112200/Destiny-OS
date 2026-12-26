@@ -1,11 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { runScenario } from "@/lib/api";
 import { describeApiError } from "@/lib/labels";
-import { UNBUILT_SYSTEMS } from "@/lib/systemInventory";
 import { pushLog } from "@/lib/logBuffer";
 import { findVnProvince, VN_PROVINCES } from "@/lib/vnProvinces";
 import { SCENARIO_META } from "@/lib/scenarioMeta";
@@ -54,13 +53,7 @@ function spreadMeta(value: TarotSpreadName) {
   return SPREAD_OPTIONS.find((o) => o.value === value) ?? SPREAD_OPTIONS[0];
 }
 
-/**
- * Region matters only for births between 1955 and 1975, when North and South
- * ran different UTC offsets. "Chưa rõ" is the default and a legitimate answer:
- * research item R14b found no source for the geographic boundary, so a birth in
- * that window with an unknown region comes back unresolvable — which is the
- * honest result, and better than making the user pick a side to get a number.
- */
+/** Only matters for births from 1955 to 1975, when the two regions ran different clocks. */
 const REGION_OPTIONS: { value: string; label: string }[] = [
   { value: "UNKNOWN", label: "Chưa rõ / không áp dụng" },
   { value: "NORTH", label: "Miền Bắc" },
@@ -83,35 +76,88 @@ const DIRECTION_OPTIONS: { value: CompassDirectionName; label: string }[] = [
   { value: "NORTHWEST", label: "Tây Bắc" },
 ];
 
+type EngineId = "BAZI" | "ZIWEI" | "NUMEROLOGY_PYTHAGOREAN" | "TAROT" | "ICHING" | "FENGSHUI_KUA" | "WESTERN_ASTROLOGY";
+type Mode = "all" | "one" | "pick";
+
+/** The four systems with a full written reading come first; the rest are extras. */
+const MAIN_ENGINES: EngineId[] = ["BAZI", "ZIWEI", "NUMEROLOGY_PYTHAGOREAN", "TAROT"];
+const EXTRA_ENGINES: EngineId[] = ["ICHING", "FENGSHUI_KUA", "WESTERN_ASTROLOGY"];
+
+const ENGINE_OPTIONS: Record<EngineId, { label: string; blurb: string; needs: string }> = {
+  BAZI: {
+    label: "Bát Tự",
+    blurb: "Khí chất, thế mạnh, điều lá số đang cần và mười năm bạn đang đi qua.",
+    needs: "Ngày sinh. Có thêm giờ và giới tính thì luận sâu hơn.",
+  },
+  ZIWEI: {
+    label: "Tử Vi",
+    blurb: "Mười hai cung của đời sống: bản thân, công việc, tiền bạc, hôn nhân, nhà cửa.",
+    needs: "Ngày sinh, giờ sinh, giới tính.",
+  },
+  NUMEROLOGY_PYTHAGOREAN: {
+    label: "Thần số học",
+    blurb: "Con số trong ngày sinh và họ tên, năm cá nhân và các đỉnh cao đời người.",
+    needs: "Họ tên đầy đủ, ngày sinh.",
+  },
+  TAROT: {
+    label: "Tarot",
+    blurb: "Một câu hỏi đang vướng, nhìn qua những lá bài vừa rút.",
+    needs: "Không cần thông tin cá nhân.",
+  },
+  ICHING: {
+    label: "Kinh Dịch",
+    blurb: "Gieo một quẻ cho việc đang hỏi, xem hào động và quẻ biến.",
+    needs: "Không cần thông tin cá nhân.",
+  },
+  FENGSHUI_KUA: {
+    label: "Phong Thủy Bát Trạch",
+    blurb: "Cung Phi của bạn và hướng nhà hợp hay không hợp.",
+    needs: "Ngày sinh, giới tính, nên có hướng nhà.",
+  },
+  WESTERN_ASTROLOGY: {
+    label: "Chiêm tinh phương Tây",
+    blurb: "Mặt Trời, Cung Mọc, các hành tinh và góc chiếu lúc bạn sinh.",
+    needs: "Ngày sinh, giờ sinh, nơi sinh.",
+  },
+};
+
+const MODES: { id: Mode; label: string; blurb: string; engines: EngineId[] }[] = [
+  {
+    id: "all",
+    label: "Xem tổng hợp",
+    blurb: "Bát Tự, Tử Vi, Thần số học và Tarot cùng luận, rồi gộp thành một bài.",
+    engines: MAIN_ENGINES,
+  },
+  { id: "one", label: "Xem một môn", blurb: "Đi sâu vào đúng một môn bạn tin.", engines: ["BAZI"] },
+  { id: "pick", label: "Tự chọn môn", blurb: "Ghép vài môn với nhau, ví dụ Bát Tự với Tarot.", engines: ["BAZI", "TAROT"] },
+];
+
+const INPUT = "w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900";
+const CARD = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:p-8";
+
+function choiceCard(selected: boolean) {
+  return `block cursor-pointer rounded-xl border p-4 transition-colors focus-within:ring-2 focus-within:ring-indigo-500 ${
+    selected
+      ? "border-slate-900 bg-slate-900 text-white"
+      : "border-slate-200 bg-white text-slate-800 hover:border-slate-400"
+  }`;
+}
+
 /**
- * The Decision Center intake form (UI_UX_VIETNAMESE_SPEC section 3, first
- * three steps: chọn chủ đề -> nhập câu hỏi/context -> hệ thống áp dụng).
- * Offers every {@link SupportedScenarioType} — every scenario with a real
- * applicability policy (ScenarioRegistry) except COMPATIBILITY, which stays
- * undefined because its strongest evidence needs two charts and this system
- * takes one. Presenting COMPATIBILITY here would mean a request that always
- * comes back "policyDefined: false", which does not belong on the primary
- * intake form.
+ * The intake form: which systems, which topic, then only the personal details
+ * those systems need. COMPATIBILITY is not offered because it needs two charts.
  *
- * Birth info (name/date/time/place/gender/region) is entered ONCE in a
- * shared "Thông tin cá nhân" section and reused to build every engine's
- * request payload below — Thần số học, Bát Tự, Phong Thủy and Chiêm tinh
- * all describe the same person, so asking for the same four fields four
- * times was pure friction, not a real difference in what each engine needs.
- * Latitude/longitude (only Chiêm tinh and Bát Tự's solar-time correction use
- * them) come from a tỉnh/thành picker rather than raw numbers, since almost
- * nobody knows the coordinates of the hospital they were born in — an
- * "advanced" toggle still accepts exact coordinates for anyone who has them.
+ * Birth details are entered once and reused by every system. Required fields
+ * use the browser's own validation, so what is missing is pointed at in place.
  */
 export function DecisionCenterForm() {
   const router = useRouter();
-  // Defaults to the most-asked topic rather than BUSINESS, which was first
-  // only because it was one of the two scenarios that had a policy at the
-  // time. All nine have had one since 2026-08-23.
-  const [scenarioType, setScenarioType] = useState<SupportedScenarioType>("CAREER");
+  const [mode, setMode] = useState<Mode>("all");
+  const [engines, setEngines] = useState<ReadonlySet<EngineId>>(new Set(MAIN_ENGINES));
+  const [scenarioType, setScenarioType] = useState<SupportedScenarioType>("LIFE_READING");
   const [focusId, setFocusId] = useState("");
+  const [question, setQuestion] = useState("");
 
-  // --- Thông tin cá nhân (dùng chung cho mọi hệ) ---
   const [fullName, setFullName] = useState("");
   const [birthDate, setBirthDate] = useState("");
   const [birthTime, setBirthTime] = useState("");
@@ -122,93 +168,64 @@ export function DecisionCenterForm() {
   const [customLatitude, setCustomLatitude] = useState("");
   const [customLongitude, setCustomLongitude] = useState("");
 
-  const province = provinceId === "" ? null : findVnProvince(provinceId);
-  const effectiveLatitude = useCustomCoords
-    ? (customLatitude.trim() === "" ? null : Number(customLatitude))
-    : province?.latitude ?? null;
-  const effectiveLongitude = useCustomCoords
-    ? (customLongitude.trim() === "" ? null : Number(customLongitude))
-    : province?.longitude ?? null;
-
-  // --- Từng hệ: chỉ còn field đặc thù của hệ đó ---
-  const [useTarot, setUseTarot] = useState(true);
   const [spread, setSpread] = useState<TarotSpreadName>("PAST_PRESENT_FUTURE");
   const [freeFormCount, setFreeFormCount] = useState(3);
   const [pickedPositions, setPickedPositions] = useState<number[]>([]);
   const [pickCardsMyself, setPickCardsMyself] = useState(false);
+  const [fsFacing, setFsFacing] = useState<CompassDirectionName | "">("");
+  const [ichingMethod, setIChingMethod] = useState<IChingCastingMethod>("THREE_COINS");
+  const [ichingUpperNumber, setIChingUpperNumber] = useState("");
+  const [ichingLowerNumber, setIChingLowerNumber] = useState("");
+
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const province = provinceId === "" ? null : findVnProvince(provinceId);
+  const effectiveLatitude = useCustomCoords
+    ? (customLatitude === "" ? null : Number(customLatitude))
+    : province?.latitude ?? null;
+  const effectiveLongitude = useCustomCoords
+    ? (customLongitude === "" ? null : Number(customLongitude))
+    : province?.longitude ?? null;
 
   // Số lá lượt bốc này sẽ lật. FREE_FORM lấy từ người dùng, còn lại là thuộc
   // tính của spread — nên chỉ có một chỗ tính, không nhân đôi giữa form và payload.
   const tarotCardsNeeded = spreadMeta(spread).cardCount ?? freeFormCount;
-  // Lifted out of the Tarot section: the question is about the whole run, and
-  // burying it there meant a user who did not enable Tarot was never asked
-  // what they wanted to know. UI_UX_VIETNAMESE_SPEC §3 always had it as its
-  // own step in the flow.
-  const [question, setQuestion] = useState("");
-  const [useBazi, setUseBazi] = useState(false);
-  const [useFengShui, setUseFengShui] = useState(false);
-  const [fsFacing, setFsFacing] = useState<CompassDirectionName | "">("");
-  const [useAstrology, setUseAstrology] = useState(false);
-  const [useIChing, setUseIChing] = useState(false);
-  const [ichingMethod, setIChingMethod] = useState<IChingCastingMethod>("THREE_COINS");
-  const [ichingUpperNumber, setIChingUpperNumber] = useState("");
-  const [ichingLowerNumber, setIChingLowerNumber] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  /**
-   * Thần số học từng là hệ duy nhất **không có ô chọn**: nó tự bật khi người
-   * dùng nhập đủ họ tên và ngày sinh. Đúng về hành vi, nhưng nó khiến mục "Hệ
-   * thống áp dụng" chỉ đếm được 5 ô trong khi backend có 6 engine — người dùng
-   * không có cách nào biết hệ thứ sáu tồn tại, chứ đừng nói tắt nó đi.
-   */
-  const [useNumerology, setUseNumerology] = useState(true);
-  const numerologyDataReady = fullName.trim() !== "" && birthDate !== "";
-  const hasNumerology = useNumerology && numerologyDataReady;
+  const has = (id: EngineId) => engines.has(id);
+  const needsDate = [...engines].some((id) => id !== "TAROT" && id !== "ICHING");
+  const asksTime = has("BAZI") || has("ZIWEI") || has("WESTERN_ASTROLOGY");
+  const asksGender = has("BAZI") || has("ZIWEI") || has("FENGSHUI_KUA");
+  const asksPlace = has("BAZI") || has("WESTERN_ASTROLOGY");
+  const asksRegion = has("BAZI") || has("FENGSHUI_KUA");
+  // In the combined reading a missing hour or gender drops Tử Vi and keeps the
+  // rest; when the user asked for Tử Vi by name, both are required.
+  const ziweiRequired = has("ZIWEI") && mode !== "all";
+  const ziweiSkipped = has("ZIWEI") && (birthTime === "" || gender === "");
+  const timeRequired = ziweiRequired || has("WESTERN_ASTROLOGY");
+  const genderRequired = ziweiRequired || has("FENGSHUI_KUA");
+  const hasSettings = has("TAROT") || has("ICHING") || has("FENGSHUI_KUA");
+
+  function changeMode(next: (typeof MODES)[number]) {
+    setMode(next.id);
+    setEngines(new Set(next.engines));
+  }
+
+  function toggleEngine(id: EngineId) {
+    if (mode === "one") {
+      setEngines(new Set([id]));
+      return;
+    }
+    const next = new Set(engines);
+    if (!next.delete(id)) next.add(id);
+    setEngines(next);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-
-    const hasBazi = useBazi && birthDate !== "";
-    const hasFengShui = useFengShui && birthDate !== "" && gender !== "";
-    const hasAstrology =
-      useAstrology && birthDate !== "" && birthTime !== "" && effectiveLatitude !== null && effectiveLongitude !== null;
-
-    if (useBazi && birthDate === "") {
-      setError("Bát Tự cần ngày sinh (ở mục Thông tin cá nhân). Giờ sinh có thể để trống.");
-      return;
-    }
-    if (useFengShui && (birthDate === "" || gender === "")) {
-      setError("Bát Trạch cần ngày sinh và giới tính (ở mục Thông tin cá nhân) để tính cung phi.");
-      return;
-    }
-    if (useAstrology && (birthDate === "" || birthTime === "")) {
-      setError(
-        "Chiêm tinh phương Tây cần đủ ngày sinh và giờ sinh chính xác (ở mục Thông tin cá nhân) — không thể lập lá số nếu thiếu.",
-      );
-      return;
-    }
-    if (useAstrology && (effectiveLatitude === null || effectiveLongitude === null)) {
-      setError(
-        "Chiêm tinh phương Tây cần nơi sinh — chọn tỉnh/thành ở mục Thông tin cá nhân, hoặc nhập tọa độ chính xác.",
-      );
-      return;
-    }
-    if (useAstrology && (!Number.isFinite(effectiveLatitude) || !Number.isFinite(effectiveLongitude))) {
-      setError("Tọa độ chính xác phải là số, ví dụ 10.8 và 106.7.");
-      return;
-    }
-    const hasIChingNumbers = ichingUpperNumber.trim() !== "" && ichingLowerNumber.trim() !== "";
-    if (useIChing && ichingMethod === "MAI_HOA_NUMBER" && !hasIChingNumbers) {
-      setError("Mai Hoa theo Số cần đủ 2 con số — không nhận 1 số duy nhất.");
-      return;
-    }
-    const hasIChing = useIChing;
-    if (!hasNumerology && !useTarot && !hasBazi && !hasFengShui && !hasAstrology && !hasIChing) {
-      setError(
-        "Cần bật ít nhất một hệ thống ở mục 4, và điền đủ dữ liệu hệ đó cần.",
-      );
+    if (engines.size === 0) {
+      setError("Chọn ít nhất một môn ở bước 1.");
       return;
     }
 
@@ -222,63 +239,53 @@ export function DecisionCenterForm() {
           focusId: focus?.id ?? null,
           focusLabel: focus?.label ?? null,
         },
-        numerology: hasNumerology ? { fullName: fullName.trim(), birthDate } : null,
+        numerology: has("NUMEROLOGY_PYTHAGOREAN") ? { fullName: fullName.trim(), birthDate } : null,
         // Still sent on the Tarot payload as well: `TarotRequest.question`
         // predates the request-level context and other callers may rely on it.
-        tarot: useTarot
+        tarot: has("TAROT")
           ? {
               spread,
               seed: null,
               question: trimmedQuestion || null,
-              // Chỉ FREE_FORM cần số lá; gửi kèm cho spread khác thì backend bỏ
-              // qua, nhưng gửi null cho đúng ý nghĩa.
               cardCount: spread === "FREE_FORM" ? freeFormCount : null,
-              // Chỉ gửi khi người dùng thực sự đã chọn đủ. Gửi một danh sách
-              // thiếu sẽ bị backend từ chối kèm lý do — đúng, nhưng ở đây ta
-              // biết trước nên không bắt họ đi một vòng lỗi.
+              // Chỉ gửi khi đã chọn đủ; danh sách thiếu sẽ bị backend từ chối.
               pickedPositions:
-                pickCardsMyself && pickedPositions.length === tarotCardsNeeded
-                  ? pickedPositions
-                  : null,
+                pickCardsMyself && pickedPositions.length === tarotCardsNeeded ? pickedPositions : null,
             }
           : null,
-        bazi: hasBazi
+        bazi: has("BAZI")
           ? {
               birthDate,
-              // Empty means "not known", never a stand-in hour: the backend
-              // returns two pillars and says so, rather than treating an
-              // unknown time as exact (Master Spec section 2).
+              // Empty means "not known", never a stand-in hour.
               birthTime: birthTime === "" ? null : birthTime,
               region,
               longitude: effectiveLongitude,
-              // Same rule as the hour: empty means "not supplied", and the
-              // backend omits Đại Vận with a stated reason rather than
-              // picking a direction.
               gender: gender === "" ? null : gender,
             }
           : null,
-        fengShui: hasFengShui
-          ? {
-              birthDate,
-              birthTime: null,
-              gender: gender as "MALE" | "FEMALE",
-              region,
-              longitude: effectiveLongitude,
-              // Empty means "no direction to assess" - the backend then returns
-              // the eight-direction profile and no signal, rather than judging
-              // a direction the user never gave.
-              facingDirection: fsFacing === "" ? null : fsFacing,
-            }
-          : null,
-        astrology: hasAstrology
-          ? {
-              birthDate,
-              birthTime,
-              latitudeDegrees: effectiveLatitude as number,
-              longitudeDegrees: effectiveLongitude as number,
-            }
-          : null,
-        iching: hasIChing
+        ziwei:
+          has("ZIWEI") && birthTime !== "" && gender !== "" ? { birthDate, birthTime, gender } : null,
+        fengShui:
+          has("FENGSHUI_KUA") && gender !== ""
+            ? {
+                birthDate,
+                birthTime: null,
+                gender,
+                region,
+                longitude: effectiveLongitude,
+                facingDirection: fsFacing === "" ? null : fsFacing,
+              }
+            : null,
+        astrology:
+          has("WESTERN_ASTROLOGY") && effectiveLatitude !== null && effectiveLongitude !== null
+            ? {
+                birthDate,
+                birthTime,
+                latitudeDegrees: effectiveLatitude,
+                longitudeDegrees: effectiveLongitude,
+              }
+            : null,
+        iching: has("ICHING")
           ? {
               method: ichingMethod,
               seed: null,
@@ -289,10 +296,6 @@ export function DecisionCenterForm() {
       });
       router.push(`/ket-qua/${result.calculationId}`);
     } catch (err) {
-      // Trước đây chỗ này là `err instanceof ApiError ? err.message : "..."`,
-      // vứt sạch cả mã HTTP lẫn mã lỗi. Nên một lần hết hạn chờ hiện ra đúng
-      // một câu, không có gì để lần ra, và người dùng không có cách nào báo
-      // lại cho ai chuyện gì đã xảy ra.
       const { message, code, status } = describeApiError(err);
       pushLog({
         level: "error",
@@ -301,18 +304,8 @@ export function DecisionCenterForm() {
         message,
         code: code ?? undefined,
         status: status ?? undefined,
-        detail: {
-          scenarioType,
-          // Chỉ tên các hệ được bật. Không bao giờ là nội dung người dùng nhập.
-          enginesRequested: [
-            hasNumerology ? "NUMEROLOGY_PYTHAGOREAN" : null,
-            useTarot ? "TAROT" : null,
-            useBazi ? "BAZI" : null,
-            useFengShui ? "FENGSHUI_KUA" : null,
-            useAstrology ? "WESTERN_ASTROLOGY" : null,
-            useIChing ? "ICHING" : null,
-          ].filter(Boolean),
-        },
+        // Chỉ tên các môn được chọn. Không bao giờ là nội dung người dùng nhập.
+        detail: { scenarioType, enginesRequested: [...engines] },
       });
       setError(
         [message, code ? `mã lỗi: ${code}` : null, status ? `HTTP ${status}` : null]
@@ -324,12 +317,83 @@ export function DecisionCenterForm() {
     }
   }
 
-  const showRegion = useMemo(() => useBazi || useFengShui, [useBazi, useFengShui]);
-  const needsPreciseLocation = useAstrology;
+  function engineChoices(ids: EngineId[]) {
+    return (
+      <div className="grid gap-3 sm:grid-cols-2">
+        {ids.map((id) => {
+          const option = ENGINE_OPTIONS[id];
+          const selected = has(id);
+          return (
+            <label key={id} className={choiceCard(selected)}>
+              <input
+                type={mode === "one" ? "radio" : "checkbox"}
+                name="engine"
+                value={id}
+                checked={selected}
+                onChange={() => toggleEngine(id)}
+                className="sr-only"
+              />
+              <span className="flex justify-between gap-2 font-medium">
+                {option.label}
+                {selected && <span aria-hidden>✓</span>}
+              </span>
+              <span className={`mt-1 block text-sm ${selected ? "text-slate-200" : "text-slate-600"}`}>
+                {option.blurb}
+              </span>
+              <span className={`mt-2 block text-xs ${selected ? "text-slate-300" : "text-slate-500"}`}>
+                {option.needs}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:p-8">
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <section className={CARD}>
+        <fieldset>
+          <legend className="mb-3 text-base font-semibold text-slate-900">1. Bạn muốn xem kiểu nào?</legend>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {MODES.map((item) => (
+              <label key={item.id} className={choiceCard(mode === item.id)}>
+                <input
+                  type="radio"
+                  name="mode"
+                  value={item.id}
+                  checked={mode === item.id}
+                  onChange={() => changeMode(item)}
+                  className="sr-only"
+                />
+                <span className="block font-medium">{item.label}</span>
+                <span className={`mt-1 block text-sm ${mode === item.id ? "text-slate-200" : "text-slate-600"}`}>
+                  {item.blurb}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        {mode === "all" ? (
+          <details className="mt-5">
+            <summary className="cursor-pointer text-sm font-medium text-indigo-700">Xem thêm môn khác</summary>
+            <fieldset className="mt-3">
+              <legend className="sr-only">Môn xem thêm</legend>
+              {engineChoices(EXTRA_ENGINES)}
+            </fieldset>
+          </details>
+        ) : (
+          <fieldset className="mt-6">
+            <legend className="mb-3 text-sm font-semibold text-slate-900">
+              {mode === "one" ? "Chọn một môn" : "Chọn những môn muốn ghép"}
+            </legend>
+            {engineChoices([...MAIN_ENGINES, ...EXTRA_ENGINES])}
+          </fieldset>
+        )}
+      </section>
+
+      <section className={CARD}>
         <ScenarioPicker
           scenarioType={scenarioType}
           onScenarioChange={setScenarioType}
@@ -340,245 +404,204 @@ export function DecisionCenterForm() {
         />
       </section>
 
-      {/*
-        Everything below is *how* to compute, not *what* is being asked. Two
-        columns from `lg` up: the person on the left, the systems on the right.
-        These used to be six full-width fieldsets stacked one after another,
-        which is what made the page feel endless - the engine toggles sat a
-        full screen below the birth fields they depend on, so a user fixing a
-        validation error scrolled between the two repeatedly.
-      */}
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-      <fieldset className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
-        <legend className="px-1 text-sm font-semibold text-slate-900">3. Thông tin cá nhân</legend>
-        <p className="text-xs text-slate-500">
-          Nhập một lần — dùng cho mọi hệ bạn bật dưới đây (Thần số học, Bát Tự, Bát Trạch, Chiêm
-          tinh). Chỉ điền phần nào cần cho hệ bạn muốn xem; để trống những gì không biết.
-        </p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm">
-            <span className="mb-1 block text-slate-600">Họ tên đầy đủ</span>
-            <input
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Nguyễn Văn A"
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900"
-            />
-          </label>
-          <label className="block text-sm">
-            <span className="mb-1 block text-slate-600">Giới tính</span>
-            <select
-              value={gender}
-              onChange={(e) => setGender(e.target.value as "" | "MALE" | "FEMALE")}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900"
-            >
-              <option value="">— chưa chọn —</option>
-              <option value="MALE">Nam</option>
-              <option value="FEMALE">Nữ</option>
-            </select>
-            <span className="mt-1 block text-xs text-slate-500">
-              Bát Trạch bắt buộc có giới tính. Bát Tự vẫn chạy được nếu để trống, chỉ thiếu Đại
-              Vận — hệ thống không đoán giúp bạn.
-            </span>
-          </label>
-          <label className="block text-sm">
-            <span className="mb-1 block text-slate-600">Ngày sinh (dương lịch)</span>
-            <input
-              type="date"
-              value={birthDate}
-              onChange={(e) => setBirthDate(e.target.value)}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900"
-            />
-          </label>
-          <label className="block text-sm">
-            <span className="mb-1 block text-slate-600">Giờ sinh (để trống nếu không biết)</span>
-            <input
-              type="time"
-              value={birthTime}
-              onChange={(e) => setBirthTime(e.target.value)}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900"
-            />
-            <span className="mt-1 block text-xs text-slate-500">
-              Bát Tự vẫn lập được lá số nếu để trống (chỉ thiếu Trụ Giờ). Chiêm tinh thì bắt buộc.
-            </span>
-          </label>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm">
-            <span className="mb-1 block text-slate-600">Nơi sinh (tỉnh/thành hiện nay)</span>
-            <select
-              value={provinceId}
-              onChange={(e) => setProvinceId(e.target.value)}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900"
-            >
-              <option value="">— chưa chọn —</option>
-              {VN_PROVINCES.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                  {p.formerProvinces.length > 0 ? ` (gồm ${p.formerProvinces.join(", ")} cũ)` : ""}
-                </option>
-              ))}
-            </select>
-            <span className="mt-1 block text-xs text-slate-500">
-              Không biết bệnh viện/nơi sinh ở kinh độ, vĩ độ nào? Chỉ cần chọn tỉnh/thành theo tên
-              gọi hiện nay (tìm theo tên tỉnh cũ vẫn ra đúng tỉnh mới) — hệ thống tự điền tọa độ
-              trung tâm tỉnh, đủ chính xác cho việc hiệu chỉnh giờ (sai số nhỏ hơn sai số giờ sinh
-              thường gặp).
-            </span>
-          </label>
-          <div className="text-sm">
-            <label className="flex items-center gap-2 text-slate-600">
+      {needsDate && (
+        <section className={CARD}>
+          <h2 className="mb-4 text-base font-semibold text-slate-900">3. Thông tin của bạn</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {has("NUMEROLOGY_PYTHAGOREAN") && (
+              <label className="block text-sm">
+                <span className="mb-1 block text-slate-600">Họ tên đầy đủ trên giấy khai sinh</span>
+                <input
+                  type="text"
+                  required
+                  pattern=".*\S.*"
+                  title="Nhập họ tên đầy đủ"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Nguyễn Văn A"
+                  className={INPUT}
+                />
+              </label>
+            )}
+            <label className="block text-sm">
+              <span className="mb-1 block text-slate-600">Ngày sinh (dương lịch)</span>
               <input
-                type="checkbox"
-                checked={useCustomCoords}
-                onChange={(e) => setUseCustomCoords(e.target.checked)}
+                type="date"
+                required
+                value={birthDate}
+                onChange={(e) => setBirthDate(e.target.value)}
+                className={INPUT}
               />
-              Tôi biết chính xác tọa độ nơi sinh
             </label>
-            {useCustomCoords && (
-              <div className="mt-2 grid grid-cols-2 gap-2">
+            {asksTime && (
+              <label className="block text-sm">
+                <span className="mb-1 block text-slate-600">
+                  Giờ sinh {!timeRequired && <span className="text-slate-500">(bỏ trống nếu không biết)</span>}
+                </span>
                 <input
-                  type="text"
-                  inputMode="decimal"
-                  value={customLatitude}
-                  onChange={(e) => setCustomLatitude(e.target.value)}
-                  placeholder="Vĩ độ, 10.8"
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900"
+                  type="time"
+                  required={timeRequired}
+                  value={birthTime}
+                  onChange={(e) => setBirthTime(e.target.value)}
+                  className={INPUT}
                 />
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  value={customLongitude}
-                  onChange={(e) => setCustomLongitude(e.target.value)}
-                  placeholder="Kinh độ, 106.7"
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900"
-                />
+              </label>
+            )}
+            {asksGender && (
+              <label className="block text-sm">
+                <span className="mb-1 block text-slate-600">
+                  Giới tính {!genderRequired && <span className="text-slate-500">(để tính chiều Đại Vận)</span>}
+                </span>
+                <select
+                  required={genderRequired}
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value as "" | "MALE" | "FEMALE")}
+                  className={INPUT}
+                >
+                  <option value="">Chưa chọn</option>
+                  <option value="MALE">Nam</option>
+                  <option value="FEMALE">Nữ</option>
+                </select>
+              </label>
+            )}
+            {asksPlace && (
+              <div className="text-sm">
+                {!useCustomCoords && (
+                  <label className="block">
+                    <span className="mb-1 block text-slate-600">
+                      Nơi sinh{" "}
+                      {!has("WESTERN_ASTROLOGY") && (
+                        <span className="text-slate-500">(không bắt buộc, để chỉnh giờ theo mặt trời)</span>
+                      )}
+                    </span>
+                    <select
+                      required={has("WESTERN_ASTROLOGY")}
+                      value={provinceId}
+                      onChange={(e) => setProvinceId(e.target.value)}
+                      className={INPUT}
+                    >
+                      <option value="">Chưa chọn</option>
+                      {VN_PROVINCES.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                          {p.formerProvinces.length > 0 ? ` (gồm ${p.formerProvinces.join(", ")} cũ)` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                <label className="mt-2 flex items-center gap-2 text-slate-600">
+                  <input
+                    type="checkbox"
+                    checked={useCustomCoords}
+                    onChange={(e) => setUseCustomCoords(e.target.checked)}
+                  />
+                  Tôi biết tọa độ nơi sinh
+                </label>
+                {useCustomCoords && (
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <input
+                      type="number"
+                      step="any"
+                      min={-90}
+                      max={90}
+                      required
+                      aria-label="Vĩ độ"
+                      value={customLatitude}
+                      onChange={(e) => setCustomLatitude(e.target.value)}
+                      placeholder="Vĩ độ, 10.8"
+                      className={INPUT}
+                    />
+                    <input
+                      type="number"
+                      step="any"
+                      min={-180}
+                      max={180}
+                      required
+                      aria-label="Kinh độ"
+                      value={customLongitude}
+                      onChange={(e) => setCustomLongitude(e.target.value)}
+                      placeholder="Kinh độ, 106.7"
+                      className={INPUT}
+                    />
+                  </div>
+                )}
               </div>
             )}
-            {needsPreciseLocation && !useCustomCoords && province === null && (
-              <p className="mt-2 text-xs text-amber-700">
-                Chiêm tinh phương Tây cần nơi sinh — chọn tỉnh/thành ở trên, hoặc nhập tọa độ
-                chính xác.
-              </p>
+            {asksRegion && (
+              <label className="block text-sm">
+                <span className="mb-1 block text-slate-600">
+                  Miền <span className="text-slate-500">(chỉ cần nếu sinh từ 1955 đến 1975)</span>
+                </span>
+                <select value={region} onChange={(e) => setRegion(e.target.value)} className={INPUT}>
+                  {REGION_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
             )}
           </div>
-        </div>
 
-        {showRegion && (
-          <label className="block text-sm">
-            <span className="mb-1 block text-slate-600">Vùng sinh (chỉ ảnh hưởng người sinh 1955–1975)</span>
-            <select
-              value={region}
-              onChange={(e) => setRegion(e.target.value)}
-              className="w-full max-w-xs rounded-md border border-slate-300 px-3 py-2 text-slate-900"
-            >
-              {REGION_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-            <span className="mt-1 block text-xs text-slate-500">
-              Chỉ khác nhau khi sinh trong khoảng 1955–1975, lúc hai miền dùng múi giờ khác nhau.
-              Dùng cho Bát Tự và Bát Trạch.
-            </span>
-          </label>
-        )}
-
-      </fieldset>
-
-      <div className="space-y-3">
-        <h2 className="px-1 text-sm font-semibold text-slate-900">4. Hệ thống áp dụng</h2>
-        <p className="px-1 text-xs text-slate-500">
-          Bật hệ nào thì hệ đó chạy. Mỗi hệ nói rõ nó đang cung cấp được gì và còn thiếu gì —
-          không hệ nào được bật sẵn để trông cho đầy.
-        </p>
-
-      <fieldset className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
-        <legend className="px-1 text-sm font-semibold text-slate-900">
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={useNumerology}
-              onChange={(e) => setUseNumerology(e.target.checked)}
-            />
-            Thần số học — Pythagoras
-          </label>
-        </legend>
-        {useNumerology &&
-          (numerologyDataReady ? (
-            <p className="rounded-md bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
-              Đủ họ tên và ngày sinh — hệ này sẽ chạy cùng lần tính này. Nó chỉ cần hai thông tin
-              đó, không cần giờ sinh hay nơi sinh.
+          {mode === "all" && ziweiSkipped && (
+            <p className="mt-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              Tử Vi cần cả giờ sinh và giới tính. Thiếu một trong hai thì bài tổng hợp sẽ không có phần Tử Vi,
+              các môn còn lại vẫn luận bình thường.
             </p>
-          ) : (
-            <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              Cần họ tên và ngày sinh ở mục <span className="font-medium">Thông tin cá nhân</span>{" "}
-              phía trên. Chưa đủ thì hệ này không chạy.
-            </p>
-          ))}
-      </fieldset>
+          )}
+          {has("WESTERN_ASTROLOGY") && (
+            <p className="mt-4 text-xs text-slate-500">Chiêm tinh đọc giờ sinh theo giờ Việt Nam.</p>
+          )}
+        </section>
+      )}
 
-      <fieldset className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
-        <legend className="px-1 text-sm font-semibold text-slate-900">
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={useTarot}
-              onChange={(e) => setUseTarot(e.target.checked)}
-            />
-            Rút bài Tarot
-          </label>
-        </legend>
-        {useTarot && (
-          <div className="space-y-3">
-            <label className="block text-sm">
-              <span className="mb-1 block text-slate-600">Kiểu trải bài</span>
-              <select
-                value={spread}
-                onChange={(e) => setSpread(e.target.value as TarotSpreadName)}
-                className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900"
-              >
-                {SPREAD_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label} ({opt.cardCount === null ? "1–10 lá, bạn chọn" : `${opt.cardCount} lá`})
-                  </option>
-                ))}
-              </select>
-            </label>
+      {hasSettings && (
+        <section className={`${CARD} space-y-6`}>
+          <h2 className="text-base font-semibold text-slate-900">
+            {needsDate ? "4" : "3"}. Rút bài và tùy chọn
+          </h2>
 
-            {spread === "FREE_FORM" && (
-              <div className="space-y-2 rounded-md border border-slate-200 bg-white p-3">
+          {has("TAROT") && (
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-slate-900">Tarot</h3>
+              <label className="block text-sm">
+                <span className="mb-1 block text-slate-600">Kiểu trải bài</span>
+                <select
+                  value={spread}
+                  onChange={(e) => {
+                    setSpread(e.target.value as TarotSpreadName);
+                    setPickedPositions([]);
+                  }}
+                  className={`${INPUT} max-w-md`}
+                >
+                  {SPREAD_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label} ({opt.cardCount === null ? "1 đến 10 lá" : `${opt.cardCount} lá`})
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {spread === "FREE_FORM" && (
                 <label className="block text-sm">
-                  <span className="mb-1 block text-slate-600">Số lá muốn bốc</span>
+                  <span className="mb-1 block text-slate-600">Số lá muốn bốc (các lá không mang tên vị trí)</span>
                   <input
                     type="number"
                     min={1}
                     max={TAROT_MAX_CARDS}
                     value={freeFormCount}
                     onChange={(e) => {
-                      const next = Number(e.target.value);
-                      const clamped = Math.min(TAROT_MAX_CARDS, Math.max(1, next || 1));
+                      const clamped = Math.min(TAROT_MAX_CARDS, Math.max(1, Number(e.target.value) || 1));
                       setFreeFormCount(clamped);
-                      // Số lá đổi thì lựa chọn cũ không còn hợp lệ. Cắt bớt thay
-                      // vì để người dùng gửi đi rồi nhận lỗi từ backend.
                       setPickedPositions((prev) => prev.slice(0, clamped));
                     }}
                     className="w-24 rounded-md border border-slate-300 px-3 py-2 text-slate-900"
                   />
                 </label>
-                <p className="text-xs leading-relaxed text-slate-600">
-                  Kiểu này <strong>không gán ý nghĩa cho vị trí nào</strong>. Các kiểu khác đặt tên
-                  cho từng vị trí — ví dụ &ldquo;Quá khứ&rdquo; — tức là nhận rằng hệ thống biết quá
-                  khứ của bạn. Nó không biết. Chọn kiểu tự do nếu bạn không muốn bố cục nói thay mình.
-                </p>
-              </div>
-            )}
+              )}
 
-            <div className="space-y-2 rounded-md border border-slate-200 bg-white p-3">
-              <label className="flex items-start gap-2 text-sm">
+              <label className="flex items-center gap-2 text-sm text-slate-700">
                 <input
                   type="checkbox"
                   checked={pickCardsMyself}
@@ -586,273 +609,115 @@ export function DecisionCenterForm() {
                     setPickCardsMyself(e.target.checked);
                     if (!e.target.checked) setPickedPositions([]);
                   }}
-                  className="mt-0.5"
                 />
-                <span className="text-slate-700">
-                  Tôi tự chọn lá
-                  <span className="ml-1 text-slate-500">
-                    (mặc định: hệ thống lấy từ trên bộ đã xào xuống)
-                  </span>
-                </span>
+                Tôi muốn tự tay chọn lá
               </label>
-
               {pickCardsMyself && (
-                <TarotRitual
-                  cardsNeeded={tarotCardsNeeded}
-                  picked={pickedPositions}
-                  onChange={setPickedPositions}
-                />
+                <TarotRitual cardsNeeded={tarotCardsNeeded} picked={pickedPositions} onChange={setPickedPositions} />
               )}
-
               {pickCardsMyself && pickedPositions.length !== tarotCardsNeeded && (
                 <p className="text-xs text-amber-700">
-                  Còn thiếu {tarotCardsNeeded - pickedPositions.length} lá. Nếu gửi bây giờ, hệ thống
-                  sẽ lấy từ trên bộ xuống thay vì dùng lựa chọn của bạn.
+                  Còn thiếu {tarotCardsNeeded - pickedPositions.length} lá. Nếu gửi bây giờ, bài sẽ được rút từ trên
+                  bộ xuống thay cho lựa chọn của bạn.
                 </p>
               )}
             </div>
+          )}
 
-            <p className="rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">
-              Tarot là hệ duy nhất hiện có bản diễn giải tiếng Việt riêng cho từng chiều (sự
-              nghiệp, tài chính, quan hệ, quyết định) — nên nó là hệ đóng góp nhiều nhất vào
-              phần trả lời đúng chủ đề bạn chọn.
-            </p>
-          </div>
-        )}
-      </fieldset>
-
-      <fieldset className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
-        <legend className="px-1 text-sm font-semibold text-slate-900">
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={useBazi}
-              onChange={(e) => setUseBazi(e.target.checked)}
-            />
-            Bát Tự — lập lá số Tứ Trụ
-          </label>
-        </legend>
-        {useBazi && (
-          <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900">
-            Dùng ngày/giờ sinh, giới tính và vùng sinh ở mục Thông tin cá nhân. Hiện chỉ{" "}
-            <span className="font-medium">lập lá số</span>: Tứ Trụ, Ngũ Hành, Tàng Can, Thập
-            Thần, số đếm Ngũ Hành, Đại Vận nếu bạn nhập giới tính, và (khi có giờ sinh chính xác)
-            cường độ Nhật Chủ theo Thiệu Vĩ Hoa — tất cả là dữ liệu tính toán tất định. Dụng Thần
-            vẫn chưa được cung cấp vì các trường phái chưa thống nhất; cường độ Nhật Chủ theo
-            Thiệu Vĩ Hoa cũng chỉ là kết quả của một trường phái cụ thể, không phải sự đồng thuận
-            chung. Vì vậy Bát Tự chưa góp tín hiệu nào vào kết luận tổng hợp.
-          </p>
-        )}
-      </fieldset>
-
-      <fieldset className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
-        <legend className="px-1 text-sm font-semibold text-slate-900">
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={useFengShui}
-              onChange={(e) => setUseFengShui(e.target.checked)}
-            />
-            Phong Thủy — Bát Trạch (cung phi &amp; hướng)
-          </label>
-        </legend>
-        {useFengShui && (
-          <div className="space-y-3">
-            {/*
-              Câu này trước đây nói đúng nhưng quá nhẹ, và chủ dự án đã bỏ qua ô
-              hướng nhà rồi kết luận Phong Thủy "không có luận giải". Engine
-              KHÔNG thiếu luận giải — nó cố ý im lặng khi chưa có hướng, vì số
-              Cung Phi một mình là một hồ sơ chứ không phải một phán định. Cái
-              thiếu là nói ra hệ quả, nên hệ quả nay được nói bằng màu và bằng chữ.
-            */}
-            <p
-              className={
-                "rounded-md px-3 py-2 text-xs " +
-                (fsFacing === ""
-                  ? "border border-amber-300 bg-amber-50 text-amber-900"
-                  : "bg-slate-50 text-slate-600")
-              }
-            >
-              {fsFacing === "" ? (
-                <>
-                  <span className="font-medium">Chưa chọn hướng nhà.</span> Phong Thủy sẽ chỉ trả
-                  về <span className="font-medium">Cung Phi</span> của bạn và{" "}
-                  <span className="font-medium">không đưa ra lời luận giải nào</span> — vì một số
-                  Cung Phi tự nó chưa phải một đánh giá tốt/xấu, phải có hướng để so mới đánh giá
-                  được. Chọn hướng ở ô ngay dưới nếu muốn có phần luận giải.
-                </>
-              ) : (
-                <>
-                  Dùng ngày sinh, giới tính và vùng sinh ở mục Thông tin cá nhân để tính Cung Phi,
-                  rồi đối chiếu với hướng bạn chọn để đánh giá và góp tín hiệu vào kết luận tổng hợp.
-                </>
+          {has("ICHING") && (
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-slate-900">Kinh Dịch</h3>
+              <label className="block text-sm">
+                <span className="mb-1 block text-slate-600">Cách gieo quẻ</span>
+                <select
+                  value={ichingMethod}
+                  onChange={(e) => setIChingMethod(e.target.value as IChingCastingMethod)}
+                  className={`${INPUT} max-w-md`}
+                >
+                  {ICHING_METHOD_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {ichingMethod === "MAI_HOA_NUMBER" && (
+                <div className="grid max-w-md grid-cols-2 gap-3">
+                  <label className="block text-sm">
+                    <span className="mb-1 block text-slate-600">Số thứ nhất</span>
+                    <input
+                      type="number"
+                      required
+                      min={1}
+                      value={ichingUpperNumber}
+                      onChange={(e) => setIChingUpperNumber(e.target.value)}
+                      className={INPUT}
+                    />
+                  </label>
+                  <label className="block text-sm">
+                    <span className="mb-1 block text-slate-600">Số thứ hai</span>
+                    <input
+                      type="number"
+                      required
+                      min={1}
+                      value={ichingLowerNumber}
+                      onChange={(e) => setIChingLowerNumber(e.target.value)}
+                      className={INPUT}
+                    />
+                  </label>
+                </div>
               )}
-            </p>
-            <label className="block text-sm">
-              <span className="mb-1 block text-slate-600">Hướng nhà / phòng (tùy chọn)</span>
-              <select
-                value={fsFacing}
-                onChange={(e) => setFsFacing(e.target.value as CompassDirectionName | "")}
-                className="w-full max-w-xs rounded-md border border-slate-300 px-3 py-2 text-slate-900"
-              >
-                <option value="">Chưa xác định</option>
-                {DIRECTION_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-        )}
-      </fieldset>
+            </div>
+          )}
 
-      <fieldset className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
-        <legend className="px-1 text-sm font-semibold text-slate-900">
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={useAstrology}
-              onChange={(e) => setUseAstrology(e.target.checked)}
-            />
-            Chiêm tinh học phương Tây — lập lá số
-          </label>
-        </legend>
-        {useAstrology && (
-          <div className="space-y-3">
-            <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              Dùng ngày sinh, giờ sinh và nơi sinh ở mục Thông tin cá nhân — cần{" "}
-              <span className="font-medium">đủ cả ba</span>, không thể lập lá số với giờ sinh
-              hoặc nơi sinh đoán chừng: Cung Mọc dịch chuyển khoảng 1° mỗi 4 phút, nên một giờ
-              sinh đoán sai sẽ cho ra kết quả sai một cách tự tin, không phải một kết quả rút
-              gọn. Hiện chỉ lập được vị trí Mặt Trời, Thiên Đỉnh, Cung Mọc và 12 nhà (Whole
-              Sign) — Mặt Trăng, các hành tinh khác và góc chiếu chưa được cung cấp, nên mục
-              này chưa góp tín hiệu nào vào kết luận tổng hợp.
-            </p>
-            <p className="text-xs text-slate-500">
-              Ngày và giờ sinh được đọc theo giờ dân sự Việt Nam. Nếu nơi sinh thực tế ở múi giờ
-              khác, kết quả sẽ không chính xác — hệ thống hiện chưa có bộ chọn múi giờ riêng.
-            </p>
-          </div>
-        )}
-      </fieldset>
-
-      <fieldset className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
-        <legend className="px-1 text-sm font-semibold text-slate-900">
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={useIChing}
-              onChange={(e) => setUseIChing(e.target.checked)}
-            />
-            Kinh Dịch — gieo quẻ
-          </label>
-        </legend>
-        {useIChing && (
-          <div className="space-y-3">
-            <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              Hiện chỉ <span className="font-medium">gieo quẻ và xác định quẻ</span> (quẻ gốc, hào
-              động, quẻ biến) — dữ liệu tính toán tất định. Lời đoán theo hào/quẻ chưa được cung
-              cấp, nên mục này chưa góp tín hiệu nào vào kết luận tổng hợp.
-            </p>
-            <label className="block text-sm">
-              <span className="mb-1 block text-slate-600">Cách gieo quẻ</span>
-              <select
-                value={ichingMethod}
-                onChange={(e) => setIChingMethod(e.target.value as IChingCastingMethod)}
-                className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900"
-              >
-                {ICHING_METHOD_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {ichingMethod === "MAI_HOA_NUMBER" && (
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block text-sm">
-                  <span className="mb-1 block text-slate-600">Số thứ nhất (thượng quái)</span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    value={ichingUpperNumber}
-                    onChange={(e) => setIChingUpperNumber(e.target.value)}
-                    placeholder="3"
-                    className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900"
-                  />
-                </label>
-                <label className="block text-sm">
-                  <span className="mb-1 block text-slate-600">Số thứ hai (hạ quái)</span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    value={ichingLowerNumber}
-                    onChange={(e) => setIChingLowerNumber(e.target.value)}
-                    placeholder="6"
-                    className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900"
-                  />
-                </label>
-                <p className="text-xs text-slate-500 sm:col-span-2">
-                  Cần đủ hai số — cách tách một số nhiều chữ số thành thượng/hạ quái chưa có nguồn
-                  đủ tin cậy nên chưa hỗ trợ.
+          {has("FENGSHUI_KUA") && (
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-slate-900">Phong Thủy Bát Trạch</h3>
+              <label className="block text-sm">
+                <span className="mb-1 block text-slate-600">Hướng nhà hoặc hướng phòng</span>
+                <select
+                  value={fsFacing}
+                  onChange={(e) => setFsFacing(e.target.value as CompassDirectionName | "")}
+                  className={`${INPUT} max-w-md`}
+                >
+                  <option value="">Chưa xác định</option>
+                  {DIRECTION_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {fsFacing === "" && (
+                <p className="text-xs text-amber-700">
+                  Chưa có hướng thì chỉ biết Cung Phi của bạn, chưa nói được nhà hợp hay không.
                 </p>
-              </div>
-            )}
-          </div>
-        )}
-      </fieldset>
-
-      {/*
-        Ba hệ trong đặc tả chưa có engine. Nêu tên và làm mờ thì đọc ra là "đã
-        biết, chưa làm"; giấu đi thì đọc ra là "không tồn tại" — và đó chính là
-        lý do chủ dự án đếm được năm hệ rồi hỏi phần còn lại đâu.
-      */}
-      <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4">
-        <h3 className="text-sm font-medium text-slate-700">Có trong đặc tả nhưng chưa chạy được</h3>
-        <ul className="mt-2 space-y-1.5">
-          {UNBUILT_SYSTEMS.map((sys) => (
-            <li key={sys.id} className="text-xs text-slate-500">
-              <span className="font-medium text-slate-600">{sys.nameVi}</span> — {sys.stateVi}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2 text-xs text-slate-500">
-          Toàn bộ 9 hệ trong đặc tả và trạng thái thật của từng hệ nằm ở{" "}
-          <Link href="/he-thong" className="font-medium underline underline-offset-2">
-            trang Hệ thống
-          </Link>
-          .
-        </p>
-      </div>
-
-      </div>
-      </div>
+              )}
+            </div>
+          )}
+        </section>
+      )}
 
       {error && (
         <div role="alert" className="rounded-md bg-rose-50 px-4 py-3 text-sm text-rose-800">
           <p>{error}</p>
           <p className="mt-1 text-xs">
-            Chi tiết đầy đủ nằm ở{" "}
+            Chi tiết nằm ở{" "}
             <Link href="/nhat-ky" className="font-medium underline underline-offset-2">
               Nhật ký
-            </Link>{" "}
-            — trang đó có nút sao chép toàn bộ để gửi đi khi cần báo lỗi.
+            </Link>
+            , có nút sao chép để gửi khi cần báo lỗi.
           </p>
         </div>
       )}
 
-      {/*
-        Sticky, so "Tính toán" is reachable from anywhere in the form instead
-        of only from its bottom edge.
-      */}
       <div className="sticky bottom-0 -mx-4 border-t border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
         <button
           type="submit"
           disabled={submitting}
           className="w-full rounded-md bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-50"
         >
-          {submitting ? "Đang tính toán…" : "Tính toán"}
+          {submitting ? "Đang luận…" : "Xem luận giải"}
         </button>
       </div>
     </form>

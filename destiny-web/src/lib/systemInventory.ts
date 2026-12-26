@@ -8,7 +8,7 @@
  *
  * <p>Tồn tại vì ba con số khác nhau đang cùng đúng và không chỗ nào nói ra:
  * đặc tả có **9** hệ, registry có **18** mục (tách phần lập lá số và phần luận
- * giải), code có **6** engine. Người dùng đếm được số ô chọn trên form và kết
+ * giải), code có **7** engine. Người dùng đếm được số ô chọn trên form và kết
  * luận rằng đó là tất cả những gì hệ thống có.
  */
 
@@ -35,17 +35,17 @@ export const SYSTEM_INVENTORY: SystemEntry[] = [
     methodologyIds: ["BAZI_TUBINH_CHART", "BAZI_DAY_MASTER_STRENGTH_TVH", "BAZI"],
     formToggle: true,
     stateVi:
-      "Lập được lá số Tứ Trụ, Thập Thần, Tàng Can và Đại Vận. Phần luận giải (Dụng Thần) còn chờ xác minh trường phái, nên hệ này chưa phát tín hiệu vào kết luận tổng hợp.",
+      "Lập lá số và luận đầy đủ theo Thiệu Vĩ Hoa: Nhật Chủ, Dụng Thần, Đại Vận hiện tại, năm nay và sáu thần sát. Chưa có lưu nguyệt, lưu nhật.",
   },
   {
     id: "ZIWEI",
     nameVi: "Tử Vi Đẩu Số",
     domain: "EASTERN",
-    engineId: null,
+    engineId: "ZIWEI",
     methodologyIds: ["ZIWEI"],
-    formToggle: false,
+    formToggle: true,
     stateVi:
-      "Chưa có engine. Cách an sao còn khác nhau giữa các trường phái ở mức không thể chọn bừa, và đây là mục nghiên cứu nghiêm trọng cuối cùng còn mở.",
+      "An sao và luận theo phái Thiên Lương: 12 cung, 14 chính tinh, Tứ Hóa, Đại Hạn và năm nay. Cần đủ giờ sinh và giới tính.",
   },
   {
     id: "FENGSHUI_KUA",
@@ -75,7 +75,7 @@ export const SYSTEM_INVENTORY: SystemEntry[] = [
     methodologyIds: ["NUMEROLOGY_PYTHAGOREAN", "NUMEROLOGY_CHALDEAN"],
     formToggle: true,
     stateVi:
-      "Chạy đầy đủ với 5 chỉ số và nội dung diễn giải đã soạn. Hệ Chaldean chưa làm vì chưa có cách quy đổi chữ cái tiếng Việt được xác minh.",
+      "Luận 5 chỉ số chính, Số Trưởng Thành, năm cá nhân, đỉnh cao đời người và số vắng trong tên. Hệ Chaldean chưa làm.",
   },
   {
     id: "TAROT",
@@ -84,7 +84,7 @@ export const SYSTEM_INVENTORY: SystemEntry[] = [
     engineId: "TAROT",
     methodologyIds: ["TAROT_RWS"],
     formToggle: true,
-    stateVi: "Chạy đầy đủ: 6 kiểu trải bài và nội dung diễn giải đủ 78 lá.",
+    stateVi: "Có 6 kiểu trải bài. 78 lá được viết riêng cho chiều xuôi và chiều ngược, luận theo từng vị trí.",
   },
   {
     id: "ICHING",
@@ -123,7 +123,7 @@ export const SYSTEM_INVENTORY: SystemEntry[] = [
   },
 ];
 
-/** Ba hệ chưa có engine — hiện ra có tên, thay vì biến mất như không tồn tại. */
+/** Hai hệ chưa có engine — hiện ra có tên, thay vì biến mất như không tồn tại. */
 export const UNBUILT_SYSTEMS = SYSTEM_INVENTORY.filter((s) => s.engineId === null);
 
 export const RUNNABLE_SYSTEMS = SYSTEM_INVENTORY.filter((s) => s.engineId !== null);

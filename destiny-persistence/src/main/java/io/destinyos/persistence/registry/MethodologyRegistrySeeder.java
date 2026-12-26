@@ -94,7 +94,7 @@ public class MethodologyRegistrySeeder {
     private static final List<Entry> ENTRIES = List.of(
 
             new Entry("NUMEROLOGY_PYTHAGOREAN", "Thần số học - Pythagoras", "WESTERN",
-                    "1.1",
+                    "2.0",
                     MethodologyStatus.PRODUCTION_READY,
                     "Pythagorean",
                     "Standard A-Z letter table (converging across all sources checked); "
@@ -111,11 +111,11 @@ public class MethodologyRegistrySeeder {
                             + "for 'John Doe' = 8. Vietnamese interpretive content for every "
                             + "(type, value) pair now authored (NumerologyNumberMeanings) - "
                             + "the engine emits one real signal per computed number, "
-                            + "dimension OTHER, polarity authored per pair since the same "
-                            + "number reads differently by type. Y is simplified to "
-                            + "always-consonant for Soul Urge/Personality pending a source "
-                            + "for Vietnamese-specific treatment - a labelled "
-                            + "simplification, not a researched rule. Chaldean remains "
+                            + "polarity authored per pair since the same "
+                            + "number reads differently by type. Y is a vowel unless another vowel "
+                            + "touches it (owner decision 2026-12-26). The written reading adds "
+                            + "Maturity, personal year, pinnacles and missing digits, and one "
+                            + "signal per life area. Chaldean remains "
                             + "RESEARCH_REQUIRED separately: no source for a "
                             + "Vietnamese-orthography mapping exists."),
 
@@ -128,19 +128,20 @@ public class MethodologyRegistrySeeder {
                             + "inventing a methodology, which CLAUDE.md Rule C forbids."),
 
             new Entry("TAROT_RWS", "Tarot - Rider-Waite-Smith", "WESTERN",
-                    "1.1",
+                    "2.0",
                     MethodologyStatus.PRODUCTION_READY,
                     "Rider-Waite-Smith (RWS) - 78 cards: 22 Major Arcana, 56 Minor Arcana",
                     "DESTINY_OS_MASTER_SPECIFICATION.md section 17; interpretive content "
                             + "grounded in the standard Rider-Waite-Smith tradition (A.E. "
                             + "Waite, 1910, Pictorial Key to the Tarot, and the consistent "
                             + "derivative corpus since), authored 2026-08-19 "
-                            + "(TarotCardMeanings, contentVersion 1.0)",
+                            + "(TarotCardMeanings, contentVersion 2.0)",
                     Set.of("R11"),
                     "Deck structure, seeded shuffle and orientation rule are fully "
                             + "specified. All 78 cards now carry authored Vietnamese "
                             + "meaning content (upright/reversed keywords, polarity, and "
-                            + "career/finance/relationship/decision/general text) - the "
+                            + "career/finance/relationship/decision/general text, written "
+                            + "separately for upright and reversed) - the "
                             + "engine emits up to 5 real signals per drawn card. Polarity "
                             + "is authored once per orientation, not per dimension, and "
                             + "strength follows arcana/rank (Major -> STRONG, court -> "
@@ -188,8 +189,8 @@ public class MethodologyRegistrySeeder {
             // Tứ Trụ behind RESEARCH_REQUIRED, or implying a Dụng Thần exists.
             new Entry("BAZI_TUBINH_CHART",
                     "Bát Tự - Lập lá số Tứ Trụ và Đại Vận (Tử Bình)", "EASTERN",
-                    "1.1",
-                    MethodologyStatus.CONTENT_REQUIRED,
+                    "2.0",
+                    MethodologyStatus.PRODUCTION_READY,
                     "Tử Bình / Tứ Trụ - ranh giới năm tại Lập Xuân, tháng theo Tiết Khí",
                     "Pillar arithmetic from destiny-calendar (Ngu Ho Don month stem, Ngu "
                             + "Thu Don hour stem, continuous 60-day cycle), golden-tested "
@@ -212,16 +213,8 @@ public class MethodologyRegistrySeeder {
                     Set.of("R18", "R19"),
                     "Phase 8a: four pillars, Ngu Hanh and Am Duong of every stem and "
                             + "branch, Tang Can hidden stems, Thap Than relative to the "
-                            + "Day Master, and integer element counts. Emits evidence "
-                            + "only and NO signals - a Bat Tu signal needs a polarity, "
-                            + "and a polarity needs R1/R3, so the engine returns PARTIAL "
-                            + "with Dung Than and Day Master strength reported "
-                            + "as explicitly blocked sections. Dai Van left that blocked "
-                            + "list when R2 closed: the sequence, its direction and its "
-                            + "start age are chart data, computed whenever a gender is "
-                            + "supplied and omitted with a stated reason when it is not. "
-                            + "It still carries no polarity - whether a period is "
-                            + "favourable needs R1 and R3. Two open items are its "
+                            + "Day Master, and integer element counts. Dung Than, "
+                            + "strength and the reading are the BAZI entry. Two open items are its "
                             + "own rather than inherited: R18 (Lap Xuan vs Tet year "
                             + "boundary - the engine implements Lap Xuan, declares it, "
                             + "and flags every birth where the two conventions disagree) "
@@ -245,8 +238,8 @@ public class MethodologyRegistrySeeder {
             // equivalent before Dung Than can be chosen).
             new Entry("BAZI_DAY_MASTER_STRENGTH_TVH",
                     "Bát Tự - Cường độ Nhật Chủ (Thiệu Vĩ Hoa)", "EASTERN",
-                    "1.0",
-                    MethodologyStatus.CONTENT_REQUIRED,
+                    "1.1",
+                    MethodologyStatus.PRODUCTION_READY,
                     "Thiệu Vĩ Hoa & Trần Viên - phương pháp tính điểm độ vượng Ngũ Hành "
                             + "(\"Dự đoán theo Tứ Trụ\", Chương 11)",
                     "Dự đoán theo Tứ trụ, Thiệu Vĩ Hoa & Trần Viên, Chương 11 muc II "
@@ -266,47 +259,36 @@ public class MethodologyRegistrySeeder {
                             + "Hợp, không áp dụng cho Tam Hội/Tam Hợp/Bán Tam Hợp; 'kẹp khắc' — "
                             + "một can bị cả hai bên cạnh khắc chế thì hủy bỏ hoàn toàn việc thử "
                             + "ngũ hợp). Không tính cho cách cục đặc biệt (chưa nhận diện được) "
-                            + "và từ chối (không đoán) khi có Lục Xung không hóa giải vì bảng "
-                            + "tra tổn thất chính xác chưa được số hóa. Không giải quyết R1 — "
+                            + "và ước lượng mỗi chi mất 1/3 độ khi có Lục Xung không hóa giải. Không giải quyết R1 — "
                             + "đa số trường phái vẫn cần kết quả này (hoặc tương đương) trước "
                             + "khi chọn Dụng Thần."),
 
             new Entry("BAZI", "Bát Tự - Luận giải (Dụng Thần, cường độ Nhật Chủ)",
                     "EASTERN",
-                    "1.3",
-                    MethodologyStatus.RESEARCH_REQUIRED, null, null,
+                    "2.0",
+                    MethodologyStatus.PRODUCTION_READY,
+                    "Thiệu Vĩ Hoa; Điều Hầu theo Cùng Thông Bảo Giám",
+                    "Dự đoán theo Tứ trụ, Thiệu Vĩ Hoa & Trần Viên; 窮通寶鑑 (zh.wikisource). "
+                            + "Prose written by this project.",
                     Set.of("R1", "R3", "R20", "R21", "R22"),
-                    "The interpretive half of Bát Tự, Phase 8b. Dụng Thần/Hỷ Thần/Kỵ "
-                            + "Thần school selection (R1) and Day Master strength "
-                            + "assessment (R3) are unresolved and are the reason "
-                            + "BAZI_TUBINH_CHART emits no signals. R20 (combinations "
-                            + "and clashes), R21 (Liu Nian/Yue/Ri) and R22 (Shen Sha) "
-                            + "joined this entry on 2026-08-23: an audit against "
-                            + "Master Spec section 13 found them named there with no "
-                            + "research id at all, so unlike R1 and R3 the engine had "
-                            + "no way to report them as blocked - a quieter failure "
-                            + "than an admitted gap. R20 is the consequential one: it "
-                            + "gates R3 under most schools and changes how the element "
-                            + "tallies already shown should be read. R2 (Đại Vận) left "
-                            + "this entry on 2026-08-22: its direction rule and "
-                            + "day-to-year conversion were verified against published "
-                            + "worked examples, so the sequence moved to the chart half. "
-                            + "That does not narrow R1 or R3 - it separates what can be "
-                            + "constructed from what must be judged. R3 is the harder of "
-                            + "the two: the classical sources do not merely omit a "
-                            + "scoring scheme, Trich Thien Tuy explicitly rejects "
-                            + "treating strength as a hard binary, while every numeric "
-                            + "scheme found on the modern web is uncited and mutually "
-                            + "contradictory. The compute-both-and-report-both escape "
-                            + "used for R7 and R18 does not apply, because there is no "
-                            + "second well-defined answer to compute."),
+                    "Owner decision 2026-12-26: follow one school instead of waiting for "
+                            + "consensus. Every chart gets a Dụng Thần, Hỷ Thần and Kỵ Thần; "
+                            + "six of the book's ten sample charts match. Điều Hầu decides "
+                            + "only for a Thiên Ấn pattern and otherwise joins Hỷ Thần. Also "
+                            + "reads the current Đại Vận and year and six Thần Sát. Liu Yue "
+                            + "and Liu Ri are not implemented."),
 
             new Entry("ZIWEI", "Tử Vi Đẩu Số", "EASTERN",
-                    "1.0",
-                    MethodologyStatus.RESEARCH_REQUIRED, null, null,
+                    "2.0",
+                    MethodologyStatus.PRODUCTION_READY,
+                    "Phái Thiên Lương",
+                    "Star placement after doanguyen/lasotuvi (MIT), cross-checked with "
+                            + "SylarLong/iztro (MIT). Prose written by this project.",
                     Set.of("R4"),
-                    "No authoritative an sao rulebook selected. Master Spec section "
-                            + "14 explicitly forbids placeholder star placement."),
+                    "Owner decision 2026-12-26. 500 random charts equal lasotuvi in every "
+                            + "palace. Against iztro all major stars, Cục and Đại Hạn agree; "
+                            + "Thiên Khôi/Việt, Hỏa/Linh and Tứ Hóa for can Canh and Nhâm "
+                            + "differ by school. A leap month counts as the month it repeats."),
 
             new Entry("WESTERN_ASTROLOGY_CHART_ANGLES",
                     "Chiêm tinh học phương Tây - Lập lá số (góc chiếu, cung mọc)", "WESTERN",

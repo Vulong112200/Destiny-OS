@@ -120,7 +120,7 @@ class ScenarioOrchestrationServiceTest {
 
         var request = new ScenarioRunRequest(
                 new ScenarioContextRequest("  Tôi có nên đổi việc không?  ", "doi-viec", "Đổi việc / nhảy việc"),
-                null, null, null, null, null, null);
+                null, null, null, null, null, null, null);
         ScenarioRunResponse response = service.run(ScenarioType.CAREER, request);
 
         assertThat(response.context().question())
@@ -153,7 +153,7 @@ class ScenarioOrchestrationServiceTest {
         var both = new ScenarioRunRequest(
                 new ScenarioContextRequest("Câu hỏi mới", null, null),
                 null, new io.destinyos.api.dto.TarotRequest("PAST_PRESENT_FUTURE", 1L, "Câu hỏi cũ"),
-                null, null, null, null);
+                null, null, null, null, null);
         assertThat(service.run(ScenarioType.CAREER, both).context().question())
                 .as("the request-level context is authoritative")
                 .isEqualTo("Câu hỏi mới");

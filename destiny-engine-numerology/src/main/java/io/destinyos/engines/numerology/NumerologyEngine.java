@@ -14,6 +14,8 @@ import io.destinyos.engine.MetaphysicalEngine;
 import io.destinyos.engine.MethodologyStatus;
 import io.destinyos.engine.SupportedDateRange;
 import io.destinyos.engine.ValidationResult;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,32 +30,28 @@ import java.util.UUID;
  * for it, and constructing one would be inventing a methodology
  * (CLAUDE.md Rule C).
  *
- * <p><strong>Signals:</strong> each computed number emits one signal,
- * {@code dimension = OTHER} — Pythagorean numbers describe personality-level
- * traits (Master Spec section 16), not a specific life-area question the way
- * Tarot's own fields do, so no CAREER/FINANCE/etc. split applies here.
- * Polarity is authored per (type, value) pair in
- * {@link NumerologyNumberMeanings}, since the same number reads differently
- * by type (e.g. Life Path 8 vs Personality 8) — content grounded in the
- * standard, widely-converged Pythagorean meaning corpus, authored once as
- * versioned reference data (CLAUDE.md Rule B), the same discipline
- * {@code TarotEngine} applies to card meanings (research item R11).
+ * <p><strong>Signals:</strong> each of the five numbers emits one
+ * {@code OTHER} signal, and the written reading adds one per life area
+ * (career, finance, relationship, timing, decision) that leans with the
+ * personal year.
  */
 public final class NumerologyEngine implements MetaphysicalEngine<NumerologyInput, NumerologyProfile> {
 
     public static final String ENGINE_ID = "NUMEROLOGY_PYTHAGOREAN";
+
+    private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
 
     private static final EngineMetadata METADATA = new EngineMetadata(
             ENGINE_ID,
             "Thần số học (Pythagoras)",
             "NUMEROLOGY_PYTHAGOREAN",
             "1.0",
-            "1.0",
+            "2.0",
             "Pythagorean",
             "Standard A-Z letter table (converging across all sources checked); "
                     + "Vietnamese normalization policy and Life Path reduction order "
                     + "recorded in docs/RESEARCH_BLOCKERS.md R8, 2026-08-18",
-            MethodologyStatus.CONTENT_REQUIRED
+            MethodologyStatus.PRODUCTION_READY
     );
 
     private static final EngineCapability CAPABILITY = EngineCapability.builder()
@@ -86,6 +84,12 @@ public final class NumerologyEngine implements MetaphysicalEngine<NumerologyInpu
         addNumber(evidence, signals, "NUMEROLOGY_SOUL_URGE", profile.soulUrge(), profile);
         addNumber(evidence, signals, "NUMEROLOGY_PERSONALITY", profile.personality(), profile);
         addNumber(evidence, signals, "NUMEROLOGY_BIRTHDAY", profile.birthday(), profile);
+
+        LocalDate today = context == null || context.calculatedAt() == null ? null
+                : LocalDate.ofInstant(context.calculatedAt(), VIETNAM);
+        Evidence reading = NumerologyReadingWriter.write(profile, input.birthDate(), today);
+        evidence.add(reading);
+        signals.addAll(NumerologyReadingWriter.signals(input.birthDate(), today, reading.evidenceId()));
 
         return EngineResult.success(profile, evidence, signals);
     }
@@ -122,15 +126,6 @@ public final class NumerologyEngine implements MetaphysicalEngine<NumerologyInpu
                 && result.type() != NumerologyNumberType.BIRTHDAY) {
             fact.put("normalizedName", profile.normalizedName().displayForm());
         }
-        // The authored Vietnamese content itself (NumerologyNumberMeanings) was
-        // previously only consumed internally to derive Signal polarity, then
-        // discarded - never reaching the API response, so the frontend had
-        // nothing to render beyond the bare number. Exposing it here is not new
-        // content, just no longer throwing away content that already exists -
-        // the same fix TarotEngine.buildEvidence applies to TarotCardMeaning.
-        // Evidence.fact goes through Map.copyOf (disallows null values), so a
-        // (type, value) pair with no authored meaning omits the "meaning" key
-        // entirely rather than mapping it to null.
         meaning.ifPresent(m -> {
             Map<String, Object> meaningFact = new LinkedHashMap<>();
             meaningFact.put("keywords", m.keywords());
@@ -144,7 +139,7 @@ public final class NumerologyEngine implements MetaphysicalEngine<NumerologyInpu
                 ENGINE_ID,
                 METADATA.school(),
                 ruleId,
-                "1.0",
+                "2.0",
                 Dimension.OTHER,
                 fact,
                 "pythagorean-calculation",

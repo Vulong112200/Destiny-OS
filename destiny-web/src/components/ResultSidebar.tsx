@@ -80,7 +80,7 @@ export function ResultSidebar({
         </ul>
         {result.unavailableEngines.length > 0 && (
           <p className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
-            Không áp dụng cho lần chạy này:{" "}
+            Chủ đề này còn xem thêm được bằng:{" "}
             <EngineNameList
               ids={result.unavailableEngines}
               labels={labels}

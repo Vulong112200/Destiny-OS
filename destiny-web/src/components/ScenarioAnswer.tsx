@@ -78,7 +78,7 @@ export function ScenarioAnswer({
       <section id="tra-loi" className="scroll-mt-20">
         <div className="mb-3 flex items-baseline justify-between gap-4">
           <h2 className="text-lg font-semibold text-slate-900">
-            Trả lời cho điều bạn hỏi
+            So từng chuyện giữa các môn
           </h2>
           {relevant.length > 0 && (
             <span className="text-xs text-slate-500">
@@ -115,8 +115,7 @@ export function ScenarioAnswer({
             <span className="font-medium">
               {unanswered.map((d) => DIMENSION_LABELS[d]).join(", ")}
             </span>
-            , nhưng lần chạy này không hệ nào phát tín hiệu ở đó — nên hệ thống không đưa ra
-            nhận định, thay vì suy đoán cho đủ mục.
+            , nhưng các môn bạn chọn không nói gì về chiều đó.
           </p>
         )}
       </section>
@@ -266,8 +265,6 @@ function NoAnswerNotice({
   result: ScenarioRunResponse;
   unanswered: DimensionName[];
 }) {
-  const ranEngines = result.engines.length;
-
   return (
     <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
       <p className="font-medium">Lần chạy này chưa trả lời được đúng chủ đề bạn chọn.</p>
@@ -281,17 +278,9 @@ function NoAnswerNotice({
         </p>
       )}
       <p className="mt-2">
-        {ranEngines === 0
-          ? "Không hệ nào chạy được với dữ liệu bạn đã nhập."
-          : result.signals.length === 0
-            ? "Các hệ đã chạy và cho ra dữ liệu tính toán, nhưng chưa hệ nào phát tín hiệu để tổng hợp. Bát Tự, Chiêm tinh và Kinh Dịch hiện chỉ lập lá số/quẻ — phần luận giải của chúng còn đang chờ xác minh nguồn, nên không được phép phát tín hiệu."
-            : "Các tín hiệu phát sinh nằm ở những chiều khác với chủ đề bạn chọn — xem mục bên dưới."}
-      </p>
-      <p className="mt-2 text-amber-800">
-        Muốn có nhận định đúng chủ đề: bật thêm <span className="font-medium">Tarot</span> (có
-        diễn giải riêng cho từng chiều), nhập <span className="font-medium">họ tên + ngày sinh</span>{" "}
-        để có Thần số học, hoặc nhập <span className="font-medium">hướng nhà/phòng</span> cho Bát
-        Trạch.
+        {result.engines.length === 0
+          ? "Không môn nào chạy được với dữ liệu bạn đã nhập."
+          : "Các môn bạn chọn nói về những chuyện khác. Thêm Bát Tự, Tử Vi, Thần số học hoặc Tarot để có lời luận đúng chủ đề này."}
       </p>
     </div>
   );

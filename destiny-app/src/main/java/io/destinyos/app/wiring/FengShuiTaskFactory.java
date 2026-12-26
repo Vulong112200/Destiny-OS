@@ -11,7 +11,6 @@ import io.destinyos.core.context.Gender;
 import io.destinyos.execution.EngineTask;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.ZoneId;
 import java.util.Locale;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
@@ -39,9 +38,6 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class FengShuiTaskFactory implements EngineTaskFactory {
-
-    /** See {@link BaziTaskFactory} for why the request zone is fixed here. */
-    private static final ZoneId REQUEST_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
     /**
      * Midday when no time is given. Unlike Bát Tự, Bát Trạch has no hour-branch
@@ -76,7 +72,7 @@ public class FengShuiTaskFactory implements EngineTaskFactory {
                 fengShui.birthTime() != null ? fengShui.birthTime() : NOMINAL_TIME_WHEN_UNKNOWN);
 
         var input = new FengShuiKuaInput(
-                local.atZone(REQUEST_ZONE).toInstant(),
+                BirthInstants.of(local, parseRegion(fengShui.region())),
                 gender,
                 parseRegion(fengShui.region()),
                 fengShui.longitude(),

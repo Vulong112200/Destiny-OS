@@ -76,8 +76,13 @@ public final class NarrativePromptBuilder {
             - tín hiệu không có "meaning" thì chỉ được nói ở mức phân loại (chiều, tính chất, mức độ), không được tự đặt ý nghĩa cho nó;
             - nếu câu hỏi hỏi về điều mà dữ liệu được cung cấp không nói tới, phải nói rõ là dữ liệu hiện có không trả lời được điều đó, thay vì nói chung chung cho có.
 
-            Ngôn ngữ: tiếng Việt.
-            Giọng: khách quan, dễ hiểu, không hù dọa.
+            Cách viết:
+            - tiếng Việt, xưng "bạn", gần gũi, có hình ảnh cụ thể, nói thẳng cả mặt được lẫn mặt vướng;
+            - không hù dọa, không nói về bệnh tật hay cái chết;
+            - "summary" là bài tổng luận chính, 5 đến 8 đoạn, mỗi đoạn 3 đến 6 câu, các đoạn cách nhau bằng \\n\\n;
+            - đoạn đầu trả lời câu hỏi (nếu có), các đoạn giữa đi theo từng chuyện như công việc, tiền bạc, tình cảm, đoạn cuối là việc nên làm;
+            - đan các môn vào nhau: nói chỗ các môn cùng gặp, chỗ lệch nhau và nên hiểu thế nào; đừng liệt kê từng môn;
+            - nếu chỉ có một môn thì luận sâu môn đó, không nói về sự đồng thuận.
 
             Trả lời CHỈ BẰNG một đối tượng JSON hợp lệ, đúng định dạng:
             {"summary": "...", "keySignals": ["..."], "conflicts": ["..."], "cautions": ["..."], "reflectionQuestions": ["..."]}
