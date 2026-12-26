@@ -17,8 +17,10 @@ import java.util.UUID;
  *
  * <p>Fact keys: {@code title}, {@code basis} (which school the reading
  * follows), {@code sections} ({@code title}/{@code dimension}/{@code text},
- * paragraphs separated by a blank line) and {@code meaning} keyed by
- * lower-case dimension, the convention the narrative layer already reads.
+ * paragraphs separated by a blank line), {@code meaning} keyed by lower-case
+ * dimension, the convention the narrative layer already reads, and
+ * {@code timelines}: stretches of time under a group heading, each with a
+ * {@code label}, {@code title}, {@code current}, {@code lean} (1, 0, -1) and text.
  */
 public final class Reading {
 
@@ -27,6 +29,7 @@ public final class Reading {
     private final String title;
     private final String basis;
     private final List<Map<String, Object>> sections = new ArrayList<>();
+    private final Map<String, List<Map<String, Object>>> timelines = new LinkedHashMap<>();
     private final Map<Dimension, String> meaning = new EnumMap<>(Dimension.class);
 
     public Reading(String title, String basis) {
@@ -52,6 +55,19 @@ public final class Reading {
         return section(sectionTitle, dimension, java.util.Arrays.asList(paragraphs));
     }
 
+    /** Adds one stretch of time to the timeline headed {@code group}, in the order called. */
+    public Reading period(String group, String label, String title, boolean current, int lean,
+                          List<String> paragraphs) {
+        Map<String, Object> period = new LinkedHashMap<>();
+        period.put("label", label);
+        period.put("title", title);
+        period.put("current", current);
+        period.put("lean", Integer.signum(lean));
+        period.put("text", String.join("\n\n", paragraphs));
+        timelines.computeIfAbsent(group, g -> new ArrayList<>()).add(period);
+        return this;
+    }
+
     /** The text a signal of this dimension stands for. */
     public Reading meaning(Dimension dimension, String text) {
         meaning.put(dimension, text);
@@ -63,6 +79,8 @@ public final class Reading {
         fact.put("title", title);
         fact.put("basis", basis);
         fact.put("sections", List.copyOf(sections));
+        fact.put("timelines", timelines.entrySet().stream()
+                .map(e -> Map.of("title", e.getKey(), "periods", List.copyOf(e.getValue()))).toList());
         Map<String, Object> byDimension = new LinkedHashMap<>();
         meaning.forEach((d, text) -> byDimension.put(d.name().toLowerCase(Locale.ROOT), text));
         fact.put("meaning", byDimension);

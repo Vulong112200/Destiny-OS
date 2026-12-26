@@ -136,7 +136,7 @@ public final class IChingEngine implements MetaphysicalEngine<IChingCastInput, I
     public static final String ENGINE_ID = "ICHING";
     public static final String METHODOLOGY_ID = "ICHING_HEXAGRAM_CASTING";
     public static final String METHODOLOGY_VERSION = "1.0";
-    public static final String RULE_VERSION = "1.0";
+    public static final String RULE_VERSION = "1.1";
     public static final String SCHOOL = "Kinh Dịch — gieo quẻ (Tam Tiền, Thi Thảo, Mai Hoa Dịch Số)";
 
     /** R24/R25's own methodology (Rule D) — a named translator's text, not this engine's casting rule. */
@@ -432,6 +432,8 @@ public final class IChingEngine implements MetaphysicalEngine<IChingCastInput, I
                     Dimension.OTHER, fact, "research-blocker", groupId, null));
         }
 
+        evidence.add(IChingReadingWriter.write(reading, evidence.stream()
+                .filter(e -> e.ruleId().startsWith("ICHING_LINE_JUDGMENT_")).toList(), signals));
         return new Analysis(List.copyOf(evidence), List.copyOf(signals));
     }
 
@@ -443,6 +445,9 @@ public final class IChingEngine implements MetaphysicalEngine<IChingCastInput, I
      * opposing polarity, deliberately: Rule E makes conflict a valid result,
      * and the existing consensus machinery is what should notice it. Averaging
      * them here would destroy the finding before Fusion ever saw it.
+     *
+     * <p>They speak to DECISION because a cast answers the question that was
+     * asked, whatever its topic; under OTHER no topical scenario ever heard them.
      *
      * <p>Nothing is marked {@code critical}, including 凶. The reason is the
      * still-open {@code LINE_SELECTION_RULE}: with several moving lines the
@@ -461,14 +466,14 @@ public final class IChingEngine implements MetaphysicalEngine<IChingCastInput, I
             // That is a real reading — the text declines to pronounce — so it
             // is reported as NEUTRAL rather than left as a silent gap.
             signals.add(new Signal(UUID.randomUUID().toString(), ENGINE_ID, CatHungLexicon.SCHOOL,
-                    Dimension.OTHER, "ICHING_CAT_HUNG_" + tag + "_KHONG_PHAN_DINH",
+                    Dimension.DECISION, "ICHING_CAT_HUNG_" + tag + "_KHONG_PHAN_DINH",
                     Polarity.NEUTRAL, Strength.WEAK, applicability, false,
                     List.of(source.evidenceId()), groupId));
             return signals;
         }
         for (CatHungLexicon.Match match : matches) {
             signals.add(new Signal(UUID.randomUUID().toString(), ENGINE_ID, CatHungLexicon.SCHOOL,
-                    Dimension.OTHER, "ICHING_CAT_HUNG_" + tag + "_" + match.code(),
+                    Dimension.DECISION, "ICHING_CAT_HUNG_" + tag + "_" + match.code(),
                     match.polarity(), match.strength(), applicability, false,
                     List.of(source.evidenceId()), groupId));
         }
@@ -510,6 +515,8 @@ public final class IChingEngine implements MetaphysicalEngine<IChingCastInput, I
             fact.put("hanTu", judgment.hanTu());
             fact.put("hanViet", judgment.hanViet());
             fact.put("nghia", judgment.nghia());
+            fact.put("title", "Quẻ " + IChingReadingWriter.name(hexagram));
+            fact.put("meaning", Map.of("general", IChingReadingWriter.text(hexagram)));
             fact.put("sourcePage", judgment.sourcePage());
             judgment.noteIfPresent().ifPresent(note -> fact.put("note", note));
             return new Evidence(UUID.randomUUID().toString(), ENGINE_ID, JUDGMENT_SCHOOL, ruleId,
@@ -532,6 +539,8 @@ public final class IChingEngine implements MetaphysicalEngine<IChingCastInput, I
             fact.put("hanTu", judgment.hanTu());
             fact.put("hanViet", judgment.hanViet());
             fact.put("nghia", judgment.nghia());
+            fact.put("title", "Hào " + judgment.label());
+            fact.put("meaning", Map.of("general", "Hào " + judgment.label() + " nói: " + judgment.nghia()));
             if (judgment.sourcePage() != null) {
                 fact.put("sourcePage", judgment.sourcePage());
             }

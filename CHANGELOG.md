@@ -8,6 +8,37 @@ giải thích vì sao kết quả thay đổi.
 
 ## [Unreleased]
 
+### Luận đúng câu hỏi, ngày sinh rõ ràng, bàn Tarot thẳng hàng (2026-12-26)
+
+**Kết quả thay đổi:** tổng luận của câu hỏi theo chủ đề. Số liệu, tín hiệu và kết luận của từng môn không đổi.
+
+- **Tổng luận:** bỏ tín hiệu ngoài chủ đề kể cả khi mạnh, trừ tín hiệu quan trọng; prompt AI không còn đi qua tiền bạc, tình cảm khi câu hỏi là về chuyện khác. Mức áp dụng của từng môn nay theo chủ đề, giống lúc tính kết luận chung. Trước đây tổng luận dùng mức gốc, nên có thể nói ngược với ô kết luận.
+- **Trang kết quả:** câu hỏi theo chủ đề chỉ bày phần trả lời đúng chủ đề, phần còn lại gom vào một khối đóng ở cuối mỗi môn. Tarot đọc từng vị trí bằng nghĩa của chủ đề, đủ mọi lá.
+- **Ngày sinh:** form đọc lại ngày dương sẽ dùng, kể cả khi nhập ngày âm. Thần số học ghi rõ phép tính Số Chủ Đạo. Công thức không đổi.
+- **Tarot:** Thập tự Celtic xếp theo lưới 4 × 4; lá nào cũng có tên tiếng Việt bên dưới; lá không còn đè lên thanh đầu trang.
+
+### Sửa kết luận chung, luận sâu Tử Vi và Bát Tự (2026-12-26)
+
+**Kết quả thay đổi:**
+
+- **Tổng hợp:** môn ở mức `LOW` chỉ bỏ phiếu khi không có môn `HIGH`/`MEDIUM` nói về cùng chuyện, trừ tín hiệu quan trọng. Trước đây mức áp dụng không có tác dụng. Một môn có ý kiến, các môn khác trung tính thì không còn gọi là "đồng thuận". Kết luận đầu trang chỉ tính trên các chuyện thuộc chủ đề, mâu thuẫn ở chuyện khác vẫn liệt kê bên dưới.
+- **Bát Tự 2.1:** vận và năm có tổng điểm bằng 0 nay là trung tính, trước đây bị luận là xấu. Thêm lời luận cho cả chuỗi Đại Vận, mười hai tháng, và lời nhắc khi vượng nhược sát ranh giới.
+- **Tử Vi 1.1:** tín hiệu từng cung nay xét độ sáng của sao, sát tinh, cát tinh, Tuần/Triệt và ba cung chiếu. Thêm 12 cách cục, lưu Tứ Hóa, Tiểu Hạn, mười hai tháng, Đại Hạn luận theo sao. Khi có nơi sinh, giờ được chỉnh theo mặt trời giống Bát Tự; trước đây hai môn có thể dùng hai giờ khác nhau cho cùng một người.
+- **Kinh Dịch 1.1:** tín hiệu cát/hung chuyển sang mục Quyết định, nên có mặt trong tổng luận theo chủ đề. `RELATIONSHIP` và `DAILY_ACTION` nhận thêm mục này. Có bài luận riêng.
+- **Bát Trạch 1.1:** có bài luận riêng, tín hiệu dẫn về bằng chứng.
+
+**API:** thêm `POST /api/v1/calendar/solar` đổi ngày âm sang dương; `ziwei` nhận thêm `region`, `longitude`.
+
+**Giao diện:** ba câu tóm tắt và việc nên làm ở đầu bài; chạm một cung Tử Vi để đọc luận và thấy ba cung chiếu; dòng thời gian Đại Vận, Đại Hạn và từng tháng; in hoặc lưu PDF; nhập ngày âm kể cả tháng nhuận; nhớ thông tin sinh trong trình duyệt khi người dùng đồng ý.
+
+### Neon Postgres
+
+- Production (Render) chuyển từ Supabase sang Neon Postgres, bắt đầu với
+  database trống: các kết quả tính trước đó không được chuyển sang, nên link
+  kết quả cũ không còn mở được. Không đổi code hay migration.
+- Thêm hướng dẫn dùng direct host, `DESTINY_DB_POOL_MIN_IDLE=0` và
+  `MANAGEMENT_HEALTH_DB_ENABLED=false` để compute Neon ngủ được khi rảnh.
+
 ### Làm lại giao diện web (2026-12-26)
 
 Không đổi kết quả tính, API hay phiên bản rule.

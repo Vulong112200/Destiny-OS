@@ -91,7 +91,7 @@ public class BaziTaskFactory implements EngineTaskFactory {
         }
     }
 
-    private static VietnameseRegion parseRegion(String region) {
+    static VietnameseRegion parseRegion(String region) {
         if (region == null || region.isBlank()) {
             return VietnameseRegion.UNKNOWN;
         }

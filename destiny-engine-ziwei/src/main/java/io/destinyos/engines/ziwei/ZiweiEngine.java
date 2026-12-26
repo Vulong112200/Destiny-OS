@@ -26,7 +26,7 @@ import java.util.UUID;
 public final class ZiweiEngine implements MetaphysicalEngine<ZiweiInput, ZiweiChart> {
 
     public static final String ENGINE_ID = "ZIWEI";
-    public static final String RULE_VERSION = "1.0";
+    public static final String RULE_VERSION = "1.1";
     public static final String SCHOOL = "Tử Vi Đẩu Số, phái Thiên Lương";
 
     private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
@@ -62,9 +62,10 @@ public final class ZiweiEngine implements MetaphysicalEngine<ZiweiInput, ZiweiCh
                 HourBranchResolver.branchAt(input.birthTime(), policy).ordinal() + 1,
                 input.gender() == Gender.MALE);
 
-        Integer year = context == null || context.calculatedAt() == null ? null
-                : lunar(LocalDate.ofInstant(context.calculatedAt(), VIETNAM)).year();
-        Evidence reading = ZiweiReadingWriter.write(chart, year);
+        LunarDate today = context == null || context.calculatedAt() == null ? null
+                : lunar(LocalDate.ofInstant(context.calculatedAt(), VIETNAM));
+        Integer year = today == null ? null : today.year();
+        Evidence reading = ZiweiReadingWriter.write(chart, today);
         return EngineResult.success(chart, List.of(chartEvidence(chart, year), reading),
                 ZiweiReadingWriter.signals(chart, year, reading.evidenceId()));
     }
@@ -102,6 +103,7 @@ public final class ZiweiEngine implements MetaphysicalEngine<ZiweiInput, ZiweiCh
             cell.put("decadeStart", c.decadeStart());
             cell.put("currentDecade", c == decade);
             cell.put("smallYear", Names.branch(c.smallYear()));
+            cell.put("currentSmallYear", year != null && c == chart.smallYearCell(year));
             cell.put("tuan", c.tuan());
             cell.put("triet", c.triet());
             return cell;

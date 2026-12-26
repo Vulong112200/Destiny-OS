@@ -22,6 +22,13 @@ class PythagoreanCalculatorTest {
     class LifePath {
 
         @Test
+        @DisplayName("1/12/2000 is a 6; the same digits read as a lunar date are 26/12/2000, a 4")
+        void solarAndLunarReadingsOfTheSameDigitsDiffer() {
+            assertThat(PythagoreanCalculator.lifePath(LocalDate.of(2000, 12, 1))).isEqualTo(6);
+            assertThat(PythagoreanCalculator.lifePath(LocalDate.of(2000, 12, 26))).isEqualTo(4);
+        }
+
+        @Test
         @DisplayName("15 March 1990 reduces to 1 (source: numerologist.com worked example)")
         void marchFifteenNineteenNinety() {
             int result = PythagoreanCalculator.lifePath(LocalDate.of(1990, 3, 15));

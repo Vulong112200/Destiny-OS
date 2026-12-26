@@ -286,11 +286,32 @@ class ArchitectureRulesTest {
                 .or(com.tngtech.archunit.core.domain.properties.HasName.Predicates.name("degreesIntoSign"))
                 .or(com.tngtech.archunit.core.domain.properties.HasName.Predicates.name("obliquityDegrees"))
                 .or(com.tngtech.archunit.core.domain.properties.HasName.Predicates.name("ramcDegrees"));
+        // Planet positions and aspects (R5, 2026-09): angles, orbs and distance.
+        var planetaryFields = java.util.Set.of("actualAngleDegrees",
+                "exactAngleDegrees",
+                "orbDegrees",
+                "orbLimitDegrees",
+                "baseOrbDegrees",
+                "luminaryOrbDegrees",
+                "distanceAu",
+                "longitudeDegrees",
+                "eclipticLatitudeDegrees");
+        // Coefficients of the published ELP2000 and VSOP87 series, by owner and name.
+        var seriesTerms = java.util.regex.Pattern.compile(
+                "Elp2000MoonPosition\\$MainTerm\\.(a|c2|c3|c4|c5|c6)"
+                        + "|Elp2000MoonPosition\\$(PlanetaryTerm|StdTerm)\\.(amplitude|phaDeg)"
+                        + "|Vsop87PlanetPosition\\$Term\\.[abc]");
+        var astronomicalFields = com.tngtech.archunit.base.DescribedPredicate
+                .<com.tngtech.archunit.core.domain.JavaField>describe("named astronomical quantities", f ->
+                        f.getOwner().getPackageName().startsWith("io.destinyos.engines.astrology")
+                                && (planetaryFields.contains(f.getName()) || seriesTerms.matcher(
+                                        f.getOwner().getName().replaceAll(".*\\.", "") + "." + f.getName()).matches()));
         ArchRule rule = fields()
                 .that().areDeclaredInClassesThat()
                 .resideInAPackage("io.destinyos.engines..")
                 .and().areNotStatic()
                 .and(com.tngtech.archunit.base.DescribedPredicate.not(allowedGeometricFields))
+                .and(com.tngtech.archunit.base.DescribedPredicate.not(astronomicalFields))
                 .should().notHaveRawType(double.class)
                 .andShould().notHaveRawType(float.class)
                 .andShould().notHaveRawType(Double.class)

@@ -1,0 +1,67 @@
+"use client";
+
+import { useState } from "react";
+
+export interface TimelineData {
+  title: string;
+  periods: {
+    label: string;
+    title: string;
+    current: boolean;
+    /** 1 favourable, 0 balanced, -1 needs care. */
+    lean: number;
+    text: string;
+  }[];
+}
+
+function leanOf(lean: number): { word: string; tone: string } {
+  if (lean > 0) return { word: "thuận", tone: "text-cat" };
+  if (lean < 0) return { word: "cần giữ", tone: "text-hung" };
+  return { word: "bình bình", tone: "text-slate-600" };
+}
+
+/** A run of periods, one readable at a time; on paper all of them are printed. */
+export function Timeline({ title, periods }: TimelineData) {
+  const [open, setOpen] = useState(() => Math.max(0, periods.findIndex((p) => p.current)));
+
+  return (
+    <section className="border-t border-slate-100 py-4">
+      <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+      <div role="group" aria-label={title} className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-6 print:hidden">
+        {periods.map((p, i) => {
+          const { word, tone } = leanOf(p.lean);
+          return (
+            <button
+              key={p.label}
+              type="button"
+              aria-pressed={i === open}
+              onClick={() => setOpen(i)}
+              className={`rounded-lg border px-2 py-2 text-left text-sm ${
+                i === open ? "border-son bg-son-nhat" : "border-slate-200 bg-white hover:border-slate-400"
+              }`}
+            >
+              <span className="block font-medium text-slate-900">{p.label}</span>
+              <span className={`block text-xs ${tone}`}>{word}</span>
+              {p.current && <span className="block text-xs font-semibold text-son">đang ở đây</span>}
+            </button>
+          );
+        })}
+      </div>
+      <div aria-live="polite">
+        {periods.map((p, i) => (
+          <div key={p.label} className={`mt-4 ${i === open ? "" : "hidden print:block"}`}>
+            <h4 className="font-semibold text-slate-900">
+              <span className="hidden print:inline">{p.label}. </span>
+              {p.title}
+            </h4>
+            <div className="mt-1 max-w-prose space-y-3 leading-relaxed text-slate-700">
+              {p.text.split("\n\n").map((paragraph, j) => (
+                <p key={j}>{paragraph}</p>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

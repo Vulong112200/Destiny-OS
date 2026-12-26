@@ -57,7 +57,7 @@ export function NarrativeRegenerateButton({ calculationId }: { calculationId: st
         type="button"
         onClick={taoLai}
         disabled={dangChay}
-        className="rounded-md border border-indigo-300 bg-white px-2.5 py-1 text-xs font-medium text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60"
+        className="print:hidden rounded-md border border-indigo-300 bg-white px-2.5 py-1 text-xs font-medium text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {dangChay ? "Đang tạo lại…" : "Tạo lại phần diễn giải"}
       </button>

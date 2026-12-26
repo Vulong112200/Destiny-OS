@@ -145,6 +145,21 @@ class FengShuiKuaEngineTest {
         }
 
         @Test
+        @DisplayName("Every Kua and direction has its prose, and signals cite the reading")
+        void signalsCiteTheReading() {
+            for (Trigram t : Trigram.values()) {
+                assertThat(BatTrachReadingWriter.CONTENT.keys()).contains("cung." + t);
+            }
+            for (CompassDirection d : CompassDirection.values()) {
+                var result = run(LocalDateTime.of(1990, 8, 20, 9, 0), Gender.MALE, d);
+                var reading = result.evidence().stream()
+                        .filter(e -> e.ruleId().equals("FENGSHUI_KUA_READING")).findFirst().orElseThrow();
+                assertThat(result.signals()).isNotEmpty()
+                        .allSatisfy(s -> assertThat(s.evidenceIds()).containsExactly(reading.evidenceId()));
+            }
+        }
+
+        @Test
         @DisplayName("Signals from one facing assessment share an evidence group")
         void signalsShareOneEvidenceGroup() {
             // FUSION_ENGINE_SPEC §5: one finding must not be counted several

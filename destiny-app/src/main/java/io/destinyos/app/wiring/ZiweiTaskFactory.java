@@ -6,6 +6,9 @@ import io.destinyos.api.service.EngineTaskFactory;
 import io.destinyos.engines.ziwei.ZiweiEngine;
 import io.destinyos.engines.ziwei.ZiweiInput;
 import io.destinyos.execution.EngineTask;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
@@ -25,7 +28,15 @@ public class ZiweiTaskFactory implements EngineTaskFactory {
         if (ziwei == null || ziwei.birthDate() == null) {
             return Optional.empty();
         }
-        return Optional.of(EngineTask.of(engine, new ZiweiInput(ziwei.birthDate(), ziwei.birthTime(),
+        LocalDate date = ziwei.birthDate();
+        LocalTime time = ziwei.birthTime();
+        if (time != null) {
+            LocalDateTime solar = BirthInstants.solar(LocalDateTime.of(date, time),
+                    BaziTaskFactory.parseRegion(ziwei.region()), ziwei.longitude());
+            date = solar.toLocalDate();
+            time = solar.toLocalTime();
+        }
+        return Optional.of(EngineTask.of(engine, new ZiweiInput(date, time,
                 BaziTaskFactory.parseGender(ziwei.gender()))));
     }
 }

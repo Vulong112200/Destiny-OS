@@ -106,7 +106,7 @@ public final class ScenarioEngine {
                     .toList();
         });
 
-        var fusionResult = fusion.fuse(clampedSignals);
+        var fusionResult = fusion.fuse(clampedSignals, definition.dimensions());
 
         return new ScenarioResult(scenarioType, true, execution, unavailable,
                 outsideScenario, fusionResult);

@@ -104,6 +104,23 @@
  * `font-sans` utility on <body>, which resolves through --font-sans above.
  */
 
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body {
+    background: white;
+  }
+
+  h2,
+  h3,
+  h4,
+  summary {
+    break-after: avoid;
+  }
+}
+
 /*
  * Anyone who has asked their system for less motion gets none. The Tarot
  * ritual and the result-page reveal are the only heavy animations here, and

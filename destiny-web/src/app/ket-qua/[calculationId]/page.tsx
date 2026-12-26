@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { fetchLabels, findCalculation } from "@/lib/api";
 import { engineName } from "@/lib/labels";
+import { topicConflicts } from "@/lib/reading";
 import { asSupportedScenario } from "@/lib/scenarioMeta";
 import { NarrativePanel, NarrativePanelSkeleton } from "@/components/NarrativePanel";
 import { isSingleReading, readingsOf } from "@/components/ReadingSections";
@@ -72,7 +73,7 @@ export default async function ResultPage({
     { id: "dien-giai", label: "Tổng luận" },
     ...readingsOf(result).map((e) => ({ id: `luan-${e.engine}`, label: engineName(e.engine, labels) })),
     ...(isSingleReading(result) ? [] : [{ id: "tra-loi", label: "So từng chuyện giữa các môn" }]),
-    ...(!isSingleReading(result) && result.fusion && result.fusion.conflicts.length > 0
+    ...(!isSingleReading(result) && topicConflicts(result).length > 0
       ? [{ id: "mau-thuan", label: "Điểm khác biệt" }]
       : []),
     ...(hasChartData(result) ? [{ id: "du-lieu", label: "Dữ liệu tính toán" }] : []),
@@ -82,7 +83,7 @@ export default async function ResultPage({
   return (
     <div className="space-y-6">
       <ResultHero result={result} scenario={scenario} />
-      <details className="rounded-xl border border-slate-200 bg-white px-4 py-3 lg:hidden">
+      <details className="rounded-xl border border-slate-200 bg-white px-4 py-3 lg:hidden print:hidden">
         <summary className="cursor-pointer text-sm font-semibold text-slate-900">Trong trang này</summary>
         <nav aria-label="Trong trang này" className="mt-2">
           <SectionLinks sections={sections} />

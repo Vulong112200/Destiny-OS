@@ -43,6 +43,8 @@ export async function NarrativePanel({ calculationId }: { calculationId: string 
   }
 
   const laFallback = isFallbackNarrative(narrative);
+  const paragraphs = narrative.summary.split(/\n{2,}/);
+  const { gist, action } = shortVersion(paragraphs);
 
   return (
     <section
@@ -57,11 +59,27 @@ export async function NarrativePanel({ calculationId }: { calculationId: string 
         </span>
       </div>
 
-      <div className="max-w-prose space-y-3 leading-relaxed text-slate-800">
-        {narrative.summary.split(/\n{2,}/).map((paragraph, i) => (
-          <p key={i}>{paragraph}</p>
+      <ul className="max-w-prose list-outside list-disc space-y-2 pl-5 text-lg leading-relaxed text-slate-900">
+        {gist.map((sentence, i) => (
+          <li key={i}>{sentence}</li>
         ))}
-      </div>
+      </ul>
+      {action && (
+        <p className="mt-4 max-w-prose rounded-lg border-l-4 border-son bg-white px-4 py-3 leading-relaxed text-slate-900">
+          {action}
+        </p>
+      )}
+
+      {paragraphs.length > 1 && (
+        <details className="mt-4">
+          <summary className="cursor-pointer font-medium text-indigo-700">Đọc cả bài tổng luận</summary>
+          <div className="mt-3 max-w-prose space-y-3 leading-relaxed text-slate-800">
+            {paragraphs.slice(0, -1).map((paragraph, i) => (
+              <p key={i}>{paragraph}</p>
+            ))}
+          </div>
+        </details>
+      )}
 
       <div className="mt-5">
         <NarrativeList title="Để bạn tự hỏi" items={narrative.reflectionQuestions} />
@@ -86,6 +104,22 @@ export async function NarrativePanel({ calculationId }: { calculationId: string 
       </details>
     </section>
   );
+}
+
+/**
+ * Three sentences and one action out of the full text. Both writers, the model
+ * and the built-in one, open with the answer, give each area its own paragraph
+ * and close with what to do.
+ */
+function shortVersion(paragraphs: string[]): { gist: string[]; action: string | null } {
+  const sentences = (text: string) => text.split(/(?<=[.!?])\s+/);
+  const last = paragraphs.length > 1 ? paragraphs[paragraphs.length - 1] : null;
+  const [opening, ...areas] = last ? paragraphs.slice(0, -1) : paragraphs;
+  // The built-in text repeats the question before it answers.
+  const first = sentences(opening);
+  const answer = first.slice(Math.max(0, first.findIndex((s) => s.startsWith("Nhìn chung"))));
+  const gist = [answer[0], ...areas.map((a) => sentences(a)[0]).slice(0, 2), ...answer.slice(1)].slice(0, 3);
+  return { gist, action: last };
 }
 
 /** Placeholder shown while the narrative is still being generated. */

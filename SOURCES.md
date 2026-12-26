@@ -38,7 +38,8 @@ Code lịch được viết độc lập. Hai bản cài đặt cộng đồng c
 | Dụng Thần | Cùng sách, chương 11 mục IV, tr.378-381 | Trích trực tiếp, một trường phái. Hai ca sách không nói: Thiên Ấn dùng quy tắc của Chính Ấn, Tài nhược lấy Tỉ Kiếp rồi tới Ấn, là do dự án chọn | [BaziDungThanResolver.java](destiny-engine-bazi/src/main/java/io/destinyos/engines/bazi/BaziDungThanResolver.java) |
 | Điều Hầu | [窮通寶鑑](https://zh.wikisource.org/wiki/穷通宝鉴) | Trích từ bản Wikisource. Tháng nào bản này thiếu thì dùng quy tắc chung: đông cần Hỏa, hạ cần Thủy | Như trên |
 | Lục Xung làm yếu chi | Trừ 1/3 độ của hai chi xung | Dự án ước lượng | [DayMasterStrengthResolver.java](destiny-engine-bazi/src/main/java/io/destinyos/engines/bazi/DayMasterStrengthResolver.java) |
-| Lưu Niên, sáu thần sát | Quy tắc phổ biến | Dự án chọn theo cách dùng chung, không trích dẫn từng mục | [BaziOutlook.java](destiny-engine-bazi/src/main/java/io/destinyos/engines/bazi/BaziOutlook.java) |
+| Báo "gần ranh giới vượng/nhược" | Khi cách ngưỡng 40% không quá 3 điểm | Dự án tự đặt biên độ, không có nguồn. Chỉ thêm một lời nhắc, không đổi kết quả | [BaziReadingWriter.java](destiny-engine-bazi/src/main/java/io/destinyos/engines/bazi/BaziReadingWriter.java) |
+| Lưu Niên, mười hai tháng, sáu thần sát | Quy tắc phổ biến | Dự án chọn theo cách dùng chung, không trích dẫn từng mục | [BaziOutlook.java](destiny-engine-bazi/src/main/java/io/destinyos/engines/bazi/BaziOutlook.java) |
 | Lời luận | | Dự án tự soạn, có dùng AI | [bazi.txt](destiny-engine-bazi/src/main/resources/content/bazi.txt) |
 
 Khi so với 10 lá số mẫu ở chương 23 của sách, phần Dụng Thần khớp 6 và lệch 4. Lý do của từng ca nằm trong [BaziDungThanResolverGoldenTest.java](destiny-engine-bazi/src/test/java/io/destinyos/engines/bazi/BaziDungThanResolverGoldenTest.java).
@@ -49,7 +50,10 @@ Khi so với 10 lá số mẫu ở chương 23 của sách, phần Dụng Thần
 |---|---|---|---|
 | An sao, Cục, Tứ Hóa, miếu hãm, Đại Hạn, Tiểu Hạn | Phái Thiên Lương, qua mã nguồn [doanguyen/lasotuvi](https://github.com/doanguyen/lasotuvi) | Viết lại bằng Java theo quy tắc của mã nguồn này; 500 lá số ngẫu nhiên trùng vị trí sao. Khi so, tên hai sao Thai và Dưỡng của `lasotuvi` được đổi chỗ cho nhau | [ZiweiCalculator.java](destiny-engine-ziwei/src/main/java/io/destinyos/engines/ziwei/ZiweiCalculator.java), [MajorStar.java](destiny-engine-ziwei/src/main/java/io/destinyos/engines/ziwei/MajorStar.java) |
 | Đối chiếu độc lập | [SylarLong/iztro](https://github.com/SylarLong/iztro) | Chỉ lệch ở chỗ khác trường phái: Thiên Khôi/Thiên Việt, Hỏa Tinh/Linh Tinh, Tứ Hóa của can Canh (Khoa, Kỵ) và can Nhâm (Khoa). Các chỗ này theo Thiên Lương | |
-| Lời luận 12 cung | | Dự án tự soạn, có dùng AI | [ziwei-a.txt](destiny-engine-ziwei/src/main/resources/content/ziwei-a.txt), [ziwei-b.txt](destiny-engine-ziwei/src/main/resources/content/ziwei-b.txt) |
+| Mười hai tháng âm (an 斗君 từ cung Thái Tuế của năm) | [紫微斗數全書](https://zh.wikisource.org/zh-hant/紫微斗數全書/全覽): "於流年太歲宮起正月逆至本生月，又從本生月起子順數至本生時安斗君" | Trích từ bản Wikisource, một nguồn | [ZiweiChart.java](destiny-engine-ziwei/src/main/java/io/destinyos/engines/ziwei/ZiweiChart.java) |
+| 12 cách cục | Cùng sách: 紫府朝垣, 府相朝垣, 七殺破軍宜出外, 機月同梁作吏人, 巨日同宮, 日月守不如照合, 七殺寅申子午, 貪狼遇火, 貪武墓中居, 左右夾命, 祿馬交馳, 科權祿拱 | Trích từ bản Wikisource. Hai chỗ dự án đọc khác sách: Cơ Nguyệt Đồng Lương không đòi Mệnh ở Dần hoặc Thân; Tham Hỏa đòi hai sao cùng cung Mệnh | [ZiweiReadingWriter.java](destiny-engine-ziwei/src/main/java/io/destinyos/engines/ziwei/ZiweiReadingWriter.java) |
+| Cân thuận và khó của một cung | Độ sáng chính tinh, sáu cát tinh, Lộc Tồn, sáu sát tinh, Tứ Hóa; ba cung chiếu gộp thành một tiếng nói; Tuần hoặc Triệt làm nhẹ đi một bậc | Dự án tự đặt cách đếm, mọi sao nặng như nhau | Như trên |
+| Lời luận 12 cung, hạn và cách cục | | Dự án tự soạn, có dùng AI | [ziwei-a.txt](destiny-engine-ziwei/src/main/resources/content/ziwei-a.txt), [ziwei-b.txt](destiny-engine-ziwei/src/main/resources/content/ziwei-b.txt), [ziwei-c.txt](destiny-engine-ziwei/src/main/resources/content/ziwei-c.txt) |
 
 Tháng nhuận tính theo chính số của tháng đó, giống `lasotuvi`.
 
@@ -74,6 +78,7 @@ Tháng nhuận tính theo chính số của tháng đó, giống `lasotuvi`.
 | Dịch âm, dịch nghĩa | Ngô Tất Tố, *Kinh Dịch Trọn Bộ*, NXB Văn Học | Trích trực tiếp, có số trang; chưa ai đọc kiểm bản dịch | Như trên |
 | Cát/hung | Nguyễn Hiến Lê, *Kinh Dịch - Đạo Của Người Quân Tử*, tr.92 | Năm chữ trích trực tiếp; mười dạng ghép do dự án suy ra | [CatHungLexicon.java](destiny-engine-iching/src/main/java/io/destinyos/engines/iching/CatHungLexicon.java) |
 | Hào làm chủ | Cùng sách, tr.101-103 | Trích trực tiếp | [HaoLamChu.java](destiny-engine-iching/src/main/java/io/destinyos/engines/iching/HaoLamChu.java) |
+| Lời luận 64 quẻ bằng lời thường | | Dự án tự soạn, có dùng AI | [iching.txt](destiny-engine-iching/src/main/resources/content/iching.txt) |
 
 ### Phong Thủy Bát Trạch (`FENGSHUI_KUA`)
 
@@ -83,6 +88,7 @@ Tháng nhuận tính theo chính số của tháng đó, giống `lasotuvi`.
 | Bảng tám hướng | Quy tắc biến hào 八宅歌訣 / Bát Biến Du Niên (sina, zhihu, lyhocphuongdong.vn) | Suy ra từ quy tắc, khớp 60/64 ô với bảng của masterseanchan.com và 8/8 với nguyenthehoa.com | [BatTrachTable.java](destiny-engine-fengshui/src/main/java/io/destinyos/engines/fengshui/BatTrachTable.java) |
 | Lĩnh vực đời sống | kasai.com.vn, xaydung365.com.vn, nguyenthehoa.com | Dự án tự gán, dựa trên mô tả của các trang này | [BatTrachMeanings.java](destiny-engine-fengshui/src/main/java/io/destinyos/engines/fengshui/BatTrachMeanings.java) |
 | Lời giải hiển thị | Bản nháp nội bộ của dự án | Dự án tự soạn | [BatTrachRelationMeanings.java](destiny-engine-fengshui/src/main/java/io/destinyos/engines/fengshui/BatTrachRelationMeanings.java) |
+| Bài luận cung phi và tám hướng | | Dự án tự soạn, có dùng AI | [battrach.txt](destiny-engine-fengshui/src/main/resources/content/battrach.txt) |
 
 ### Tarot (`TAROT_RWS`)
 

@@ -129,6 +129,19 @@ class NumerologyEngineTest {
     }
 
     @Test
+    @DisplayName("The reading states which solar date was used and how it adds up")
+    void readingShowsTheLifePathArithmetic() {
+        assertThat(basisFor(LocalDate.of(2000, 12, 1))).contains("dương lịch 1/12/2000", "1 + 3 + 2 = 6.");
+        assertThat(basisFor(LocalDate.of(2000, 12, 26)))
+                .contains("dương lịch 26/12/2000", "8 + 3 + 2 = 13, rút gọn còn 4.");
+    }
+
+    private String basisFor(LocalDate birthDate) {
+        return (String) engine.calculate(new NumerologyInput("Lê Văn Bình", birthDate), context())
+                .evidence().get(5).fact().get("basis");
+    }
+
+    @Test
     @DisplayName("Metadata names a real school and source, matching the registry seed")
     void metadataNamesSchoolAndSource() {
         var metadata = engine.metadata();

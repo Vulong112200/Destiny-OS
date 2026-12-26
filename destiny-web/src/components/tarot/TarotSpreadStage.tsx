@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { CSSProperties } from "react";
 import { m, useReducedMotion } from "framer-motion";
 import { MotionScope } from "@/components/MotionScope";
 import { TarotCard, TarotTile } from "@/components/TarotCard";
@@ -123,7 +124,8 @@ export function TarotSpreadStage({
     <MotionScope>
       <TarotBackDefs />
       <div
-        className="@container relative mx-auto w-full max-w-3xl"
+        // `isolate`: z-index của các lá chỉ so với nhau, không đè lên thanh đầu trang.
+        className={`@container relative isolate mx-auto w-full ${aspect < 1 ? "max-w-2xl" : "max-w-3xl"}`}
         style={{ aspectRatio: String(aspect) }}
       >
         {draws.map((d, i) => {
@@ -152,6 +154,21 @@ export function TarotSpreadStage({
                   positionLabel={d.positionLabel}
                 />
               </Entering>
+              {revealed.has(d.evidenceId) && (
+                <span
+                  data-card-caption
+                  // Chú giải bên dưới đọc cùng nội dung cho trình đọc màn hình.
+                  aria-hidden
+                  className="pointer-events-none absolute left-1/2 w-max -translate-x-1/2 rounded bg-white/95 px-1 text-center text-[clamp(10px,2cqw,14px)] leading-tight font-medium text-slate-900"
+                  style={captionPlace(slot.rotate, cardWidth, aspect < 1 ? 1.75 : 1.2)}
+                >
+                  {tarotCardNameVi(d.cardId, d.cardName)}
+                  {d.orientation === "REVERSED" && (
+                    // Khung hẹp không đủ chỗ; hình đã lộn ngược và chú giải bên dưới có ghi.
+                    <span className="hidden font-normal text-slate-600 @md:inline"> (ngược)</span>
+                  )}
+                </span>
+              )}
             </div>
           );
         })}
@@ -160,6 +177,26 @@ export function TarotSpreadStage({
       <SpreadLegend draws={draws} revealed={revealed} />
     </MotionScope>
   );
+}
+
+/**
+ * Chỗ đặt tên lá: ngay dưới hộp bao của lá sau khi nghiêng, nên chữ luôn nằm
+ * ngang và không che hình. Ảnh gốc chỉ in tên trên một số lá (các lá số 2 đến 10
+ * không có), vì vậy tên phải do trang viết ra cho cả bộ.
+ *
+ * <p>`widthInCards`: tên được rộng gấp mấy lần lá trước khi xuống dòng; tùy khe
+ * giữa hai lá cạnh nhau của kiểu trải.
+ *
+ * <p>Lá giao cắt là ngoại lệ: tên neo ở mép dưới và nở ngược lên, vì ngay bên
+ * dưới đã là tên của lá 1.
+ */
+function captionPlace(rotate: number, cardWidth: number, widthInCards: number): CSSProperties {
+  const rad = (Math.abs(rotate) * Math.PI) / 180;
+  const half = (cardWidth * (CARD_RATIO * Math.cos(rad) + Math.sin(rad)) * 100) / 2;
+  const maxWidth = `${(cardWidth * widthInCards * 100).toFixed(2)}cqw`;
+  return rotate === 90
+    ? { bottom: `calc(50% - ${(half + 4.5).toFixed(2)}cqw)`, maxWidth }
+    : { top: `calc(50% + ${(half + 0.8).toFixed(2)}cqw)`, maxWidth };
 }
 
 /**

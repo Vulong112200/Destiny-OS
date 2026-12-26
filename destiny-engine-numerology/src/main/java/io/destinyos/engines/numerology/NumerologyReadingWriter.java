@@ -44,7 +44,7 @@ final class NumerologyReadingWriter {
         String path = "LIFE_PATH." + p.lifePath().value();
         int maturity = NumerologyReduction.reduce(p.lifePath().value() + p.expression().value());
 
-        Reading reading = new Reading("Số Chủ Đạo " + p.lifePath().value(), BASIS)
+        Reading reading = new Reading("Số Chủ Đạo " + p.lifePath().value(), BASIS + " " + arithmetic(birthDate))
                 .section("Số Chủ Đạo " + p.lifePath().value(), Dimension.OTHER, CONTENT.get(path));
         number(reading, "Số Sứ Mệnh", p.expression());
         number(reading, "Số Linh Hồn", p.soulUrge());
@@ -77,6 +77,19 @@ final class NumerologyReadingWriter {
         reading.section("Lời nhắn cho bạn", Dimension.DECISION, advice);
         reading.meaning(Dimension.DECISION, advice);
         return reading.toEvidence(NumerologyEngine.ENGINE_ID, "Pythagorean", "2.0");
+    }
+
+    /** The Life Path sum spelled out, so a birthday entered in the wrong calendar is easy to spot. */
+    private static String arithmetic(LocalDate birthDate) {
+        int month = NumerologyReduction.reduce(birthDate.getMonthValue());
+        int day = NumerologyReduction.reduce(birthDate.getDayOfMonth());
+        int year = NumerologyReduction.reduce(birthDate.getYear());
+        int sum = month + day + year;
+        int reduced = NumerologyReduction.reduce(sum);
+        return "Số Chủ Đạo tính từ ngày dương lịch %d/%d/%d: ngày rút gọn còn %d, tháng còn %d, năm còn %d; %d + %d + %d = %d%s."
+                .formatted(birthDate.getDayOfMonth(), birthDate.getMonthValue(), birthDate.getYear(),
+                        day, month, year, day, month, year, sum,
+                        reduced == sum ? "" : ", rút gọn còn " + reduced);
     }
 
     /** One signal per life area. Without a date there is no personal year, so nothing leans either way. */

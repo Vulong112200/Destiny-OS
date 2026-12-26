@@ -58,7 +58,7 @@ Input → Validation → Calendar/Astronomy
 | `destiny-persistence` | JPA + Flyway migrations + methodology registry |
 | `destiny-engine-tarot` | Tarot — bộ bài RWS, rút bài có seed, lời luận riêng cho lá xuôi và lá ngược, theo vị trí trong trải bài |
 | `destiny-engine-numerology` | Thần số học Pythagoras — 5 chỉ số, Số Trưởng Thành, năm cá nhân, 4 đỉnh cao, số vắng trong tên |
-| `destiny-engine-bazi` | Bát Tự — **lập lá số Tứ Trụ và Đại Vận**: Tứ Trụ, Ngũ Hành, Tàng Can, Thập Thần, đếm Ngũ Hành, chuỗi vận 10 năm. Không phát sinh tín hiệu nào (phần luận giải còn chờ R1/R3) |
+| `destiny-engine-bazi` | Bát Tự — Tứ Trụ, Tàng Can, Thập Thần, vượng nhược, Dụng Thần (Thiệu Vĩ Hoa), Đại Vận, lưu niên, thần sát, và bài luận kèm tín hiệu cho từng lĩnh vực |
 | `destiny-engine-fengshui` | Phong Thủy **Bát Trạch** (Phase 10): cung phi + tám hướng Bát Biến Du Niên. Bảng hướng **dẫn xuất từ quy tắc biến hào**, không chép. Phát sinh tín hiệu thật khi có hướng để đối chiếu |
 | `destiny-engine-ziwei` | Tử Vi phái Thiên Lương — an sao 12 cung, Tứ Hóa, miếu hãm, Tuần/Triệt, Đại Hạn, Tiểu Hạn, và lời luận từng cung |
 | `destiny-fusion` | Tổng hợp kết luận theo luật (không phải trung bình có trọng số) |
@@ -288,7 +288,7 @@ Yêu cầu JDK 21 trở lên và Maven 3.9+.
 mvn verify
 ```
 
-### Chạy thật với database (Supabase Postgres)
+### Chạy thật với database (Neon Postgres)
 
 `mvn verify` chỉ dùng H2 trong bộ nhớ (profile `test`) — không cần cấu hình gì
 thêm. Nhưng để **chạy** ứng dụng thật (`mvn -pl destiny-app spring-boot:run`
@@ -296,13 +296,19 @@ hoặc `java -jar`), cần một Postgres thật vì profile mặc định
 (`application.yml`) chưa cấu hình sẵn datasource nào — tránh hardcode
 credentials vào file commit (Master Spec §28).
 
-1. Sao chép `.env.example` thành `.env` ở gốc repo, điền 3 biến lấy từ
-   Supabase (Project Settings → Database → Connection string → tab JDBC):
+1. Sao chép `.env.example` thành `.env` ở gốc repo, điền thông tin kết nối
+   direct của Neon (Neon Console → project → Connect):
    `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`,
-   `SPRING_DATASOURCE_PASSWORD`. Dùng **Session pooler** (cổng 5432), không
-   dùng Transaction pooler (cổng 6543) — Hibernate cần prepared statement mà
-   transaction pooler không hỗ trợ.
-2. `.env` bị `.gitignore` loại trừ, không bao giờ được commit.
+   `SPRING_DATASOURCE_PASSWORD`. Dùng **direct host**, không dùng host có
+   hậu tố `-pooler`; giữ `sslmode=require` trong URL. `neon init` cũng kéo
+   `DATABASE_URL` và `DATABASE_URL_UNPOOLED` vào `.env.local`, nhưng Spring
+   đọc ba biến `SPRING_DATASOURCE_*` trong `.env`.
+2. Đặt `DESTINY_DB_POOL_MIN_IDLE=0` để Hikari không giữ kết nối idle và
+   đánh thức compute Neon khi ứng dụng không có việc. `.env` và `.env.local`
+   đều bị `.gitignore` loại trừ, không bao giờ được commit.
+   Trên Render, đặt thêm `MANAGEMENT_HEALTH_DB_ENABLED=false`: health check
+   `/actuator/health` mặc định truy vấn database mỗi lần gọi, khiến Neon không
+   ngủ được. Đổi lại, health check sẽ không còn báo khi database gặp sự cố.
 3. Chạy `java -jar destiny-app/target/destiny-app-*.jar` **từ thư mục gốc
    repo** (nơi `.env` nằm) — `spring-dotenv` tự nạp file này vào Spring
    Environment lúc khởi động, Flyway tự chạy migration lên Postgres thật.

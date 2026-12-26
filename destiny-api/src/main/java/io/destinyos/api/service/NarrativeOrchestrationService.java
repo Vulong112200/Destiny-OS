@@ -8,6 +8,7 @@ import io.destinyos.ai.NarrativeService;
 import io.destinyos.ai.NarrativeSignalItem;
 import io.destinyos.api.dto.LabeledValue;
 import io.destinyos.api.dto.NarrativeResponseDto;
+import io.destinyos.core.signal.Applicability;
 import io.destinyos.core.signal.Dimension;
 import io.destinyos.fusion.DimensionState;
 import io.destinyos.i18n.VietnameseLabels;
@@ -115,13 +116,15 @@ public class NarrativeOrchestrationService {
                         (first, duplicate) -> first, LinkedHashMap::new));
 
         List<NarrativeSignalItem> signals = signalRepo.findByCalculationId(calculationId).stream()
-                .map(signal -> toNarrativeSignalItem(signal, evidenceById))
+                .map(signal -> toNarrativeSignalItem(signal, evidenceById, definition))
                 .toList();
         List<NarrativeConflictItem> conflicts = conflictRepo.findByCalculationId(calculationId).stream()
+                .filter(c -> c.dimension() == null || relevantDimensions.isEmpty()
+                        || relevantDimensions.contains(c.dimension()))
                 .map(this::toNarrativeConflictItem)
                 .toList();
         Map<String, Object> hardDataSummary = fusionResultRepo.findByCalculationId(calculationId)
-                .map(this::toHardDataSummary)
+                .map(fusion -> toHardDataSummary(fusion, relevantDimensions))
                 .orElse(Map.of());
 
         // Uncertainty (CalculationContext.uncertainties()) is not persisted
@@ -138,8 +141,24 @@ public class NarrativeOrchestrationService {
                 signals, conflicts, List.of(), List.of(), metadata);
     }
 
+    /**
+     * How much this system counts on this topic. Signals are stored with the
+     * level their engine claimed, while Fusion voted at the scenario's level;
+     * reading the stored one let ten LOW Tarot cards make the narrative say
+     * "slow down" under a verdict that said "favourable". Same rule as ScenarioEngine.
+     */
+    private static Applicability applicability(SignalEntity entity, ScenarioDefinition definition) {
+        if (definition == null || !definition.policyDefined()) {
+            return entity.applicability();
+        }
+        Applicability scenarioLevel = definition.applicableEngines()
+                .getOrDefault(entity.engine(), Applicability.LOW);
+        return entity.applicability().ordinal() >= scenarioLevel.ordinal() ? entity.applicability() : scenarioLevel;
+    }
+
     private NarrativeSignalItem toNarrativeSignalItem(SignalEntity entity,
-                                                      Map<String, EvidenceEntity> evidenceById) {
+                                                      Map<String, EvidenceEntity> evidenceById,
+                                                      ScenarioDefinition definition) {
         Map<String, Object> meaningFact = authoredMeaningFact(entity, evidenceById);
         Map<String, Object> evidenceFact = citedFact(entity, evidenceById);
 
@@ -148,6 +167,7 @@ public class NarrativeOrchestrationService {
                 entity.dimension(), VietnameseLabels.of(entity.dimension()),
                 entity.polarity(), VietnameseLabels.of(entity.polarity()),
                 entity.strength(), VietnameseLabels.of(entity.strength()),
+                applicability(entity, definition),
                 entity.critical(),
                 entity.tag(),
                 authoredTitle(evidenceFact),
@@ -291,13 +311,16 @@ public class NarrativeOrchestrationService {
         return VietnameseLabels.engineName(engineId).replaceAll(" \\(.*\\)", "");
     }
 
-    private Map<String, Object> toHardDataSummary(FusionResultEntity entity) {
+    private Map<String, Object> toHardDataSummary(FusionResultEntity entity, Set<Dimension> relevant) {
         Map<String, Object> summary = new LinkedHashMap<>();
         summary.put("overallOutcome", VietnameseLabels.of(entity.overallOutcome()));
 
         Map<String, String> dimensionStates = new LinkedHashMap<>();
         for (DimensionAnalysisSnapshot snapshot : entity.dimensions()) {
             Dimension dimension = Dimension.valueOf(snapshot.dimension());
+            if (!relevant.isEmpty() && !relevant.contains(dimension)) {
+                continue;
+            }
             DimensionState state = DimensionState.valueOf(snapshot.state());
             dimensionStates.put(VietnameseLabels.of(dimension), VietnameseLabels.of(state));
         }

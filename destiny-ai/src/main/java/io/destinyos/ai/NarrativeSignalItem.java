@@ -1,5 +1,6 @@
 package io.destinyos.ai;
 
+import io.destinyos.core.signal.Applicability;
 import io.destinyos.core.signal.Dimension;
 import io.destinyos.core.signal.Polarity;
 import io.destinyos.core.signal.Strength;
@@ -42,6 +43,7 @@ public record NarrativeSignalItem(
         String polarityLabelVi,
         Strength strength,
         String strengthLabelVi,
+        Applicability applicability,
         boolean critical,
         String tag,
         String title,
@@ -55,6 +57,7 @@ public record NarrativeSignalItem(
         Objects.requireNonNull(polarityLabelVi, "polarityLabelVi");
         Objects.requireNonNull(strength, "strength");
         Objects.requireNonNull(strengthLabelVi, "strengthLabelVi");
+        Objects.requireNonNull(applicability, "applicability");
     }
 
     /**

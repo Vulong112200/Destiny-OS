@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { LabelRegistries, ScenarioRunResponse } from "@/lib/types";
+import { topicConflicts } from "@/lib/reading";
 import { asSupportedScenario, SCENARIO_META } from "@/lib/scenarioMeta";
 import { AstrologyChartCard } from "./AstrologyChartCard";
 import { BaziChartCard } from "./BaziChartCard";
@@ -18,9 +19,9 @@ import { ZiweiChartCard } from "./ZiweiChartCard";
 /**
  * One calculation's full explainability record.
  *
- * <p>Order: the drawn Tarot cards (so the cards are seen before they are
- * explained), the synthesis, each system's own reading, then the material
- * behind them: comparison per area, charts and evidence.
+ * <p>Order: the synthesis, the drawn Tarot cards, each system's own reading,
+ * then the material behind them: comparison per area, charts and evidence. A
+ * Tarot-only result shows its cards first, because they are what it is about.
  *
  * <p>`labels` is optional so every existing caller keeps working; without it
  * the Bát Tự chart renders technical names rather than disappearing, which is
@@ -57,12 +58,15 @@ export function ResultView({
 }) {
   const scenario = asSupportedScenario(result.scenarioId);
   const alone = isSingleReading(result);
+  const conflicts = topicConflicts(result);
+  const cardsFirst = !hasChartData(result);
+  const cards = <TarotResultCard evidence={result.evidence} scenarioId={result.scenarioId} />;
 
   return (
     <div className="space-y-8">
-      <TarotResultCard evidence={result.evidence} scenarioId={result.scenarioId} />
-
+      {cardsFirst && cards}
       {narrativeSlot}
+      {!cardsFirst && cards}
 
       <ReadingSections result={result} labels={labels} />
 
@@ -76,7 +80,7 @@ export function ResultView({
 
       {!alone && <ScenarioAnswer result={result} scenario={scenario} labels={labels} />}
 
-      {!alone && result.fusion && result.fusion.conflicts.length > 0 && (
+      {!alone && conflicts.length > 0 && (
         <section id="mau-thuan" className="scroll-mt-20">
           <h2 className="mb-3 text-lg font-semibold text-slate-900">
             {/*
@@ -86,12 +90,12 @@ export function ResultView({
               phần tử. Nói với người đọc rằng hai hệ bất đồng trong khi thực tế
               là một lời quẻ tự nói cả tốt cả xấu là mô tả sai bằng chứng.
             */}
-            {result.fusion.conflicts.every((c) => c.involvedEngines.length < 2)
+            {conflicts.every((c) => c.involvedEngines.length < 2)
               ? "Điểm cần lưu ý: bằng chứng không thống nhất"
               : "Điểm khác biệt giữa các phương pháp"}
           </h2>
           <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-            {result.fusion.conflicts.map((conflict, i) => (
+            {conflicts.map((conflict, i) => (
               <div key={i} className="rounded-lg border border-rose-200 bg-rose-50 p-4">
                 <div className="mb-1 flex flex-wrap items-center gap-2">
                   <LabeledBadge value={conflict.type} />
@@ -123,7 +127,7 @@ export function ResultView({
           <h2 className="text-lg font-semibold text-slate-900">Dữ liệu tính toán</h2>
           {/* Bát Tự is a wide four-pillar table; it gets its own full-width row. */}
           <BaziChartCard evidence={result.evidence} labels={labels} />
-          <ZiweiChartCard evidence={result.evidence} />
+          <ZiweiChartCard evidence={result.evidence.filter((e) => e.engine === "ZIWEI")} />
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             <NumerologyResultCard evidence={result.evidence} labels={labels} />
             <BatTrachCard evidence={result.evidence} labels={labels} />
@@ -133,7 +137,7 @@ export function ResultView({
         </section>
       )}
 
-      <section id="bang-chung" className="scroll-mt-20 space-y-3">
+      <section id="bang-chung" className="scroll-mt-20 space-y-3 print:hidden">
         <h2 className="text-lg font-semibold text-slate-900">Vì sao có kết quả này?</h2>
         <details className="rounded-lg border border-slate-200 bg-white p-4">
           <summary className="cursor-pointer text-sm font-semibold text-slate-900">

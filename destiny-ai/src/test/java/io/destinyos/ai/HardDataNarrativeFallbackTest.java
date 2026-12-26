@@ -2,6 +2,7 @@ package io.destinyos.ai;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.destinyos.core.signal.Applicability;
 import io.destinyos.core.signal.Dimension;
 import io.destinyos.core.signal.Polarity;
 import io.destinyos.core.signal.Strength;
@@ -49,7 +50,7 @@ class HardDataNarrativeFallbackTest {
     @Test
     void surfacesEverySignalConflictWarningAndLimitation() {
         var signal = new NarrativeSignalItem("TAROT", Dimension.CAREER, "Su nghiep", Polarity.SUPPORT, "Ung ho",
-                Strength.STRONG, "Manh", true, "the-fool", null, null);
+                Strength.STRONG, "Manh", Applicability.HIGH, true, "the-fool", null, null);
         var conflict = new NarrativeConflictItem("Xung dot truc tiep", "CAREER", List.of("TAROT", "BAZI"),
                 "Mo ta xung dot");
         NarrativeInput input = new NarrativeInput("Kich ban", null, null, Set.of(), Map.of(), List.of(signal), List.of(conflict),
@@ -103,7 +104,7 @@ class HardDataNarrativeFallbackTest {
         // The card name and the authored text already existed in the engine;
         // this layer used to drop them.
         var signal = new NarrativeSignalItem("TAROT", Dimension.CAREER, "Su nghiep", Polarity.SUPPORT, "Ung ho",
-                Strength.STRONG, "Manh", false, "the-fool", "The Fool (ngược)",
+                Strength.STRONG, "Manh", Applicability.HIGH, false, "the-fool", "The Fool (ngược)",
                 "Khoi dau moi, nhung can chuan bi ky hon.");
         NarrativeInput input = new NarrativeInput("Su nghiep", null, null, Set.of(), Map.of(), List.of(signal),
                 List.of(), List.of(), List.of(), Map.of());
@@ -125,7 +126,7 @@ class HardDataNarrativeFallbackTest {
         // line, not an invented one, and must not print a dangling separator
         // where the missing text would have gone.
         var signal = new NarrativeSignalItem("BAZI", Dimension.CAREER, "Su nghiep", Polarity.CAUTION, "Than trong",
-                Strength.STRONG, "Manh", false, "tag", null, null);
+                Strength.STRONG, "Manh", Applicability.HIGH, false, "tag", null, null);
         NarrativeInput input = new NarrativeInput("Su nghiep", null, null, Set.of(), Map.of(), List.of(signal),
                 List.of(), List.of(), List.of(), Map.of());
 
@@ -149,7 +150,7 @@ class HardDataNarrativeFallbackTest {
 
     private static NarrativeSignalItem career(String engine, Polarity polarity) {
         return new NarrativeSignalItem(engine, Dimension.CAREER, "Sự nghiệp", polarity, "x",
-                Strength.STRONG, "Mạnh", false, "t-" + engine, null, "Câu một. Câu hai. Câu ba.");
+                Strength.STRONG, "Mạnh", Applicability.HIGH, false, "t-" + engine, null, "Câu một. Câu hai. Câu ba.");
     }
 
     private static String summary(NarrativeSignalItem... signals) {

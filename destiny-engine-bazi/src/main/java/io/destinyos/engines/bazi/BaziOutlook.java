@@ -19,22 +19,25 @@ import java.util.Map;
  * What the chart says about its owner now: the leading Thập Thần, Thần Sát,
  * the running Đại Vận and the current Lưu Niên with its clashes.
  *
- * <p>A period is good when its elements lean towards Dụng/Hỷ Thần, the branch
- * counting double the stem. {@code luck}/{@code year} are null when no luck
+ * <p>A period's {@code lean} is 1 when its elements favour Dụng/Hỷ Thần, -1
+ * when they favour Kỵ Thần and 0 when they cancel out, the branch counting
+ * double the stem. {@code luck}/{@code year} are null when no luck
  * cycle has started or no calculation date was supplied.
  *
+ * @param decades every Đại Vận of the chart in order; empty without a gender
+ * @param months  the twelve solar-term months of {@code year}, Dần first
  * @param stars Thần Sát found in the chart; Kình Dương follows the common
  *              table (Ất at Thìn), Đào Hoa/Dịch Mã/Hoa Cái are read from both
  *              the year and the day branch
  */
 public record BaziOutlook(TenGod leadingGod, TenGod spouseGod, List<ShenSha> stars,
-                          Period luck, Period year) {
+                          Period luck, Period year, List<Period> decades, List<Period> months) {
 
     public enum ShenSha { THIEN_AT, DAO_HOA, DICH_MA, VAN_XUONG, HOA_CAI, KINH_DUONG }
 
     /** One luck decade or one calendar year. {@code clashes}/{@code combines} are natal pillars. */
     public record Period(HeavenlyStem stem, EarthlyBranch branch, int fromYear, int toYear,
-                         TenGod god, boolean good, List<PillarPosition> clashes,
+                         TenGod god, int lean, List<PillarPosition> clashes,
                          List<PillarPosition> combines) {
     }
 
@@ -43,26 +46,29 @@ public record BaziOutlook(TenGod leadingGod, TenGod spouseGod, List<ShenSha> sta
         BaziPillar day = pillars.get(2);
         Period luck = null;
         Period year = null;
+        List<Period> decades = cycles == null ? List.of() : cycles.pillars().stream().map(p -> {
+            int from = p.startDate().getYear();
+            return period(p.stem(), p.branch(), from, from + LuckCycles.YEARS_PER_PERIOD - 1, pillars, dungThan);
+        }).toList();
+        List<Period> months = new ArrayList<>();
         if (today != null) {
             if (cycles != null) {
-                LuckPillar current = cycles.pillars().stream()
-                        .filter(p -> !p.startDate().isAfter(today))
-                        .reduce((a, b) -> b).orElse(null);
-                if (current != null) {
-                    int from = current.startDate().getYear();
-                    luck = period(current.stem(), current.branch(), from,
-                            from + LuckCycles.YEARS_PER_PERIOD - 1, pillars, dungThan);
-                }
+                long started = cycles.pillars().stream().filter(p -> !p.startDate().isAfter(today)).count();
+                luck = started == 0 ? null : decades.get((int) started - 1);
             }
             LocalDateTime noon = today.atTime(12, 0);
             int baziYear = BaziPillarResolver.baziYear(today,
                     BaziPillarResolver.solarMonthIndex(JulianDay.fromLocalDateTime(noon, 7.0)));
             CanChiPillar pillar = BaziPillarResolver.yearPillar(baziYear);
             year = period(pillar.stem(), pillar.branch(), baziYear, baziYear, pillars, dungThan);
+            for (int i = 1; i <= 12; i++) {
+                CanChiPillar month = BaziPillarResolver.monthPillar(baziYear, i);
+                months.add(period(month.stem(), month.branch(), baziYear, baziYear, pillars, dungThan));
+            }
         }
         return new BaziOutlook(leadingGod(pillars),
                 TenGods.of(day.stem(), HiddenStems.of(day.branch()).principal()),
-                stars(pillars), luck, year);
+                stars(pillars), luck, year, decades, List.copyOf(months));
     }
 
     private static Period period(HeavenlyStem stem, EarthlyBranch branch, int from, int to,
@@ -78,8 +84,9 @@ public record BaziOutlook(TenGod leadingGod, TenGod spouseGod, List<ShenSha> sta
                 combines.add(p.position());
             }
         }
-        boolean good = 2 * leaning(branch.element(), dungThan) + leaning(stem.element(), dungThan) > 0;
-        return new Period(stem, branch, from, to, TenGods.of(pillars.get(2).stem(), stem), good,
+        int lean = Integer.signum(
+                2 * leaning(branch.element(), dungThan) + leaning(stem.element(), dungThan));
+        return new Period(stem, branch, from, to, TenGods.of(pillars.get(2).stem(), stem), lean,
                 List.copyOf(clashes), List.copyOf(combines));
     }
 

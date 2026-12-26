@@ -37,6 +37,10 @@ import java.util.stream.Collectors;
  *       reader asking "what should I watch for".</li>
  *   <li>Deduplicate by {@code (engine, dimension, polarity, tag)}, keeping
  *       the first occurrence.</li>
+ *   <li>Drop everything outside the scenario's dimensions, however strong,
+ *       unless it is {@code critical} (project owner, 2026-12-26: a career
+ *       question was being answered with love and money). Skipped when
+ *       nothing in the run is on topic, since silence would be worse.</li>
  *   <li>Classify the remainder: {@code critical} signals and {@code STRONG}
  *       signals are always kept; {@code MEDIUM} signals are kept only when
  *       their dimension is scenario-relevant (Master Spec section 22's
@@ -59,7 +63,7 @@ public final class NarrativePruner {
     }
 
     public static NarrativeInput prune(NarrativeInput input) {
-        List<NarrativeSignalItem> deduped = dedupe(input.signals());
+        List<NarrativeSignalItem> deduped = onTopic(dedupe(input.signals()), input.scenarioRelevantDimensions());
         List<NarrativeSignalItem> classified = deduped.stream()
                 .filter(s -> s.polarity() != Polarity.NEUTRAL)
                 .filter(s -> s.critical()
@@ -72,6 +76,13 @@ public final class NarrativePruner {
         List<NarrativeSignalItem> withinBudget = enforceBudget(withSilentEngines(classified, deduped,
                 input.scenarioRelevantDimensions()));
         return input.withSignals(withinBudget);
+    }
+
+    private static List<NarrativeSignalItem> onTopic(List<NarrativeSignalItem> signals, Set<Dimension> relevant) {
+        if (signals.stream().noneMatch(s -> relevant.contains(s.dimension()))) {
+            return signals;
+        }
+        return signals.stream().filter(s -> s.critical() || relevant.contains(s.dimension())).toList();
     }
 
     private static List<NarrativeSignalItem> dedupe(List<NarrativeSignalItem> signals) {

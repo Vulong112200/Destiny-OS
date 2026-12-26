@@ -1,0 +1,30 @@
+# Tám cung mệnh
+cung.KHAM = Cung Khảm thuộc Thủy, hình ảnh của dòng nước. Người cung này hay quan sát trước, nói sau, và tìm được lối vòng khi đường thẳng bị chặn. Không gian yên, ít bị nhìn thấu từ ngoài vào làm bạn dễ chịu. Bí quá thì nước đọng, nên để nhà có chỗ thoáng.
+cung.KHON = Cung Khôn thuộc Thổ, hình ảnh của đất. Người cung này chịu bền, thích chăm và thích có người quây quần. Nhà của bạn nên ấm và gọn, có chỗ ngồi chung. Đừng để đồ cũ của cả họ dồn về, đất ôm nhiều quá cũng nặng.
+cung.CHAN = Cung Chấn thuộc Mộc, hình ảnh của tiếng sấm. Người cung này nhanh, thích bắt đầu, ngồi lâu là bứt rứt. Bạn hợp nơi có ánh sáng buổi sáng và khoảng trống để đi lại. Nơi quá tĩnh làm bạn uể oải.
+cung.TON = Cung Tốn thuộc Mộc, hình ảnh của gió. Người cung này mềm, khéo thuyết phục, để ý những thứ nhỏ. Không khí lưu thông quan trọng với bạn hơn đồ đạc đắt tiền. Phòng bí hơi thì đầu óc cũng bí theo.
+cung.KIEN = Cung Càn thuộc Kim, hình ảnh của trời. Người cung này quen gánh vác và thích thứ gì cũng đâu vào đó. Trần thoáng, đường nét rõ làm bạn thấy vững. Nhà nên có một góc không dành cho công việc, vì bạn khó tự cho mình nghỉ.
+cung.DOAI = Cung Đoài thuộc Kim, hình ảnh của mặt đầm. Người cung này vui chuyện, thích đẹp, thích có bạn ghé chơi. Chỗ tiếp khách với bạn quan trọng không kém chỗ ngủ. Để ý đừng mua sắm chỉ vì vui tay.
+cung.CAN = Cung Cấn thuộc Thổ, hình ảnh của ngọn núi. Người cung này chậm mà chắc, biết giữ, cần một chỗ riêng để lui về. Bạn hợp không gian vững, lưng ghế có điểm tựa. Lâu lâu dời đồ một lần cho nhà khỏi cũ theo mình.
+cung.LY = Cung Ly thuộc Hỏa, hình ảnh của ngọn lửa. Người cung này sáng ý, nhiệt tình, thích được nhìn thấy. Nơi đủ nắng làm bạn khá lên rõ rệt. Lửa cần giờ tắt, nên phòng ngủ càng dịu càng tốt.
+nhom.EAST = Bạn thuộc Đông tứ mệnh. Bốn hướng hợp là Bắc, Nam, Đông và Đông Nam; bốn hướng còn lại kém hợp hơn.
+nhom.WEST = Bạn thuộc Tây tứ mệnh. Bốn hướng hợp là Tây, Tây Bắc, Tây Nam và Đông Bắc; bốn hướng còn lại kém hợp hơn.
+# Tám quan hệ, đọc trong bảng hướng của mỗi người
+huong.SINH_KHI = {huong} là hướng Sinh Khí của bạn, hướng tốt nhất trong bốn hướng hợp. Truyền thống gắn nó với sức sống, công danh, tiền của.
+huong.DIEN_NIEN = {huong} là hướng Diên Niên, nghiêng về sự hòa thuận và bền lâu trong quan hệ.
+huong.THIEN_Y = {huong} là hướng Thiên Y, gắn với nghỉ ngơi và hồi sức. Đây là cách nói của phong thủy, không thay cho việc đi khám.
+huong.PHUC_VI = {huong} là hướng Phục Vị, êm và ít biến động, hợp khi bạn cần giữ hơn là cần đổi.
+huong.HOA_HAI = {huong} là hướng Họa Hại, mức nhẹ nhất trong bốn hướng kém hợp, hay gắn với chuyện vặt và lời qua tiếng lại.
+huong.LUC_SAT = {huong} là hướng Lục Sát, gắn với sự ì ạch và chuyện tình cảm khó gỡ.
+huong.NGU_QUY = {huong} là hướng Ngũ Quỷ, gắn với xáo trộn và hao tiền bất chợt.
+huong.TUYET_MENH = {huong} là hướng Tuyệt Mệnh, truyền thống xếp nặng nhất trong bốn hướng kém hợp. Tên nghe dữ, nhưng nó chỉ nói về mức hợp của hướng, không nói gì về tuổi thọ của bạn.
+# Hướng đang xét
+mat.SINH_KHI = Hướng này được sách coi là hợp với bạn nhất. Nếu đang phân vân giữa vài lựa chọn ngang nhau, đây là một điểm cộng rõ. Hướng tốt không bù được căn nhà ẩm, tối hay quá sức trả, nên vẫn xem kỹ những thứ đó. Tận dụng nó bằng cách giữ lối vào sáng và gọn.
+mat.DIEN_NIEN = Hướng này nghiêng về hòa thuận, hợp cho nhà có nhiều người sống chung hoặc nơi hay tiếp khách. Cái được của nó tới chậm và bền. Chăm chỗ ngồi chung cho ấm, hướng sẽ có đất phát huy.
+mat.THIEN_Y = Hướng này nghiêng về hồi sức, hợp với người đang cần nhịp sống dịu lại. Ưu tiên không khí thoáng, giấc ngủ yên và ánh sáng ban ngày. Đó là những thứ làm nên điều sách gọi là Thiên Y.
+mat.PHUC_VI = Hướng này lành và ít biến động. Muốn yên ổn thì tốt, muốn bứt phá thì nó không đẩy giúp. Chọn vì nhà hợp túi tiền và hợp nếp sống là đủ lý do.
+mat.HOA_HAI = Hướng này kém hợp ở mức nhẹ, sách hay gắn nó với chuyện lặt vặt. Không đáng để bỏ một căn nhà tốt. Giữ cửa ngõ gọn, sửa những thứ hỏng nhỏ ngay khi thấy, phần lớn chuyện vặt sẽ hết cớ.
+mat.LUC_SAT = Hướng này kém hợp, hay gắn với sự trì trệ. Nếu chưa ký thì đem nó cân với giá, vị trí và ánh sáng. Nếu đã ở rồi thì làm cho nhà sáng và thông gió hơn, đừng vội tốn tiền phá cửa.
+mat.NGU_QUY = Hướng này kém hợp, sách gắn với xáo trộn và hao tài. Còn chọn được thì nên xem thêm phương án khác. Đang ở rồi thì chú ý khóa cửa, điện nước, và một khoản dự phòng cho sửa chữa, vì đó là những xáo trộn có thật trong mọi căn nhà.
+mat.TUYET_MENH = Theo sách, đây là hướng ít hợp với bạn nhất. Nếu bạn tin và còn lựa chọn khác thì chọn nơi khác cho nhẹ lòng. Nếu không đổi được, hãy nhớ đây là một quan niệm truyền thống, và căn nhà sáng, sạch, trả nổi vẫn đáng ở hơn một căn nhà đúng hướng mà ngày nào cũng lo.
+chuaco = Bạn chưa chọn hướng nhà hay hướng phòng, nên phần này mới dừng ở bảng tám hướng. Đứng trong nhà nhìn thẳng ra cửa, mở la bàn trên điện thoại, rồi nhập hướng đó để xem mức hợp.

@@ -2,6 +2,7 @@ package io.destinyos.ai;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.destinyos.core.signal.Applicability;
 import io.destinyos.core.signal.Dimension;
 import io.destinyos.core.signal.Polarity;
 import io.destinyos.core.signal.Strength;
@@ -22,7 +23,7 @@ class NarrativePrunerTest {
         // dimension only, and must keep doing so for a signal from an engine
         // that authored no interpretive text at all.
         return new NarrativeSignalItem(engine, dimension, dimension.name(), polarity, polarity.name(),
-                strength, strength.name(), critical, tag, null, null);
+                strength, strength.name(), Applicability.HIGH, critical, tag, null, null);
     }
 
     private static NarrativeInput inputWith(List<NarrativeSignalItem> signals, Set<Dimension> relevantDimensions) {
@@ -92,8 +93,21 @@ class NarrativePrunerTest {
         }
 
         @Test
-        @DisplayName("STRONG signals are kept regardless of scenario relevance")
-        void keepsStrong() {
+        @DisplayName("Off-topic signals are dropped even when STRONG, except critical ones")
+        void dropsOffTopicStrong() {
+            var career = signal("TAROT", Dimension.CAREER, Polarity.SUPPORT, Strength.MEDIUM, false, "s1");
+            var love = signal("TAROT", Dimension.RELATIONSHIP, Polarity.SUPPORT, Strength.STRONG, false, "s2");
+            var critical = signal("BAZI", Dimension.FINANCE, Polarity.CAUTION, Strength.STRONG, true, "s3");
+
+            NarrativeInput result = NarrativePruner.prune(
+                    inputWith(List.of(love, career, critical), Set.of(Dimension.CAREER)));
+
+            assertThat(result.signals()).containsExactly(critical, career);
+        }
+
+        @Test
+        @DisplayName("When nothing is on topic, STRONG signals still speak")
+        void keepsStrongWhenNothingIsOnTopic() {
             var strong = signal("TAROT", Dimension.TRAVEL, Polarity.SUPPORT, Strength.STRONG, false, "s1");
 
             NarrativeInput result = NarrativePruner.prune(inputWith(List.of(strong), Set.of(Dimension.CAREER)));

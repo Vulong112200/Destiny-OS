@@ -81,7 +81,7 @@ export const SCENARIO_META: Record<SupportedScenarioType, ScenarioMeta> = {
   RELATIONSHIP: {
     labelVi: "Tình cảm & quan hệ",
     blurb: "Yêu đương, bạn đời, gia đình, người xung quanh",
-    relevantDimensions: ["RELATIONSHIP"],
+    relevantDimensions: ["RELATIONSHIP", "DECISION"],
     focuses: [
       { id: "yeu-duong", label: "Yêu đương", questionHint: "Chuyện tình cảm hiện tại của tôi đang đi về đâu?" },
       { id: "ban-doi", label: "Bạn đời / hôn nhân", questionHint: "Tôi có nên tiến tới lâu dài với người này không?" },
@@ -143,7 +143,7 @@ export const SCENARIO_META: Record<SupportedScenarioType, ScenarioMeta> = {
   DAILY_ACTION: {
     labelVi: "Hôm nay nên làm gì",
     blurb: "Một ngày cụ thể, việc nên/không nên",
-    relevantDimensions: ["DAILY", "TIMING"],
+    relevantDimensions: ["DAILY", "TIMING", "DECISION"],
     focuses: [
       { id: "viec-hom-nay", label: "Việc trong ngày", questionHint: "Hôm nay tôi nên tập trung vào điều gì?" },
       { id: "thoi-diem", label: "Chọn thời điểm", questionHint: "Thời điểm này có thuận để làm việc đó không?" },

@@ -1,5 +1,6 @@
 package io.destinyos.fusion;
 
+import io.destinyos.core.signal.Applicability;
 import io.destinyos.core.signal.Dimension;
 import io.destinyos.core.signal.Polarity;
 import io.destinyos.core.signal.Signal;
@@ -31,6 +32,11 @@ import java.util.stream.Collectors;
  * <strong>distinct engines</strong>, never signals or evidence, per source
  * diversity (section 5, section 8.3) — five signals from one engine count
  * as one source, always.
+ *
+ * <p>A LOW-applicability signal votes only where nothing HIGH or MEDIUM spoke
+ * in the same dimension, so a system with weak standing on a topic cannot
+ * overturn one with real standing. It is a rule, not a weight (ADR D6). Its
+ * engine is still named among the sources, and a critical signal always votes.
  */
 public final class FusionEngine {
 
@@ -39,11 +45,23 @@ public final class FusionEngine {
      * that ran, regardless of dimension.
      */
     public FusionResult fuse(List<Signal> allSignals) {
+        return fuse(allSignals, Set.of());
+    }
+
+    /**
+     * @param topic what the question is about. The overall outcome is drawn from
+     *              these dimensions, plus any that carries a critical signal, so
+     *              a disagreement elsewhere is still listed but does not become
+     *              the headline. Falls back to every dimension when none of
+     *              these got a signal.
+     */
+    public FusionResult fuse(List<Signal> allSignals, Set<Dimension> topic) {
         List<Signal> applicable = allSignals == null ? List.of()
                 : allSignals.stream().filter(Signal::participates).toList();
 
         Map<Dimension, List<Signal>> byDimension = applicable.stream()
                 .collect(Collectors.groupingBy(Signal::dimension, LinkedHashMap::new, Collectors.toList()));
+        byDimension.replaceAll((dimension, signals) -> voters(signals));
 
         List<DimensionAnalysis> analyses = byDimension.entrySet().stream()
                 .map(e -> analyzeDimension(e.getKey(), e.getValue()))
@@ -55,8 +73,9 @@ public final class FusionEngine {
                 .flatMap(a -> a.criticalSignals().stream())
                 .toList();
 
-        Set<String> supportingSources = union(analyses, DimensionAnalysis::supportingEngines);
-        Set<String> cautionSources = union(analyses, DimensionAnalysis::cautionEngines);
+        // Every engine that took part is a source, including those outranked in the vote.
+        Set<String> supportingSources = enginesWith(applicable, Polarity.SUPPORT);
+        Set<String> cautionSources = enginesWith(applicable, Polarity.CAUTION);
 
         List<String> allRules = new ArrayList<>();
         analyses.forEach(a -> a.rulesApplied().forEach(r -> {
@@ -65,7 +84,14 @@ public final class FusionEngine {
             }
         }));
 
-        FusionOutcome outcome = synthesizeOutcome(analyses, conflicts, allRules);
+        List<DimensionAnalysis> onTopic = analyses.stream()
+                .filter(a -> topic.contains(a.dimension()) || a.hasCriticalSignal()).toList();
+        List<DimensionAnalysis> decisive =
+                onTopic.stream().anyMatch(a -> topic.contains(a.dimension())) ? onTopic : analyses;
+        Set<Dimension> decisiveDimensions = decisive.stream()
+                .map(DimensionAnalysis::dimension).collect(Collectors.toSet());
+        FusionOutcome outcome = synthesizeOutcome(decisive, conflicts.stream()
+                .filter(c -> decisiveDimensions.contains(c.dimension())).toList(), allRules);
 
         return new FusionResult(outcome, analyses, conflicts, allCriticalSignals, allRules,
                 supportingSources, cautionSources);
@@ -75,6 +101,12 @@ public final class FusionEngine {
     // Per-dimension analysis (rules R1-R6; R5's critical override; R8's
     // methodology-conflict detection happens separately in detectConflicts)
     // ------------------------------------------------------------------
+
+    private static List<Signal> voters(List<Signal> signals) {
+        boolean outranked = signals.stream().anyMatch(s -> s.applicability() != Applicability.LOW);
+        return outranked ? signals.stream()
+                .filter(s -> s.applicability() != Applicability.LOW || s.isActiveCritical()).toList() : signals;
+    }
 
     DimensionAnalysis analyzeDimension(Dimension dimension, List<Signal> signals) {
         Set<String> support = enginesWith(signals, Polarity.SUPPORT);
@@ -336,7 +368,7 @@ public final class FusionEngine {
                 .collect(Collectors.toSet());
 
         if (analyses.size() == 1) {
-            return singleDimensionOutcome(analyses.get(0), allRules);
+            return withoutLoneConsensus(singleDimensionOutcome(analyses.get(0), allRules), analyses);
         }
 
         if (anyMixed || distinctStates.size() > 1) {
@@ -350,7 +382,24 @@ public final class FusionEngine {
         // Every dimension agrees on the same single state - fold through
         // the single-dimension mapping using the first dimension as
         // representative (they are all the same state by construction).
-        return singleDimensionOutcome(analyses.get(0), allRules);
+        return withoutLoneConsensus(singleDimensionOutcome(analyses.get(0), allRules), analyses);
+    }
+
+    /** One engine taking a side while others stay neutral is a lean, not a consensus. */
+    private static FusionOutcome withoutLoneConsensus(FusionOutcome outcome, List<DimensionAnalysis> analyses) {
+        Set<String> positioned = union(analyses, DimensionAnalysis::supportingEngines);
+        positioned.addAll(union(analyses, DimensionAnalysis::cautionEngines));
+        positioned.addAll(union(analyses, DimensionAnalysis::negativeEngines));
+        Set<String> all = union(analyses, DimensionAnalysis::neutralEngines);
+        all.addAll(positioned);
+        if (positioned.size() != 1 || all.size() < 2) {
+            return outcome;
+        }
+        return switch (outcome) {
+            case CONSENSUS_SUPPORT -> FusionOutcome.SUPPORT_WITH_CAUTION;
+            case CONSENSUS_CAUTION, CONSENSUS_NEGATIVE -> FusionOutcome.CAUTION_WITH_SUPPORT;
+            default -> outcome;
+        };
     }
 
     /**

@@ -241,6 +241,20 @@ export function runScenario(
   });
 }
 
+/** Ngày âm sang ngày dương `YYYY-MM-DD`. Ném `ApiError` 400 khi ngày âm đó không có thật. */
+export async function lunarToSolar(lunar: {
+  day: number;
+  month: number;
+  year: number;
+  leap: boolean;
+}): Promise<string> {
+  const { date } = await request<{ date: string }>("/api/v1/calendar/solar", {
+    method: "POST",
+    body: JSON.stringify(lunar),
+  });
+  return date;
+}
+
 /**
  * Keeps a calculation indefinitely (retention class `USER_SAVED`).
  *

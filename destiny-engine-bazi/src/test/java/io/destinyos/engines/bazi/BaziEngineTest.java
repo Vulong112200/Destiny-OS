@@ -66,11 +66,36 @@ class BaziEngineTest {
         }
 
         @Test
+        @DisplayName("A period whose elements cancel out reads as neutral, not as bad")
+        void balancedPeriodIsNeutral() {
+            var random = new java.util.Random(3);
+            var leans = new java.util.HashSet<Integer>();
+            for (int i = 0; i < 300; i++) {
+                var result = run(LocalDateTime.of(1976, 1, 1, 0, 0).plusMinutes(random.nextInt(35 * 365 * 24 * 60)));
+                var outlook = result.data().outlook();
+                assertThat(outlook.months()).hasSize(12);
+                leans.add(outlook.year().lean());
+                if (outlook.year().lean() == 0) {
+                    assertThat(result.signals()).filteredOn(s -> s.dimension() == Dimension.DECISION)
+                            .allSatisfy(s -> assertThat(s.polarity())
+                                    .isEqualTo(io.destinyos.core.signal.Polarity.NEUTRAL));
+                    var reading = result.evidence().stream()
+                            .filter(e -> e.ruleId().equals("BAZI_READING")).findFirst().orElseThrow();
+                    assertThat(reading.fact().toString()).contains(BaziReadingWriter.CONTENT
+                            .get("luunien." + outlook.year().god() + ".mid"));
+                }
+            }
+            assertThat(leans).contains(0);
+        }
+
+        @Test
         @DisplayName("Every paragraph the writer can ask for exists")
         void contentIsComplete() {
             var keys = BaziReadingWriter.CONTENT.keys();
             for (TenGod god : TenGod.values()) {
                 assertThat(keys).contains("spouse." + god, "daivan." + god + ".good", "daivan." + god + ".bad",
+                        "daivan." + god + ".mid", "luunien." + god + ".mid",
+                        "thang." + god + ".good", "thang." + god + ".mid", "thang." + god + ".bad",
                         "luunien." + god + ".good", "luunien." + god + ".bad", "god." + god + ".general",
                         "god." + god + ".career", "god." + god + ".finance", "god." + god + ".relationship");
             }
@@ -92,7 +117,7 @@ class BaziEngineTest {
                 assertThat(keys).contains("shensha." + star);
             }
             for (PillarPosition p : PillarPosition.values()) {
-                assertThat(keys).contains("yearxung." + p, "yearhop." + p);
+                assertThat(keys).contains("yearxung." + p, "yearhop." + p, "vanxung." + p, "vanhop." + p);
             }
         }
 

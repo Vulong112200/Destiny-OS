@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ScenarioRunResponse, SupportedScenarioType } from "@/lib/types";
 import { SCENARIO_META } from "@/lib/scenarioMeta";
 import { LabeledBadge } from "./LabeledBadge";
+import { PrintButton } from "./PrintButton";
 
 /**
  * The top of a result: what was asked, and the one-line verdict.
@@ -89,13 +90,14 @@ export function ResultHero({
         </p>
       )}
 
-      <div className="mt-5 flex flex-wrap gap-3 border-t border-slate-100 pt-4 text-sm">
+      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 border-t border-slate-100 pt-4 text-sm print:hidden">
         <Link
           href="/trung-tam-quyet-dinh"
           className="font-medium text-slate-700 underline underline-offset-4 hover:text-slate-900"
         >
           Hỏi một câu khác
         </Link>
+        <PrintButton />
       </div>
     </section>
   );

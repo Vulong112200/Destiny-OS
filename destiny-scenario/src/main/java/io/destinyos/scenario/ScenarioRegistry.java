@@ -81,7 +81,7 @@ public final class ScenarioRegistry {
                         "ICHING", Applicability.MEDIUM,
                         "ZIWEI", Applicability.MEDIUM
                 ),
-                Set.of(Dimension.DAILY, Dimension.TIMING)));
+                Set.of(Dimension.DAILY, Dimension.TIMING, Dimension.DECISION)));
 
         // Bát Tự Quan Tinh (Chính Quan/Thất Sát), Tử Vi cung Quan Lộc, and
         // Chiêm tinh Nhà 10/MC are all named classical branches for career.
@@ -133,7 +133,7 @@ public final class ScenarioRegistry {
                         "ICHING", Applicability.MEDIUM,
                         "NUMEROLOGY_PYTHAGOREAN", Applicability.LOW
                 ),
-                Set.of(Dimension.RELATIONSHIP)));
+                Set.of(Dimension.RELATIONSHIP, Dimension.DECISION)));
 
         // Bát Trạch's Đông/Tây Tứ Trạch house-direction assessment is this
         // methodology's original purpose; Tử Vi's cung Điền Trạch is a named

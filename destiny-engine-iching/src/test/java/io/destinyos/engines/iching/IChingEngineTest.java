@@ -108,6 +108,20 @@ class IChingEngineTest {
         }
     }
 
+    @Test
+    @DisplayName("Every hexagram has a name and a reading, and every cast gets one written")
+    void everyCastIsReadable() {
+        for (int n = 1; n <= 64; n++) {
+            assertThat(IChingReadingWriter.CONTENT.keys()).contains("ten." + n, "que." + n);
+        }
+        for (int seed = 0; seed < 500; seed++) {
+            var reading = run(IChingCastInput.threeCoins(seed)).evidence().stream()
+                    .filter(e -> e.ruleId().equals("ICHING_READING")).findFirst().orElseThrow();
+            assertThat((java.util.List<?>) reading.fact().get("sections")).hasSizeBetween(3, 4);
+            assertThat(reading.fact().toString()).doesNotContain("{n}");
+        }
+    }
+
     @Nested
     @DisplayName("Quẻ từ / hào từ content (R24/R25)")
     class JudgmentContent {

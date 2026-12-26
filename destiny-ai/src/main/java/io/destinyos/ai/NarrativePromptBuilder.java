@@ -80,7 +80,9 @@ public final class NarrativePromptBuilder {
             - tiếng Việt, xưng "bạn", gần gũi, có hình ảnh cụ thể, nói thẳng cả mặt được lẫn mặt vướng;
             - không hù dọa, không nói về bệnh tật hay cái chết;
             - "summary" là bài tổng luận chính, 5 đến 8 đoạn, mỗi đoạn 3 đến 6 câu, các đoạn cách nhau bằng \\n\\n;
-            - đoạn đầu trả lời câu hỏi (nếu có), các đoạn giữa đi theo từng chuyện như công việc, tiền bạc, tình cảm, đoạn cuối là việc nên làm;
+            - đoạn đầu trả lời câu hỏi (nếu có), đoạn cuối là việc nên làm cho đúng chuyện được hỏi;
+            - khi có "question", có "scenario.focus", hoặc "scenario.name" không phải "Luận giải tổng quan": mọi đoạn giữa phải nói về đúng chuyện đó (chỗ thuận, chỗ vướng, thời điểm, cách đi), KHÔNG mở đoạn riêng cho mảng khác như tiền bạc hay tình cảm; chỉ nhắc mảng khác trong một câu khi nó ảnh hưởng trực tiếp tới chuyện được hỏi;
+            - chỉ khi xem "Luận giải tổng quan" và không có câu hỏi thì mới đi lần lượt qua công việc, tiền bạc, tình cảm;
             - đan các môn vào nhau: nói chỗ các môn cùng gặp, chỗ lệch nhau và nên hiểu thế nào; đừng liệt kê từng môn;
             - nếu chỉ có một môn thì luận sâu môn đó, không nói về sự đồng thuận.
 
@@ -139,6 +141,7 @@ public final class NarrativePromptBuilder {
         map.put("dimension", signal.dimensionLabelVi());
         map.put("polarity", signal.polarityLabelVi());
         map.put("strength", signal.strengthLabelVi());
+        map.put("applicability", signal.applicability().name());
         map.put("critical", signal.critical());
         map.put("tag", signal.tag());
         // The engine's own authored text (R11/R8), not a summary of it. Sent

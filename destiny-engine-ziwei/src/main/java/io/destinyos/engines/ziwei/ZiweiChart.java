@@ -47,6 +47,25 @@ public record ZiweiChart(LunarDate lunarBirth, int birthStem, int birthBranch, i
         return lunarYear - lunarBirth.year() + 1;
     }
 
+    /** Mệnh-style frame of a cell: itself, the one facing it and its two trine partners. */
+    public List<Cell> frame(Cell cell) {
+        return java.util.stream.Stream.of(0, 6, 4, 8).map(step -> at((cell.branch() - 1 + step) % 12 + 1)).toList();
+    }
+
+    /** The cell the tiểu hạn of a lunar year falls on. */
+    public Cell smallYearCell(int lunarYear) {
+        int branch = Math.floorMod(lunarYear + 8, 12) + 1;
+        return cells.stream().filter(c -> c.smallYear() == branch).findFirst().orElseThrow();
+    }
+
+    /**
+     * The cell a lunar month falls on (斗君): from the year's Thái Tuế count back
+     * to the birth month, forward to the birth hour, and that is month one.
+     */
+    public Cell monthCell(int lunarYear, int month) {
+        return at(Math.floorMod(lunarYear + 8 - lunarBirth.month() + hourBranch + month - 1, 12) + 1);
+    }
+
     /** The cell whose đại hạn covers this nominal age; null before the first one starts. */
     public Cell decadeAt(int age) {
         return cells.stream().filter(c -> age >= c.decadeStart() && age < c.decadeStart() + 10)

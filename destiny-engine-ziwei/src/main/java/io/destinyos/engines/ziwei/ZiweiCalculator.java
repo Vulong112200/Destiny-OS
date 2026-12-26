@@ -47,6 +47,18 @@ final class ZiweiCalculator {
     private ZiweiCalculator() {
     }
 
+    /** Which natal branch the Tứ Hóa of a year stem falls on, by LOC, QUYEN, KHOA, KY. */
+    static Map<String, Integer> transformsOf(ZiweiChart chart, int stem) {
+        Map<String, Integer> where = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < 4; i++) {
+            Object star = TRANSFORMS[stem - 1][i];
+            where.put(TRANSFORM_KEYS[i], chart.cells().stream()
+                    .filter(c -> star instanceof MajorStar m ? c.majors().containsKey(m) : c.minors().contains(star))
+                    .findFirst().orElseThrow().branch());
+        }
+        return where;
+    }
+
     static ZiweiChart compute(LunarDate lunar, int hour, boolean male) {
         int day = lunar.day();
         int month = lunar.month();

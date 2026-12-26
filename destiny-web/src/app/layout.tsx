@@ -66,7 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           be able to compare against each other. Losing the nav at the top of
           that is what made "kéo xuống liên tục" feel like being stranded.
         */}
-        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+        <header className="print:hidden sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
           <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-3 sm:px-6 lg:px-10">
             <Link href="/" className="flex shrink-0 items-center gap-2 text-lg font-bold text-slate-900">
               <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-lg bg-son text-sm font-bold text-white">
@@ -94,7 +94,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <footer className="border-t border-slate-200 bg-white">
-          <nav aria-label="Trang phụ" className="flex flex-wrap justify-center gap-x-6 gap-y-2 px-4 pt-6 text-sm">
+          <nav aria-label="Trang phụ" className="print:hidden flex flex-wrap justify-center gap-x-6 gap-y-2 px-4 pt-6 text-sm">
             {FOOTER_ITEMS.map((item) => (
               <Link key={item.href} href={item.href} className="text-slate-600 underline-offset-4 hover:underline">
                 {item.label}

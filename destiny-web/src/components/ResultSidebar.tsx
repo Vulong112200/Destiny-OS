@@ -61,7 +61,7 @@ export function ResultSidebar({
   const ranCount = result.engines.length;
 
   return (
-    <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
+    <aside className="space-y-4 print:hidden lg:sticky lg:top-20 lg:self-start">
       {result.retention && (
         <RetentionNotice
           calculationId={result.calculationId}
@@ -100,10 +100,10 @@ export function ResultSidebar({
         )}
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500">
-        <h2 className="mb-2 font-sans text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Truy vết
-        </h2>
+      <details className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500">
+        <summary className="mb-2 cursor-pointer text-sm font-medium text-slate-700">
+          Mã lần tính và quy tắc tổng hợp
+        </summary>
         <dl className="space-y-2">
           <div>
             <dt className="text-slate-500">Mã lần tính</dt>
@@ -130,7 +130,7 @@ export function ResultSidebar({
           Dùng mã lần tính để mở lại kết quả này trên máy khác, ở mục{" "}
           <span className="font-medium">Lịch sử</span>.
         </p>
-      </section>
+      </details>
     </aside>
   );
 }

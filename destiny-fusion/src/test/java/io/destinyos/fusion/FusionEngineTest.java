@@ -250,6 +250,58 @@ class FusionEngineTest {
         }
 
         @Test
+        @DisplayName("A LOW engine cannot flip a HIGH one, but is still named as a source")
+        void lowCannotFlipHigh() {
+            var result = fusion.fuse(List.of(
+                    signal("A", Dimension.CAREER, Polarity.SUPPORT),
+                    low("B", Polarity.CAUTION, false),
+                    low("C", Polarity.CAUTION, false)));
+            assertThat(result.overallOutcome()).isEqualTo(FusionOutcome.CONSENSUS_SUPPORT);
+            assertThat(result.cautionSources()).containsExactlyInAnyOrder("B", "C");
+        }
+
+        @Test
+        @DisplayName("LOW engines vote when nobody better placed spoke, and a critical one always does")
+        void lowVotesAloneOrWhenCritical() {
+            assertThat(fusion.fuse(List.of(low("B", Polarity.CAUTION, false))).overallOutcome())
+                    .isEqualTo(FusionOutcome.CONSENSUS_CAUTION);
+            assertThat(fusion.fuse(List.of(signal("A", Dimension.CAREER, Polarity.SUPPORT),
+                    signal("D", Dimension.CAREER, Polarity.SUPPORT),
+                    low("B", Polarity.CAUTION, true))).overallOutcome())
+                    .isEqualTo(FusionOutcome.SUPPORT_WITH_CRITICAL_CAUTION);
+        }
+
+        @Test
+        @DisplayName("One engine leaning while others stay neutral is not a consensus")
+        void loneVoiceIsNotConsensus() {
+            assertThat(fusion.fuse(List.of(signal("A", Dimension.CAREER, Polarity.SUPPORT),
+                    signal("B", Dimension.CAREER, Polarity.NEUTRAL))).overallOutcome())
+                    .isEqualTo(FusionOutcome.SUPPORT_WITH_CAUTION);
+            assertThat(fusion.fuse(List.of(signal("A", Dimension.CAREER, Polarity.CAUTION),
+                    signal("B", Dimension.CAREER, Polarity.NEUTRAL))).overallOutcome())
+                    .isEqualTo(FusionOutcome.CAUTION_WITH_SUPPORT);
+        }
+
+        @Test
+        @DisplayName("A conflict outside the topic is listed but is not the headline")
+        void offTopicConflictIsNotTheHeadline() {
+            List<Signal> signals = List.of(signal("A", Dimension.CAREER, Polarity.SUPPORT),
+                    signal("B", Dimension.CAREER, Polarity.SUPPORT),
+                    signal("A", Dimension.HOME, Polarity.SUPPORT),
+                    signal("B", Dimension.HOME, Polarity.NEGATIVE));
+            var result = fusion.fuse(signals, java.util.Set.of(Dimension.CAREER));
+            assertThat(result.overallOutcome()).isEqualTo(FusionOutcome.CONSENSUS_SUPPORT);
+            assertThat(result.conflicts()).hasSize(1);
+            assertThat(fusion.fuse(signals, java.util.Set.of(Dimension.TRAVEL)).overallOutcome())
+                    .isEqualTo(FusionOutcome.MAJOR_CONFLICT);
+        }
+
+        private static Signal low(String engine, Polarity polarity, boolean critical) {
+            return new Signal(engine + polarity, engine, null, Dimension.CAREER, "TAG", polarity,
+                    Strength.MEDIUM, Applicability.LOW, critical, List.of(), null);
+        }
+
+        @Test
         @DisplayName("rulesApplied is de-duplicated and non-empty whenever a dimension resolves")
         void rulesAppliedIsPopulated() {
             var result = fusion.fuse(List.of(signal("A", Dimension.CAREER, Polarity.SUPPORT)));

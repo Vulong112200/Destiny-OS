@@ -406,7 +406,7 @@ class ScenarioApiIntegrationTest {
         var name = new NumerologyRequest("Lý Vỹ", date);
         var tarot = new io.destinyos.api.dto.TarotRequest("PAST_PRESENT_FUTURE", 42L, null);
         var bazi = new BaziRequest(date, LocalTime.of(9, 30), "SOUTH", null, "MALE");
-        var ziwei = new io.destinyos.api.dto.ZiweiRequest(date, LocalTime.of(9, 30), "MALE");
+        var ziwei = new io.destinyos.api.dto.ZiweiRequest(date, LocalTime.of(9, 30), "MALE", null, null);
 
         assertReadings("life_reading", new ScenarioRunRequest(null, null, null, null, null, null, null, ziwei),
                 "ZIWEI_READING");
@@ -788,6 +788,49 @@ class ScenarioApiIntegrationTest {
         assertThat(body).isNotNull();
         assertThat(body.engines()).noneMatch(e -> e.engine().equals("ICHING"));
         assertThat(body.unavailableEngines()).contains("ICHING");
+    }
+
+    @Test
+    @DisplayName("With a birthplace, Bát Tự and Tử Vi read the same solar hour")
+    void baziAndZiweiShareTheHour() {
+        // Saigon ran on UTC+8 in 1965, so 15:30 on the clock is about 14:37 by
+        // the sun: hour Mùi, not Thân.
+        LocalDate date = LocalDate.of(1965, 6, 10);
+        LocalTime time = LocalTime.of(15, 30);
+        var request = new ScenarioRunRequest(null, null, null,
+                new BaziRequest(date, time, "SOUTH", 106.7, "MALE"), null, null, null,
+                new io.destinyos.api.dto.ZiweiRequest(date, time, "MALE", "SOUTH", 106.7));
+
+        ScenarioRunResponse body = rest.postForEntity(
+                "/api/v1/scenarios/career", request, ScenarioRunResponse.class).getBody();
+
+        assertThat(body).isNotNull();
+        assertThat(body.evidence()).anySatisfy(e -> {
+            assertThat(e.ruleId()).isEqualTo("ZIWEI_CHART");
+            assertThat(e.fact().get("hourName")).isEqualTo("Mùi");
+        });
+        assertThat(body.evidence()).anySatisfy(e -> {
+            assertThat(e.engine()).isEqualTo("BAZI");
+            assertThat(e.fact()).containsEntry("position", "HOUR").containsEntry("branch", "GOAT");
+        });
+    }
+
+    @Test
+    @DisplayName("Kinh Dịch has a voice in a CAREER synthesis")
+    void ichingSpeaksInCareer() {
+        LocalDate date = LocalDate.of(1990, 5, 20);
+        var request = new ScenarioRunRequest(null, null, null,
+                new BaziRequest(date, LocalTime.of(9, 30), "SOUTH", null, "MALE"), null, null,
+                new io.destinyos.api.dto.IChingRequest("MAI_HOA_NUMBER", null, 1, 1), null);
+
+        ScenarioRunResponse body = rest.postForEntity(
+                "/api/v1/scenarios/career", request, ScenarioRunResponse.class).getBody();
+        var narrative = rest.postForEntity("/api/v1/calculations/" + body.calculationId() + "/narrative",
+                null, io.destinyos.api.dto.NarrativeResponseDto.class).getBody();
+
+        assertThat(body.signals()).filteredOn(s -> s.engine().equals("ICHING"))
+                .isNotEmpty().allSatisfy(s -> assertThat(s.dimension().technical()).isEqualTo("DECISION"));
+        assertThat(narrative.summary()).contains("Kinh Dịch");
     }
 
     @Test

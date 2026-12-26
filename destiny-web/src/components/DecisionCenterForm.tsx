@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { runScenario } from "@/lib/api";
+import { lunarToSolar, runScenario } from "@/lib/api";
 import { describeApiError } from "@/lib/labels";
 import { pushLog } from "@/lib/logBuffer";
 import { findVnProvince, VN_PROVINCES } from "@/lib/vnProvinces";
@@ -11,6 +11,7 @@ import { SCENARIO_META } from "@/lib/scenarioMeta";
 import { ENGINE_OPTIONS, EXTRA_ENGINES, MAIN_ENGINES, MODES } from "@/lib/engineOptions";
 import type { EngineId, Mode } from "@/lib/engineOptions";
 import { rememberResult } from "@/lib/recentResults";
+import { parseProfile, readProfile, subscribeProfile, writeProfile } from "@/lib/savedProfile";
 import { choiceCard, ScenarioPicker } from "./ScenarioPicker";
 import { TarotRitual } from "./tarot/TarotRitual";
 // Giá trị, không phải kiểu — nên tách khỏi khối `import type` bên dưới.
@@ -82,6 +83,57 @@ const DIRECTION_OPTIONS: { value: CompassDirectionName; label: string }[] = [
 const INPUT = "w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900";
 const CARD = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:p-8";
 
+interface LunarFields {
+  day: string;
+  month: string;
+  year: string;
+  leap: boolean;
+}
+
+/**
+ * Says back which solar date the run will use. A lunar tick left on by mistake
+ * moves the birthday by weeks and changes every system, with nothing else on
+ * the form to give it away.
+ */
+function BirthDateEcho({ isLunar, solar, lunar }: { isLunar: boolean; solar: string; lunar: LunarFields }) {
+  const { day, month, year, leap } = lunar;
+  const key = `${day}/${month}/${year}${leap ? " nhuận" : ""}`;
+  const complete = isLunar && day !== "" && month !== "" && /^\d{4}$/.test(year);
+  const [converted, setConverted] = useState<{ key: string; date?: string; problem?: string } | null>(null);
+
+  useEffect(() => {
+    if (!complete) return;
+    let stale = false;
+    const timer = window.setTimeout(() => {
+      lunarToSolar({ day: Number(day), month: Number(month), year: Number(year), leap }).then(
+        (date) => !stale && setConverted({ key, date }),
+        (err) => !stale && setConverted({ key, problem: describeApiError(err).message }),
+      );
+    }, 300);
+    return () => {
+      stale = true;
+      window.clearTimeout(timer);
+    };
+  }, [complete, day, month, year, leap, key]);
+
+  let text = "";
+  if (isLunar) {
+    if (complete && converted?.key === key) {
+      text = converted.date
+        ? `Âm lịch ${key} là ${converted.date.split("-").reverse().map(Number).join("/")} dương lịch. Mọi môn sẽ tính theo ngày dương này.`
+        : (converted.problem ?? "");
+    }
+  } else if (/^[12]\d{3}-/.test(solar)) {
+    const [y, m, d] = solar.split("-").map(Number);
+    text = `Ngày ${d} tháng ${m} năm ${y}, dương lịch.`;
+  }
+  return (
+    <p aria-live="polite" className="mt-2 font-medium text-slate-900">
+      {text}
+    </p>
+  );
+}
+
 /**
  * The intake form: which systems, which topic, then only the personal details
  * those systems need. COMPATIBILITY is not offered because it needs two charts.
@@ -105,6 +157,10 @@ export function DecisionCenterForm({
 
   const [fullName, setFullName] = useState("");
   const [birthDate, setBirthDate] = useState("");
+  const [isLunar, setIsLunar] = useState(false);
+  const [lunar, setLunar] = useState({ day: "", month: "", year: "", leap: false });
+  const [remember, setRemember] = useState(false);
+  const saved = parseProfile(useSyncExternalStore(subscribeProfile, readProfile, () => null));
   const [birthTime, setBirthTime] = useState("");
   const [gender, setGender] = useState<"" | "MALE" | "FEMALE">("");
   const [region, setRegion] = useState("UNKNOWN");
@@ -144,8 +200,8 @@ export function DecisionCenterForm({
   const needsDate = [...engines].some((id) => id !== "TAROT" && id !== "ICHING");
   const asksTime = has("BAZI") || has("ZIWEI") || has("WESTERN_ASTROLOGY");
   const asksGender = has("BAZI") || has("ZIWEI") || has("FENGSHUI_KUA");
-  const asksPlace = has("BAZI") || has("WESTERN_ASTROLOGY");
-  const asksRegion = has("BAZI") || has("FENGSHUI_KUA");
+  const asksPlace = has("BAZI") || has("ZIWEI") || has("WESTERN_ASTROLOGY");
+  const asksRegion = has("BAZI") || has("ZIWEI") || has("FENGSHUI_KUA");
   // In the combined reading a missing hour or gender drops Tử Vi and keeps the
   // rest; when the user asked for Tử Vi by name, both are required.
   const ziweiRequired = has("ZIWEI") && mode !== "all";
@@ -169,6 +225,18 @@ export function DecisionCenterForm({
     setEngines(next);
   }
 
+  function fillFromSaved() {
+    if (!saved) return;
+    setFullName(saved.fullName);
+    setIsLunar(false);
+    setBirthDate(saved.birthDate);
+    setBirthTime(saved.birthTime);
+    setGender(saved.gender);
+    setRegion(saved.region);
+    setUseCustomCoords(false);
+    setProvinceId(saved.provinceId);
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (submitting) return;
@@ -180,6 +248,18 @@ export function DecisionCenterForm({
 
     setRunning(true);
     try {
+      const solarDate =
+        needsDate && isLunar
+          ? await lunarToSolar({
+              day: Number(lunar.day),
+              month: Number(lunar.month),
+              year: Number(lunar.year),
+              leap: lunar.leap,
+            })
+          : birthDate;
+      if (needsDate && remember) {
+        writeProfile({ fullName: fullName.trim(), birthDate: solarDate, birthTime, gender, region, provinceId });
+      }
       const focus = SCENARIO_META[scenarioType].focuses.find((f) => f.id === focusId) ?? null;
       const trimmedQuestion = question.trim();
       const result = await runScenario(scenarioType, {
@@ -188,7 +268,7 @@ export function DecisionCenterForm({
           focusId: focus?.id ?? null,
           focusLabel: focus?.label ?? null,
         },
-        numerology: has("NUMEROLOGY_PYTHAGOREAN") ? { fullName: fullName.trim(), birthDate } : null,
+        numerology: has("NUMEROLOGY_PYTHAGOREAN") ? { fullName: fullName.trim(), birthDate: solarDate } : null,
         // Still sent on the Tarot payload as well: `TarotRequest.question`
         // predates the request-level context and other callers may rely on it.
         tarot: has("TAROT")
@@ -204,7 +284,7 @@ export function DecisionCenterForm({
           : null,
         bazi: has("BAZI")
           ? {
-              birthDate,
+              birthDate: solarDate,
               // Empty means "not known", never a stand-in hour.
               birthTime: birthTime === "" ? null : birthTime,
               region,
@@ -213,11 +293,13 @@ export function DecisionCenterForm({
             }
           : null,
         ziwei:
-          has("ZIWEI") && birthTime !== "" && gender !== "" ? { birthDate, birthTime, gender } : null,
+          has("ZIWEI") && birthTime !== "" && gender !== ""
+            ? { birthDate: solarDate, birthTime, gender, region, longitude: effectiveLongitude }
+            : null,
         fengShui:
           has("FENGSHUI_KUA") && gender !== ""
             ? {
-                birthDate,
+                birthDate: solarDate,
                 birthTime: null,
                 gender,
                 region,
@@ -228,7 +310,7 @@ export function DecisionCenterForm({
         astrology:
           has("WESTERN_ASTROLOGY") && effectiveLatitude !== null && effectiveLongitude !== null
             ? {
-                birthDate,
+                birthDate: solarDate,
                 birthTime,
                 latitudeDegrees: effectiveLatitude,
                 longitudeDegrees: effectiveLongitude,
@@ -357,6 +439,27 @@ export function DecisionCenterForm({
       {needsDate && (
         <section className={CARD}>
           <h2 className="mb-4 font-sans text-base font-semibold text-slate-900">3. Thông tin của bạn</h2>
+          {saved && (
+            <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-700">
+              <span>
+                Đã nhớ trên máy này: {saved.fullName && `${saved.fullName}, `}sinh{" "}
+                {saved.birthDate.split("-").reverse().join("/")}
+              </span>
+              <button type="button" onClick={fillFromSaved} className="font-medium underline underline-offset-4">
+                Điền giúp tôi
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setRemember(false);
+                  writeProfile(null);
+                }}
+                className="font-medium text-rose-800 underline underline-offset-4"
+              >
+                Xóa khỏi máy
+              </button>
+            </div>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             {has("NUMEROLOGY_PYTHAGOREAN") && (
               <label className="block text-sm">
@@ -373,16 +476,59 @@ export function DecisionCenterForm({
                 />
               </label>
             )}
-            <label className="block text-sm">
-              <span className="mb-1 block text-slate-600">Ngày sinh (dương lịch)</span>
-              <input
-                type="date"
-                required
-                value={birthDate}
-                onChange={(e) => setBirthDate(e.target.value)}
-                className={INPUT}
-              />
-            </label>
+            <div className="text-sm">
+              {isLunar ? (
+                <fieldset>
+                  <legend className="mb-1 text-slate-600">Ngày sinh (âm lịch)</legend>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(
+                      [
+                        ["day", "Ngày", 1, 30],
+                        ["month", "Tháng", 1, 12],
+                        ["year", "Năm", 1900, 2100],
+                      ] as const
+                    ).map(([key, label, min, max]) => (
+                      <input
+                        key={key}
+                        type="number"
+                        required
+                        min={min}
+                        max={max}
+                        aria-label={`${label} âm lịch`}
+                        placeholder={label}
+                        value={lunar[key]}
+                        onChange={(e) => setLunar({ ...lunar, [key]: e.target.value })}
+                        className={INPUT}
+                      />
+                    ))}
+                  </div>
+                  <label className="mt-2 flex items-center gap-2 text-slate-600">
+                    <input
+                      type="checkbox"
+                      checked={lunar.leap}
+                      onChange={(e) => setLunar({ ...lunar, leap: e.target.checked })}
+                    />
+                    Sinh vào tháng nhuận
+                  </label>
+                </fieldset>
+              ) : (
+                <label className="block">
+                  <span className="mb-1 block text-slate-600">Ngày sinh (dương lịch)</span>
+                  <input
+                    type="date"
+                    required
+                    value={birthDate}
+                    onChange={(e) => setBirthDate(e.target.value)}
+                    className={INPUT}
+                  />
+                </label>
+              )}
+              <label className="mt-2 flex items-center gap-2 text-slate-600">
+                <input type="checkbox" checked={isLunar} onChange={(e) => setIsLunar(e.target.checked)} />
+                Ngày trên là ngày âm lịch
+              </label>
+              <BirthDateEcho isLunar={isLunar} solar={birthDate} lunar={lunar} />
+            </div>
             {asksTime && (
               <label className="block text-sm">
                 <span className="mb-1 block text-slate-600">
@@ -493,6 +639,19 @@ export function DecisionCenterForm({
               </label>
             )}
           </div>
+
+          <label className="mt-4 flex items-start gap-2 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+              className="mt-1"
+            />
+            <span>
+              Nhớ thông tin này cho lần sau. Chỉ lưu trong trình duyệt này, ai dùng chung máy cũng có thể thấy, và
+              bạn xóa được bất cứ lúc nào.
+            </span>
+          </label>
 
           {mode === "all" && ziweiSkipped && (
             <p className="mt-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">

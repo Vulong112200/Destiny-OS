@@ -2,6 +2,7 @@ package io.destinyos.ai;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.destinyos.core.signal.Applicability;
 import io.destinyos.core.signal.Dimension;
 import io.destinyos.core.signal.Polarity;
 import io.destinyos.core.signal.Strength;
@@ -52,7 +53,9 @@ class NarrativePromptBuilderTest {
                 .as("authored meaning may be restated, never extended (Rule B/C)")
                 .contains("không được viết thêm ý nghĩa mới")
                 .as("\"the data cannot answer that\" must stay an allowed answer")
-                .contains("dữ liệu hiện có không trả lời được điều đó");
+                .contains("dữ liệu hiện có không trả lời được điều đó")
+                .as("a topic question gets no side trips through the other life areas")
+                .contains("KHÔNG mở đoạn riêng cho mảng khác");
     }
 
     @Test
@@ -78,7 +81,7 @@ class NarrativePromptBuilderTest {
     @Test
     void userMessageIsJsonContainingOnlyPrunedFields() {
         var signal = new NarrativeSignalItem("TAROT", Dimension.CAREER, "Su nghiep", Polarity.SUPPORT, "Ung ho",
-                Strength.STRONG, "Manh", false, "the-fool", "The Fool (ngược)", "Y nghia da soan san.");
+                Strength.STRONG, "Manh", Applicability.HIGH, false, "the-fool", "The Fool (ngược)", "Y nghia da soan san.");
         var conflict = new NarrativeConflictItem("Xung dot truc tiep", "CAREER", List.of("TAROT", "BAZI"), "mo ta");
         NarrativeInput input = new NarrativeInput("Mo rong kinh doanh", "Toi co nen mo rong khong?",
                 "Mo chi nhanh moi", Set.of(Dimension.CAREER),
@@ -116,7 +119,7 @@ class NarrativePromptBuilderTest {
         // arrive as an absence. A placeholder here would be indistinguishable
         // from authored content on the far side of the API call.
         var signal = new NarrativeSignalItem("BAZI", Dimension.CAREER, "Su nghiep", Polarity.CAUTION, "Than trong",
-                Strength.STRONG, "Manh", false, "tag", null, null);
+                Strength.STRONG, "Manh", Applicability.HIGH, false, "tag", null, null);
         NarrativeInput input = new NarrativeInput("Kich ban", null, null, Set.of(), Map.of(), List.of(signal),
                 List.of(), List.of(), List.of(), Map.of());
 

@@ -358,6 +358,9 @@ export interface ZiweiRequestInput {
   birthDate: string;
   birthTime: string;
   gender: "MALE" | "FEMALE";
+  region: string;
+  /** With a longitude the hour is moved to mean solar time, as for Bát Tự. */
+  longitude: number | null;
 }
 
 export type IChingCastingMethod = "THREE_COINS" | "YARROW" | "MAI_HOA_NUMBER" | "MAI_HOA_TIME";

@@ -119,7 +119,10 @@ export function TarotResultCard({
   });
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    // Face-down cards say nothing on paper; the reading below names every one of them.
+    <section
+      className={`rounded-xl border border-slate-200 bg-white p-6 shadow-sm ${allRevealed ? "" : "print:hidden"}`}
+    >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold text-slate-900">Tarot — lá bài đã rút</h2>
         {!allRevealed && (

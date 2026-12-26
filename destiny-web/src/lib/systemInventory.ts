@@ -32,10 +32,10 @@ export const SYSTEM_INVENTORY: SystemEntry[] = [
     nameVi: "Bát Tự (Tứ Trụ)",
     domain: "EASTERN",
     engineId: "BAZI",
-    methodologyIds: ["BAZI_TUBINH_CHART", "BAZI_DAY_MASTER_STRENGTH_TVH", "BAZI"],
+    methodologyIds: ["BAZI_TUBINH_CHART", "BAZI_DAY_MASTER_STRENGTH_TVH", "BAZI_DUNG_THAN_TVH", "BAZI"],
     formToggle: true,
     stateVi:
-      "Lập lá số và luận đầy đủ theo Thiệu Vĩ Hoa: Nhật Chủ, Dụng Thần, Đại Vận hiện tại, năm nay và sáu thần sát. Chưa có lưu nguyệt, lưu nhật.",
+      "Lập lá số và luận đầy đủ theo Thiệu Vĩ Hoa: Nhật Chủ, Dụng Thần, cả chuỗi Đại Vận, năm nay, mười hai tháng và sáu thần sát. Chưa có lưu nhật và chưa xét Tòng Cách.",
   },
   {
     id: "ZIWEI",
@@ -45,7 +45,7 @@ export const SYSTEM_INVENTORY: SystemEntry[] = [
     methodologyIds: ["ZIWEI"],
     formToggle: true,
     stateVi:
-      "An sao và luận theo phái Thiên Lương: 12 cung, 14 chính tinh, Tứ Hóa, Đại Hạn và năm nay. Cần đủ giờ sinh và giới tính.",
+      "An sao và luận theo phái Thiên Lương: 12 cung với độ sáng của sao và ba cung chiếu, 12 cách cục, Tứ Hóa, cả chuỗi Đại Hạn, Tiểu Hạn, năm nay và mười hai tháng. Cần đủ giờ sinh và giới tính.",
   },
   {
     id: "FENGSHUI_KUA",
@@ -55,7 +55,7 @@ export const SYSTEM_INVENTORY: SystemEntry[] = [
     methodologyIds: ["FENGSHUI_KUA"],
     formToggle: true,
     stateVi:
-      "Chạy đầy đủ và có phát tín hiệu khi bạn nhập hướng nhà hoặc hướng phòng. Phần ứng dụng theo từng phòng và vật dụng (hướng ngủ, hướng bàn làm việc, hướng cửa chính) chưa có nguồn được xác minh nên chưa làm.",
+      "Có bài luận về Cung Phi và các hướng hợp, và có góp vào kết luận khi bạn nhập hướng nhà hoặc hướng phòng. Phần ứng dụng theo từng phòng và vật dụng (hướng ngủ, hướng bàn làm việc, hướng cửa chính) chưa có nguồn được xác minh nên chưa làm.",
   },
   {
     id: "WESTERN_ASTROLOGY",
@@ -65,7 +65,7 @@ export const SYSTEM_INVENTORY: SystemEntry[] = [
     methodologyIds: ["WESTERN_ASTROLOGY_CHART_ANGLES", "WESTERN_ASTROLOGY"],
     formToggle: true,
     stateVi:
-      "Tính được Mặt Trời, Thiên Đỉnh, Cung Mọc và 12 nhà. Mặt Trăng, bảy hành tinh còn lại và các góc chiếu chưa được tính — được khai báo rõ trên lá số chứ không bị bỏ qua âm thầm.",
+      "Tính được Mặt Trời, Mặt Trăng, bảy hành tinh từ Sao Thủy đến Hải Vương, Thiên Đỉnh, Cung Mọc, 12 nhà và các góc chiếu chính. Chưa có bài luận, nên môn này mới cho xem lá số và chưa góp ý kiến vào phần tổng hợp.",
   },
   {
     id: "NUMEROLOGY_PYTHAGOREAN",
@@ -100,7 +100,7 @@ export const SYSTEM_INVENTORY: SystemEntry[] = [
     ],
     formToggle: true,
     stateVi:
-      "Gieo được quẻ bằng 3 cách, có đủ 64 quẻ từ và 386 hào từ, và đã phát tín hiệu cát/hung. Còn thiếu quy tắc chọn lời chính khi có nhiều hào động.",
+      "Gieo được quẻ bằng 3 cách, có đủ 64 quẻ từ và 386 hào từ, có bài luận bằng lời thường và có góp vào kết luận. Còn thiếu quy tắc chọn lời chính khi có nhiều hào động.",
   },
   {
     id: "MAIHOA",

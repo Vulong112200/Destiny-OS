@@ -127,7 +127,7 @@ class ScenarioRegistryTest {
 
         @Test
         void dimensions() {
-            assertThat(definition.dimensions()).containsExactly(Dimension.RELATIONSHIP);
+            assertThat(definition.dimensions()).containsExactlyInAnyOrder(Dimension.RELATIONSHIP, Dimension.DECISION);
         }
     }
 

@@ -73,7 +73,7 @@ public final class FengShuiKuaEngine implements MetaphysicalEngine<FengShuiKuaIn
     public static final String ENGINE_ID = "FENGSHUI_KUA";
     public static final String METHODOLOGY_ID = "FENGSHUI_KUA";
     public static final String METHODOLOGY_VERSION = "1.0";
-    public static final String RULE_VERSION = "1.0";
+    public static final String RULE_VERSION = "1.1";
     public static final String SCHOOL =
             "Bát Trạch (Bát Biến Du Niên) — cả hai quy ước ranh giới năm được tính, "
                     + "không tự chọn một";
@@ -203,11 +203,15 @@ public final class FengShuiKuaEngine implements MetaphysicalEngine<FengShuiKuaIn
                 BatTrachTable.allDirections(byLapXuan), input.facingDirection(),
                 facingRelation, uncertainties);
 
-        List<Signal> signals = facingRelation == null
-                ? List.of()
-                : buildSignals(profile, facingRelation);
-
-        List<Evidence> evidence = buildEvidence(profile, agree);
+        List<Evidence> evidence = new ArrayList<>(buildEvidence(profile, agree));
+        List<Signal> signals = List.of();
+        if (agree) {
+            Evidence reading = BatTrachReadingWriter.write(profile);
+            evidence.add(reading);
+            if (facingRelation != null) {
+                signals = buildSignals(facingRelation, reading.evidenceId());
+            }
+        }
 
         if (agree && facingRelation != null) {
             return EngineResult.success(profile, evidence, signals);
@@ -233,7 +237,7 @@ public final class FengShuiKuaEngine implements MetaphysicalEngine<FengShuiKuaIn
      * group so Fusion's deduplication counts them as one finding rather than
      * several (FUSION_ENGINE_SPEC §5).
      */
-    private static List<Signal> buildSignals(KuaProfile profile, BatTrachRelation relation) {
+    private static List<Signal> buildSignals(BatTrachRelation relation, String evidenceId) {
         String evidenceGroupId = "FENGSHUI_KUA_FACING";
         List<Signal> signals = new ArrayList<>();
         for (Dimension dimension : BatTrachMeanings.dimensionsOf(relation)) {
@@ -251,7 +255,7 @@ public final class FengShuiKuaEngine implements MetaphysicalEngine<FengShuiKuaIn
                     // must survive a majority vote against it. Reserving
                     // `critical` for methodology limits keeps it meaningful.
                     false,
-                    List.of(),
+                    List.of(evidenceId),
                     evidenceGroupId));
         }
         return List.copyOf(signals);

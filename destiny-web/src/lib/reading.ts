@@ -1,5 +1,5 @@
-import type { EvidenceDto, LabeledValue, ScenarioRunResponse, SignalDto } from "./types";
-import { tarotMeaningKeyFor } from "./scenarioMeta";
+import type { ConflictDto, EvidenceDto, LabeledValue, ScenarioRunResponse, SignalDto } from "./types";
+import { asSupportedScenario, SCENARIO_META, tarotMeaningKeyFor } from "./scenarioMeta";
 import type { SupportedScenarioType } from "./types";
 import { tarotCardNameVi, tarotPositionLabelVi } from "./tarotCards";
 
@@ -36,6 +36,31 @@ export interface ReadingItem {
   keywords: string[];
   /** Set when the engine emitted no authored prose, so the UI can say why. */
   noTextReason: string | null;
+}
+
+/**
+ * The dimensions a topic question is about, main one first, or null when the
+ * whole life was asked for (or the scenario is unknown) and nothing is off topic.
+ *
+ * OTHER never counts: it holds portraits and personality, which no topic asks for.
+ */
+export function topicDimensions(result: ScenarioRunResponse): string[] | null {
+  const scenario = asSupportedScenario(result.scenarioId);
+  if (scenario === null || scenario === "LIFE_READING") return null;
+  const known = SCENARIO_META[scenario].relevantDimensions as string[];
+  // The API decides which ones; the local list only knows their order.
+  const listed = result.dimensions?.length ? result.dimensions.map((d) => d.technical) : known;
+  return [...known.filter((d) => listed.includes(d)), ...listed.filter((d) => !known.includes(d))].filter(
+    (d) => d !== "OTHER",
+  );
+}
+
+/** Disagreements about what was asked. The rest stay visible under the off-topic dimensions. */
+export function topicConflicts(result: ScenarioRunResponse): ConflictDto[] {
+  const topic = topicDimensions(result);
+  return (result.fusion?.conflicts ?? []).filter(
+    (c) => topic === null || !c.dimension || c.dimension.technical === "OTHER" || topic.includes(c.dimension.technical),
+  );
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -99,7 +124,7 @@ const NUMEROLOGY_RULE_LABELS: Record<string, string> = {
  *
  * Tarot authors five dimension-specific texts and ships all five; the
  * dimension of the signal selects which one applies. Numerology authors one
- * text per number. Every other engine authors none today — which is reported
+ * text per number. Evidence without a passage of its own is reported
  * as a reason rather than as an empty string, since "this system does not yet
  * have written interpretations" and "this system found nothing to say" are
  * different statements and only the first is true.
@@ -153,15 +178,6 @@ function textFor(
       text: nonEmptyString(meaning.text),
       keywords: asStringArray(meaning.keywords),
       noTextReason: null,
-    };
-  }
-
-  if (evidence.engine === "FENGSHUI_KUA") {
-    return {
-      text: null,
-      keywords: [],
-      noTextReason:
-        "Bát Trạch hiện phát tín hiệu từ bảng tra hướng, chưa có đoạn diễn giải được biên soạn kèm theo.",
     };
   }
 

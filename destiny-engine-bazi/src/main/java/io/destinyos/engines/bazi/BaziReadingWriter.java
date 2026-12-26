@@ -26,7 +26,21 @@ final class BaziReadingWriter {
     private BaziReadingWriter() {
     }
 
-    static Evidence write(BaziChart chart) {
+    /** Usual start and end of each solar-term month, Dần first; the real instants move by a day or so. */
+    private static final List<String> MONTH_SPANS = List.of("4/2 đến 5/3", "6/3 đến 4/4", "5/4 đến 5/5",
+            "6/5 đến 5/6", "6/6 đến 6/7", "7/7 đến 7/8", "8/8 đến 7/9", "8/9 đến 7/10", "8/10 đến 6/11",
+            "7/11 đến 6/12", "7/12 đến 5/1", "6/1 đến 3/2");
+
+    /**
+     * Whether the vượng/nhược share is within three points of the 40% line.
+     * The three is this project's own margin for a caution; it changes no result.
+     */
+    static boolean nearBoundary(DayMasterStrength s) {
+        return Math.abs(100L * s.ownSideDegrees() - 40L * s.totalDegrees()) <= 3L * s.totalDegrees();
+    }
+
+    /** @param monthNow solar-term month at the time of reading, Dần = 1; 0 when unknown */
+    static Evidence write(BaziChart chart, int monthNow) {
         HeavenlyStem dm = chart.dayPillar().stem();
         BaziOutlook outlook = chart.outlook();
         DayMasterStrength strength = chart.dayMasterStrength();
@@ -54,7 +68,7 @@ final class BaziReadingWriter {
                 .section("Chân dung: Nhật Chủ " + dayMasterName, Dimension.OTHER,
                         CONTENT.get(stem + "portrait"),
                         CONTENT.get("season." + dm + "." + season(chart.monthPillar().branch())),
-                        CONTENT.get(power + "general"))
+                        CONTENT.get(power + "general"), nearBoundary(strength) ? CONTENT.get("strength.near") : "")
                 .section("Nét nổi bật: " + name(outlook.leadingGod()), Dimension.OTHER, godTexts)
                 .section("Lá số này cần " + name(chart.dungThan().dungThan()), Dimension.OTHER, needTexts)
                 .section("Sự nghiệp", Dimension.CAREER, CONTENT.get(stem + "career"),
@@ -69,10 +83,12 @@ final class BaziReadingWriter {
 
         BaziOutlook.Period luck = outlook.luck();
         if (luck != null) {
-            String text = periodText("daivan", luck);
-            reading.section("Đại Vận " + name(luck.stem()) + " " + name(luck.branch()) + ", "
-                    + luck.fromYear() + " đến " + luck.toYear(), Dimension.TIMING, text);
-            reading.meaning(Dimension.TIMING, text);
+            reading.meaning(Dimension.TIMING, periodText("daivan", luck));
+        }
+        for (BaziOutlook.Period p : outlook.decades()) {
+            reading.period("Đại Vận, mỗi chặng mười năm", p.fromYear() + " đến " + p.toYear(),
+                    "Vận " + name(p.stem()) + " " + name(p.branch()) + ", " + name(p.god()),
+                    p.equals(luck), p.lean(), meetings(p, periodText("daivan", p)));
         }
         BaziOutlook.Period year = outlook.year();
         if (year != null) {
@@ -85,6 +101,12 @@ final class BaziReadingWriter {
             if (luck == null) {
                 reading.meaning(Dimension.TIMING, texts.get(0));
             }
+        }
+        for (int i = 0; i < outlook.months().size(); i++) {
+            BaziOutlook.Period p = outlook.months().get(i);
+            reading.period("Mười hai tháng tiết khí năm " + p.fromYear(), MONTH_SPANS.get(i),
+                    "Tháng " + name(p.stem()) + " " + name(p.branch()) + ", " + name(p.god()),
+                    i + 1 == monthNow, p.lean(), List.of(periodText("thang", p)));
         }
         reading.section("Lời khuyên", Dimension.DECISION, CONTENT.get(power + "advice"),
                 CONTENT.get(need + "daily"));
@@ -129,7 +151,7 @@ final class BaziReadingWriter {
     }
 
     private static int push(BaziOutlook.Period period) {
-        return period == null ? 0 : period.good() ? 1 : -1;
+        return period == null ? 0 : period.lean();
     }
 
     private static Signal signal(Dimension dimension, int push, String evidenceId) {
@@ -140,8 +162,15 @@ final class BaziReadingWriter {
                 Applicability.HIGH, false, List.of(evidenceId), null);
     }
 
+    private static List<String> meetings(BaziOutlook.Period period, String text) {
+        List<String> texts = new ArrayList<>(List.of(text));
+        period.clashes().forEach(p -> texts.add(CONTENT.get("vanxung." + p)));
+        period.combines().forEach(p -> texts.add(CONTENT.get("vanhop." + p)));
+        return texts;
+    }
+
     private static String periodText(String table, BaziOutlook.Period period) {
-        return CONTENT.get(table + "." + period.god() + (period.good() ? ".good" : ".bad"));
+        return CONTENT.get(table + "." + period.god() + (period.lean() > 0 ? ".good" : period.lean() < 0 ? ".bad" : ".mid"));
     }
 
     private static String season(EarthlyBranch month) {

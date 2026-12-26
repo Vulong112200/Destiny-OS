@@ -1,5 +1,6 @@
 package io.destinyos.ai;
 
+import io.destinyos.core.signal.Applicability;
 import io.destinyos.core.signal.Dimension;
 import io.destinyos.core.signal.Polarity;
 import java.util.ArrayList;
@@ -222,10 +223,12 @@ final class HardDataNarrativeFallback {
         return "Việc nên làm: thử ở quy mô nhỏ trước, đặt một mốc để nhìn lại, rồi mới quyết có đi tiếp hay không.";
     }
 
-    /** What was asked about; the year on its own only when nothing else spoke. */
+    /** What was asked about, plus what a cast says of the question; the year alone only when nothing else spoke. */
     private static Map<Dimension, List<NarrativeSignalItem>> topical(Map<Dimension, List<NarrativeSignalItem>> areas) {
         Map<Dimension, List<NarrativeSignalItem>> topic = new LinkedHashMap<>(areas);
-        topic.keySet().removeAll(PRESENT);
+        topic.replaceAll((d, here) -> !PRESENT.contains(d) ? here
+                : here.stream().filter(s -> ofTheMoment(s.engine())).toList());
+        topic.values().removeIf(List::isEmpty);
         return topic.isEmpty() ? areas : topic;
     }
 
@@ -238,7 +241,12 @@ final class HardDataNarrativeFallback {
     private static int lean(List<NarrativeSignalItem> signals) {
         int score = 0;
         int total = 0;
+        // Same rule as FusionEngine: LOW speaks only when nobody better placed did.
+        boolean outranked = signals.stream().anyMatch(s -> s.applicability() != Applicability.LOW);
         for (NarrativeSignalItem s : signals) {
+            if (outranked && s.applicability() == Applicability.LOW && !s.critical()) {
+                continue;
+            }
             int weight = weight(s);
             total += weight;
             score += s.polarity() == Polarity.SUPPORT ? weight : s.polarity() == Polarity.NEUTRAL ? 0 : -weight;

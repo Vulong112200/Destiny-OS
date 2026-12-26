@@ -122,6 +122,31 @@ class NarrativeOrchestrationServiceTest {
     }
 
     @Test
+    @DisplayName("Signals weigh what the topic gives their system, and off-topic conflicts stay out")
+    void narrativeSeesTheSameWeightsAsFusion() {
+        String calculationId = "calc-weights";
+        when(calculations.findById(calculationId)).thenReturn(Optional.of(calculation(calculationId, "CAREER")));
+        stubEmptyResultRows(calculationId);
+        when(signalRepo.findByCalculationId(calculationId)).thenReturn(java.util.stream.Stream.of("TAROT", "BAZI")
+                .map(engine -> new SignalEntity(calculationId, new Signal(engine, engine, null, Dimension.CAREER, "t",
+                        Polarity.CAUTION, Strength.STRONG, io.destinyos.core.signal.Applicability.HIGH, false,
+                        List.of(), null))).toList());
+        when(conflictRepo.findByCalculationId(calculationId)).thenReturn(java.util.stream.Stream
+                .of(Dimension.CAREER, Dimension.RELATIONSHIP)
+                .map(d -> new ConflictEntity(calculationId,
+                        new Conflict(ConflictType.DIRECT_CONFLICT, d, List.of("TAROT", "BAZI"), d.name()))).toList());
+        stubFallbackNarrative();
+
+        service.generate(calculationId);
+
+        NarrativeInput input = captureNarrativeInput();
+        assertThat(input.signals()).extracting(io.destinyos.ai.NarrativeSignalItem::applicability).containsExactly(
+                io.destinyos.core.signal.Applicability.LOW, io.destinyos.core.signal.Applicability.HIGH);
+        assertThat(input.conflicts()).singleElement()
+                .satisfies(c -> assertThat(c.description()).isEqualTo("CAREER"));
+    }
+
+    @Test
     @DisplayName("The user's question and focus reach the narrative layer")
     void passesTheUsersQuestionAndFocusToTheNarrativeStage() {
         // The end of the chain the question was being lost in: accepted by the

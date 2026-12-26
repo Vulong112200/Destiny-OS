@@ -2,6 +2,7 @@ package io.destinyos.app.wiring;
 
 import io.destinyos.calendar.HistoricalTimezoneRule;
 import io.destinyos.calendar.HistoricalTimezoneRuleTable;
+import io.destinyos.calendar.SolarTimeCorrection;
 import io.destinyos.calendar.VietnameseRegion;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -21,8 +22,17 @@ final class BirthInstants {
     }
 
     static Instant of(LocalDateTime local, VietnameseRegion region) {
-        double hours = HistoricalTimezoneRuleTable.resolve(local.toLocalDate(), region)
+        return local.toInstant(ZoneOffset.ofTotalSeconds((int) Math.round(offsetHours(local, region) * 3600)));
+    }
+
+    /** The clock time moved to mean solar time, as BaziEngine does it; unchanged without a longitude. */
+    static LocalDateTime solar(LocalDateTime local, VietnameseRegion region, Double longitude) {
+        return longitude == null ? local
+                : local.plus(SolarTimeCorrection.meanSolarTimeCorrection(longitude, offsetHours(local, region)));
+    }
+
+    private static double offsetHours(LocalDateTime local, VietnameseRegion region) {
+        return HistoricalTimezoneRuleTable.resolve(local.toLocalDate(), region)
                 .map(HistoricalTimezoneRule::utcOffsetHours).orElse(7.0);
-        return local.toInstant(ZoneOffset.ofTotalSeconds((int) Math.round(hours * 3600)));
     }
 }

@@ -54,11 +54,12 @@ function centerRow(count: number): SpreadGeometry {
   return {
     slots: Array.from({ length: count }, (_, i) => ({
       x: (i + 1) / (count + 1),
-      y: 0.5,
+      // Trên giữa một chút: phần dưới dành cho tên lá.
+      y: 0.44,
       rotate: 0,
       z: 0,
     })),
-    aspect: 2.4,
+    aspect: 2.1,
     cardWidth: Math.min(0.2, 0.85 / (count + 1)),
   };
 }
@@ -73,13 +74,13 @@ function centerRow(count: number): SpreadGeometry {
  */
 const HORSESHOE: SpreadGeometry = {
   slots: [
-    { x: 0.128, y: 0.622, rotate: -16, z: 0 },
-    { x: 0.33, y: 0.483, rotate: -8, z: 0 },
-    { x: 0.5, y: 0.314, rotate: 0, z: 0 },
-    { x: 0.67, y: 0.483, rotate: 8, z: 0 },
-    { x: 0.872, y: 0.622, rotate: 16, z: 0 },
+    { x: 0.128, y: 0.565, rotate: -16, z: 0 },
+    { x: 0.33, y: 0.439, rotate: -8, z: 0 },
+    { x: 0.5, y: 0.285, rotate: 0, z: 0 },
+    { x: 0.67, y: 0.439, rotate: 8, z: 0 },
+    { x: 0.872, y: 0.565, rotate: 16, z: 0 },
   ],
-  aspect: 2.2,
+  aspect: 2,
   cardWidth: 0.14,
 };
 
@@ -91,30 +92,36 @@ const HORSESHOE: SpreadGeometry = {
  * tảng nên nằm dưới, lá 5 là điều đang hướng tới nên nằm trên. Đổi thứ tự ở
  * đây mà không đổi ở `TarotSpread.java` sẽ khiến nhãn vị trí gắn sai lá.
  *
- * <p><strong>Vì sao khung này cao hơn rộng (`aspect` 0.95).</strong> Cây gậy là
- * bốn lá xếp dọc: chiều cao tối thiểu của bố cục là `4·H + 3·khe`, với
- * `H = 1.75·W`, tức khoảng `7.5·W`. Chữ thập cộng cây gậy chỉ cần khoảng `5.7·W`
- * bề ngang. Khung ngang (trước đây là 1.35) vì thế bắt buộc lá phải nhỏ tới mức
- * bốn lá cây gậy vẫn chạm nhau — bố cục này không thể nằm ngang.
+ * <p><strong>Lưới 4 cột × 4 hàng.</strong> Chữ thập nằm ở ba hàng dưới, cây gậy
+ * chiếm cả bốn hàng của cột phải, nên các lá hai bên thẳng hàng với nhau. Sách
+ * thường canh giữa cây gậy theo chữ thập, làm nó lệch nửa hàng và trông như xếp
+ * không ngay (chủ dự án chọn lưới thẳng, 2026-12-26).
  *
- * <p>Lá giao cắt xoay 90° nên chiếm `H` bề ngang quanh tâm lá 1, chứ không phải
- * `W`; hai mốc `x` của lá 4 và lá 6 chừa đúng khoảng đó.
+ * <p>Đơn vị là bề ngang khung. Lá giao cắt xoay 90° nên chiếm `1.75·W` bề ngang
+ * quanh tâm lá 1; bước cột 0.28 chừa đủ khoảng đó. Bước hàng 0.35 gồm chiều cao
+ * lá 0.245 và 0.105 cho tên lá, đủ hai dòng chữ trên điện thoại.
  */
+const CELTIC_HEIGHT = 1.4;
+
+function celticSlot(column: number, row: number, rotate = 0, z = 0): CardSlot {
+  return { x: 0.08 + 0.28 * column, y: (0.1375 + 0.35 * row) / CELTIC_HEIGHT, rotate, z };
+}
+
 const CELTIC_CROSS: SpreadGeometry = {
   slots: [
-    { x: 0.354, y: 0.5, rotate: 0, z: 1 },
-    { x: 0.354, y: 0.5, rotate: 90, z: 2 },
-    { x: 0.354, y: 0.741, rotate: 0, z: 0 },
-    { x: 0.143, y: 0.5, rotate: 0, z: 0 },
-    { x: 0.354, y: 0.259, rotate: 0, z: 0 },
-    { x: 0.566, y: 0.5, rotate: 0, z: 0 },
-    { x: 0.857, y: 0.862, rotate: 0, z: 0 },
-    { x: 0.857, y: 0.621, rotate: 0, z: 0 },
-    { x: 0.857, y: 0.379, rotate: 0, z: 0 },
-    { x: 0.857, y: 0.138, rotate: 0, z: 0 },
+    celticSlot(1, 2, 0, 1),
+    celticSlot(1, 2, 90, 2),
+    celticSlot(1, 3),
+    celticSlot(0, 2),
+    celticSlot(1, 1),
+    celticSlot(2, 2),
+    celticSlot(3, 3),
+    celticSlot(3, 2),
+    celticSlot(3, 1),
+    celticSlot(3, 0),
   ],
-  aspect: 0.95,
-  cardWidth: 0.132,
+  aspect: 1 / CELTIC_HEIGHT,
+  cardWidth: 0.14,
 };
 
 const FREE_FORM: SpreadGeometry = { slots: null, aspect: 2.4, cardWidth: 0.2 };
