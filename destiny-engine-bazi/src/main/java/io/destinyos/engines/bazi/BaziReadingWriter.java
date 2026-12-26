@@ -46,8 +46,11 @@ final class BaziReadingWriter {
         DayMasterStrength strength = chart.dayMasterStrength();
         String stem = "dm." + dm + ".";
         String power = "strength." + (strength.vuong() ? "VUONG" : "NHUOC") + ".";
-        String god = "god." + outlook.leadingGod() + ".";
+        TenGod leading = outlook.leadingGod();
+        String star = name(leading);
+        String god = "god." + leading + ".";
         String need = "dungthan." + key(chart.dungThan().dungThan()) + ".";
+        String close = "close." + key(chart.dungThan().dungThan()) + ".";
         String spouse = CONTENT.get("spouse." + outlook.spouseGod());
 
         List<String> godTexts = new ArrayList<>(List.of(CONTENT.get(god + "general")));
@@ -65,21 +68,34 @@ final class BaziReadingWriter {
 
         String dayMasterName = name(dm) + " " + name(dm.element());
         Reading reading = new Reading("Nhật Chủ " + dayMasterName, BASIS)
-                .section("Chân dung: Nhật Chủ " + dayMasterName, Dimension.OTHER,
-                        CONTENT.get(stem + "portrait"),
-                        CONTENT.get("season." + dm + "." + season(chart.monthPillar().branch())),
+                .section("CHAN_DUNG", "Chân dung: Nhật Chủ " + dayMasterName, Dimension.OTHER,
+                        CONTENT.get(stem + "portrait"))
+                .section("MUA_SINH", "Mùa sinh của Nhật Chủ " + dayMasterName, Dimension.OTHER,
+                        CONTENT.get("season." + dm + "." + season(chart.monthPillar().branch())))
+                .section("SUC_LUC", "Nhật Chủ " + (strength.vuong() ? "vượng" : "nhược"), Dimension.OTHER,
                         CONTENT.get(power + "general"), nearBoundary(strength) ? CONTENT.get("strength.near") : "")
-                .section("Nét nổi bật: " + name(outlook.leadingGod()), Dimension.OTHER, godTexts)
-                .section("Lá số này cần " + name(chart.dungThan().dungThan()), Dimension.OTHER, needTexts)
-                .section("Sự nghiệp", Dimension.CAREER, CONTENT.get(stem + "career"),
-                        CONTENT.get(power + "career"), CONTENT.get(god + "career"),
+                .section("NOI_BAT", "Nét nổi bật: " + star, Dimension.OTHER, godTexts)
+                .section("GOC_KHUAT", "Góc khuất, theo " + star, Dimension.OTHER, CONTENT.get("goc." + leading))
+                .section("CAN_GI", "Lá số này cần " + name(chart.dungThan().dungThan()), Dimension.OTHER, needTexts)
+                .section("NGHE", "Sự nghiệp", Dimension.CAREER, CONTENT.get(stem + "career"),
                         CONTENT.get(need + "career"))
-                .section("Tiền bạc", Dimension.FINANCE, CONTENT.get(stem + "finance"),
-                        CONTENT.get(power + "finance"), CONTENT.get(god + "finance"),
-                        CONTENT.get(need + "finance"))
-                .section("Tình cảm", Dimension.RELATIONSHIP, CONTENT.get(stem + "relationship"),
-                        spouse, CONTENT.get(power + "relationship"),
-                        CONTENT.get(god + "relationship"), CONTENT.get(need + "relationship"));
+                .section("CACH_LAM", "Cách làm việc, theo " + star, Dimension.CAREER,
+                        CONTENT.get(god + "career"), CONTENT.get(power + "career"))
+                .close(CONTENT.get(close + "career"))
+                .section("SAI_CHO", "Dấu hiệu bạn đang ở sai chỗ", Dimension.CAREER, CONTENT.get("saicho." + dm))
+                .section("TIEN_VAO", "Tiền bạc", Dimension.FINANCE, CONTENT.get(stem + "finance"),
+                        CONTENT.get(god + "finance"), CONTENT.get(need + "finance"))
+                .section("TIEN_RA", "Tiền rời đi, theo " + star, Dimension.FINANCE,
+                        CONTENT.get("tienra." + leading), CONTENT.get(power + "finance"))
+                .close(CONTENT.get(close + "finance"))
+                .section("BAN_DOI", "Cung phu thê", Dimension.RELATIONSHIP, spouse)
+                .section("CACH_YEU", "Cách bạn yêu", Dimension.RELATIONSHIP, CONTENT.get(stem + "relationship"),
+                        CONTENT.get(god + "relationship"))
+                .close(CONTENT.get(close + "relationship"))
+                .section("XUNG_DOT", "Xung đột hay lặp lại, theo " + star, Dimension.RELATIONSHIP,
+                        CONTENT.get("xungdot." + leading), CONTENT.get(power + "relationship"))
+                .section("NGUOI_NEN_GAN", "Người nên ở gần", Dimension.RELATIONSHIP,
+                        CONTENT.get(need + "relationship"));
 
         BaziOutlook.Period luck = outlook.luck();
         if (luck != null) {
@@ -95,7 +111,7 @@ final class BaziReadingWriter {
             List<String> texts = new ArrayList<>(List.of(periodText("luunien", year)));
             year.clashes().forEach(p -> texts.add(CONTENT.get("yearxung." + p)));
             year.combines().forEach(p -> texts.add(CONTENT.get("yearhop." + p)));
-            reading.section("Năm " + year.fromYear() + " " + name(year.stem()) + " "
+            reading.section("NAM_NAY", "Năm " + year.fromYear() + " " + name(year.stem()) + " "
                     + name(year.branch()), Dimension.TIMING, texts);
             reading.meaning(Dimension.DECISION, texts.get(0));
             if (luck == null) {
@@ -108,8 +124,9 @@ final class BaziReadingWriter {
                     "Tháng " + name(p.stem()) + " " + name(p.branch()) + ", " + name(p.god()),
                     i + 1 == monthNow, p.lean(), List.of(periodText("thang", p)));
         }
-        reading.section("Lời khuyên", Dimension.DECISION, CONTENT.get(power + "advice"),
-                CONTENT.get(need + "daily"));
+        reading.section("MAU_HUONG", "Màu, hướng, giờ hợp hành " + name(chart.dungThan().dungThan()),
+                        Dimension.DAILY, CONTENT.get(need + "daily"))
+                .section("NEN_LAM", "Lời khuyên", Dimension.DECISION, CONTENT.get(power + "advice"));
 
         return reading
                 .meaning(Dimension.CAREER, CONTENT.get(god + "career"))

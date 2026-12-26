@@ -52,12 +52,12 @@ final class TarotReadingWriter {
     static Evidence write(List<TarotCardDraw> draws) {
         String cards = draws.stream().map(TarotReadingWriter::cardName).collect(Collectors.joining(", "));
         Reading reading = new Reading(cards, BASIS)
-                .section("Nhìn cả trải bài", Dimension.OTHER, overview(draws));
+                .section("LA_BAI", "Nhìn cả trải bài", Dimension.OTHER, overview(draws));
         for (int i = 0; i < draws.size(); i++) {
             TarotCardDraw d = draws.get(i);
             Place place = PLACES.getOrDefault(d.position(), new Place("Lá thứ " + (i + 1), ""));
             String general = side(d).general();
-            reading.section(place.name() + ": " + cardName(d), Dimension.OTHER,
+            reading.section("LA_BAI", place.name() + ": " + cardName(d), Dimension.OTHER,
                     place.lead().isEmpty() ? general : place.lead() + " " + general);
         }
         area(reading, draws, "Sự nghiệp", Dimension.CAREER, TarotCardMeaning.Side::career);
@@ -72,7 +72,7 @@ final class TarotReadingWriter {
         List<TarotCardDraw> weightiest = draws.stream()
                 .sorted(Comparator.comparingInt(TarotReadingWriter::weight).reversed())
                 .limit(CARDS_PER_AREA).toList();
-        reading.section(title, dimension, draws.stream().filter(weightiest::contains)
+        reading.section("LA_BAI", title, dimension, draws.stream().filter(weightiest::contains)
                 .map(d -> cardName(d) + ". " + text.apply(side(d))).toList());
     }
 

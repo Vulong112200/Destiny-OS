@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Be_Vietnam_Pro, Geist_Mono, Lora } from "next/font/google";
+import { Be_Vietnam_Pro, Cormorant_Garamond, Geist_Mono, Literata } from "next/font/google";
 import { Disclaimer } from "@/components/Disclaimer";
 import { NavLink } from "@/components/NavLink";
 import "./globals.css";
@@ -23,10 +23,19 @@ const sans = Be_Vietnam_Pro({
 });
 
 /** Headings. Covers Vietnamese, unlike most display serifs. */
-const lora = Lora({
-  variable: "--font-lora",
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
   subsets: ["latin", "vietnamese"],
   weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+/** The body of a reading: drawn for long texts on a screen. */
+const literata = Literata({
+  variable: "--font-literata",
+  subsets: ["latin", "vietnamese"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -44,6 +53,7 @@ export const metadata: Metadata = {
 
 const NAV_ITEMS = [
   { href: "/trung-tam-quyet-dinh", label: "Xem luận giải" },
+  { href: "/bai-mau", label: "Bài mẫu" },
   { href: "/lich-su", label: "Lịch sử" },
 ];
 
@@ -57,7 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="vi"
-      className={`${sans.variable} ${lora.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${sans.variable} ${cormorant.variable} ${literata.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-slate-50 font-sans text-slate-900">
         {/*
@@ -68,8 +78,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         */}
         <header className="print:hidden sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
           <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-3 sm:px-6 lg:px-10">
-            <Link href="/" className="flex shrink-0 items-center gap-2 text-lg font-bold text-slate-900">
-              <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-lg bg-son text-sm font-bold text-white">
+            <Link href="/" className="flex shrink-0 items-center gap-2 font-display text-2xl font-bold text-slate-900">
+              <span aria-hidden className="flex h-8 w-8 items-center justify-center bg-son text-sm font-bold text-white">
                 洛
               </span>
               Destiny OS
@@ -93,10 +103,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-10">
           {children}
         </main>
-        <footer className="border-t border-slate-200 bg-white">
+        <footer className="mt-10 bg-da text-slate-200 print:bg-transparent">
           <nav aria-label="Trang phụ" className="print:hidden flex flex-wrap justify-center gap-x-6 gap-y-2 px-4 pt-6 text-sm">
             {FOOTER_ITEMS.map((item) => (
-              <Link key={item.href} href={item.href} className="text-slate-600 underline-offset-4 hover:underline">
+              <Link key={item.href} href={item.href} className="text-slate-100 underline-offset-4 hover:underline">
                 {item.label}
               </Link>
             ))}

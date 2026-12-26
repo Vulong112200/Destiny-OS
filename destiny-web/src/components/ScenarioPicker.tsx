@@ -52,7 +52,7 @@ export function ScenarioPicker({
   return (
     <div className="space-y-6">
       <fieldset>
-        <legend className="mb-3 text-base font-semibold text-slate-900">
+        <legend className="mb-4 font-display text-2xl font-semibold text-slate-900">
           2. Bạn muốn xem chuyện gì?
         </legend>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -86,7 +86,7 @@ export function ScenarioPicker({
       </fieldset>
 
       <fieldset>
-        <legend className="mb-1 text-base font-semibold text-slate-900">
+        <legend className="mb-1 font-display text-2xl font-semibold text-slate-900">
           Cụ thể hơn một chút
         </legend>
         <p className="mb-3 text-xs text-slate-500">

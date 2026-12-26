@@ -45,36 +45,36 @@ final class NumerologyReadingWriter {
         int maturity = NumerologyReduction.reduce(p.lifePath().value() + p.expression().value());
 
         Reading reading = new Reading("Số Chủ Đạo " + p.lifePath().value(), BASIS + " " + arithmetic(birthDate))
-                .section("Số Chủ Đạo " + p.lifePath().value(), Dimension.OTHER, CONTENT.get(path));
+                .section("CHAN_DUNG", "Số Chủ Đạo " + p.lifePath().value(), Dimension.OTHER, CONTENT.get(path));
         number(reading, "Số Sứ Mệnh", p.expression());
         number(reading, "Số Linh Hồn", p.soulUrge());
         number(reading, "Số Nhân Cách", p.personality());
         number(reading, "Số Ngày Sinh", p.birthday());
 
         Integer year = today == null ? null : PythagoreanCalculator.personalYear(birthDate, today.getYear());
-        area(reading, "Sự nghiệp", Dimension.CAREER, path + ".career", year, "career");
-        area(reading, "Tiền bạc", Dimension.FINANCE, path + ".finance", year, "finance");
-        area(reading, "Tình cảm", Dimension.RELATIONSHIP, path + ".relationship", year, "relationship");
+        area(reading, "NGHE", "Sự nghiệp", Dimension.CAREER, path + ".career", year, "career");
+        area(reading, "TIEN_VAO", "Tiền bạc", Dimension.FINANCE, path + ".finance", year, "finance");
+        area(reading, "CACH_YEU", "Tình cảm", Dimension.RELATIONSHIP, path + ".relationship", year, "relationship");
 
         if (today != null) {
             String general = CONTENT.get("PERSONAL_YEAR." + year + ".general");
-            reading.section("Năm " + today.getYear() + " là năm cá nhân số " + year, Dimension.TIMING, general);
+            reading.section("NAM_NAY", "Năm " + today.getYear() + " là năm cá nhân số " + year, Dimension.TIMING, general);
             reading.meaning(Dimension.TIMING, general);
             PythagoreanCalculator.Pinnacle pinnacle = PythagoreanCalculator.pinnacleAt(birthDate,
                     today.getYear() - birthDate.getYear());
-            reading.section("Đỉnh cao thứ " + pinnacle.order() + ", số " + pinnacle.value()
+            reading.section("DINH_CAO", "Đỉnh cao thứ " + pinnacle.order() + ", số " + pinnacle.value()
                             + " (" + pinnacle.ages() + ")", Dimension.TIMING,
                     CONTENT.get("PINNACLE." + pinnacle.value()));
         }
-        reading.section("Số Trưởng Thành " + maturity, Dimension.OTHER, CONTENT.get("MATURITY." + maturity));
+        reading.section("NUA_DOI_SAU", "Số Trưởng Thành " + maturity, Dimension.OTHER, CONTENT.get("MATURITY." + maturity));
 
         List<Integer> missing = PythagoreanCalculator.missingDigits(p.normalizedName().lettersOnly());
-        reading.section("Số vắng trong tên: "
+        reading.section("SO_VANG", "Số vắng trong tên: "
                         + missing.stream().map(String::valueOf).collect(Collectors.joining(", ")),
                 Dimension.OTHER, missing.stream().limit(MISSING_SHOWN).map(n -> CONTENT.get("MISSING." + n)).toList());
 
         String advice = CONTENT.get(path + ".advice");
-        reading.section("Lời nhắn cho bạn", Dimension.DECISION, advice);
+        reading.section("NEN_LAM", "Lời nhắn cho bạn", Dimension.DECISION, advice);
         reading.meaning(Dimension.DECISION, advice);
         return reading.toEvidence(NumerologyEngine.ENGINE_ID, "Pythagorean", "2.0");
     }
@@ -123,13 +123,14 @@ final class NumerologyReadingWriter {
 
     private static void number(Reading reading, String title, NumerologyResult r) {
         NumerologyNumberMeanings.of(r.type(), r.value())
-                .ifPresent(m -> reading.section(title + " " + r.value(), Dimension.OTHER, m.meaning()));
+                .ifPresent(m -> reading.section("CON_SO", title + " " + r.value(), Dimension.OTHER, m.meaning()));
     }
 
-    private static void area(Reading reading, String title, Dimension dimension, String key, Integer year, String part) {
+    private static void area(Reading reading, String topic, String title, Dimension dimension, String key,
+                             Integer year, String part) {
         String nature = CONTENT.get(key);
         String now = year == null ? "" : CONTENT.get("PERSONAL_YEAR." + year + "." + part);
-        reading.section(title, dimension, nature, now);
+        reading.section(topic, title, dimension, nature, now);
         reading.meaning(dimension, (nature + " " + now).trim());
     }
 }

@@ -47,7 +47,7 @@ export function LabeledBadge({ value }: { value: LabeledValue }) {
   return (
     <span
       title={value.technical}
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium ${toneClass}`}
+      className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-sm font-medium ${toneClass}`}
     >
       {value.labelVi}
     </span>

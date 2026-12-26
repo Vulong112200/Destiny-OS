@@ -26,7 +26,7 @@ export function Timeline({ title, periods }: TimelineData) {
 
   return (
     <section className="border-t border-slate-100 py-4">
-      <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+      <h3 className="font-display text-xl font-semibold text-slate-900">{title}</h3>
       <div role="group" aria-label={title} className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-6 print:hidden">
         {periods.map((p, i) => {
           const { word, tone } = leanOf(p.lean);
@@ -51,10 +51,10 @@ export function Timeline({ title, periods }: TimelineData) {
         {periods.map((p, i) => (
           <div key={p.label} className={`mt-4 ${i === open ? "" : "hidden print:block"}`}>
             <h4 className="font-semibold text-slate-900">
-              <span className="hidden print:inline">{p.label}. </span>
+              {!p.title.startsWith(p.label) && <span className="hidden print:inline">{p.label}. </span>}
               {p.title}
             </h4>
-            <div className="mt-1 max-w-prose space-y-3 leading-relaxed text-slate-700">
+            <div className="mt-1 max-w-prose space-y-3 font-doc text-lg leading-relaxed text-slate-800">
               {p.text.split("\n\n").map((paragraph, j) => (
                 <p key={j}>{paragraph}</p>
               ))}

@@ -103,6 +103,27 @@ class ZiweiEngineTest {
     }
 
     @Test
+    @DisplayName("Every section names its topic, and every passage in ziwei-d reaches some reader")
+    void everySectionHasATopicAndEveryNewPassageIsTold() {
+        var random = new Random(21);
+        var told = new java.util.HashSet<String>();
+        for (int i = 0; i < 6000; i++) {
+            var chart = engine.calculate(new ZiweiInput(LocalDate.of(1935, 1, 1).plusDays(random.nextInt(85 * 365)),
+                    LocalTime.of(random.nextInt(24), 0), i % 2 == 0 ? Gender.MALE : Gender.FEMALE), context).data();
+            @SuppressWarnings("unchecked")
+            var sections = (List<Map<String, Object>>) ZiweiReadingWriter.write(chart, null).fact().get("sections");
+            assertThat(sections).allSatisfy(s -> assertThat((String) s.get("topic")).isNotBlank());
+            sections.forEach(s -> {
+                told.addAll(List.of(((String) s.get("text")).split("\n\n")));
+                told.add(String.valueOf(s.get("close")));
+            });
+        }
+        assertThat(ZiweiReadingWriter.CONTENT.keys().stream()
+                .filter(k -> k.matches("(goc|khieu|lamchu|close|manh|mong|hoa\\.KY)\\..*"))
+                .filter(k -> !told.contains(ZiweiReadingWriter.CONTENT.get(k)))).isEmpty();
+    }
+
+    @Test
     @DisplayName("Month one follows 斗君: back from Thái Tuế to the birth month, forward to the birth hour")
     void monthOneFollowsDauQuan() {
         // Lunar 26/4 Canh Ngọ, giờ Tỵ (6). 2026 is Ngọ: back three from Ngọ is Mão, forward five is Thân.

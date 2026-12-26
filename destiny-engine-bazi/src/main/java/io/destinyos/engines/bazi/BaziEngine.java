@@ -63,7 +63,7 @@ public final class BaziEngine implements MetaphysicalEngine<BaziInput, BaziChart
     public static final String ENGINE_ID = "BAZI";
     public static final String METHODOLOGY_ID = "BAZI_TUBINH_CHART";
     public static final String METHODOLOGY_VERSION = "2.0";
-    public static final String RULE_VERSION = "2.1";
+    public static final String RULE_VERSION = "2.2";
     public static final String SCHOOL =
             "Tử Bình / Tứ Trụ — ranh giới năm tại Lập Xuân, tháng theo Tiết Khí";
 

@@ -1,3 +1,5 @@
+import { forgetNames } from "./viewerName";
+
 /**
  * Birth details kept in this browser, only after the user ticks the box that
  * asks for it. They never go to the server from here.
@@ -9,6 +11,8 @@ export interface SavedProfile {
   gender: "" | "MALE" | "FEMALE";
   region: string;
   provinceId: string;
+  /** Name for the book cover; absent in profiles saved before it existed. */
+  callName?: string;
 }
 
 const STORAGE_KEY = "destiny-os:ho-so";
@@ -34,8 +38,9 @@ export function parseProfile(raw: string | null): SavedProfile | null {
   }
 }
 
-/** `null` deletes it. */
+/** `null` deletes it, together with every name kept for a book cover. */
 export function writeProfile(profile: SavedProfile | null): void {
+  if (!profile) forgetNames();
   try {
     if (profile) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
     else window.localStorage.removeItem(STORAGE_KEY);

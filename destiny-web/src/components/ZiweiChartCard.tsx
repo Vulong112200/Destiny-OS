@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { facingOf, PLACE } from "@/lib/laSo";
 import type { EvidenceDto } from "@/lib/types";
 
 interface Cell {
@@ -20,17 +21,6 @@ interface Cell {
   triet: boolean;
 }
 
-/** The traditional layout: twelve fixed branches around the edge of a 4×4 square (row / column). */
-const PLACE: Record<string, string> = {
-  "Tỵ": "1 / 1", "Ngọ": "1 / 2", "Mùi": "1 / 3", "Thân": "1 / 4",
-  "Thìn": "2 / 1", "Dậu": "2 / 4",
-  "Mão": "3 / 1", "Tuất": "3 / 4",
-  "Dần": "4 / 1", "Sửu": "4 / 2", "Tý": "4 / 3", "Hợi": "4 / 4",
-};
-
-/** Clockwise from Tý; the four palaces read together sit 0, 4, 6 and 8 steps apart. */
-const RING = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
-
 /** Lá số Tử Vi 12 cung. Renders nothing when Tử Vi did not take part. */
 export function ZiweiChartCard({ evidence }: { evidence: EvidenceDto[] }) {
   const [picked, setPicked] = useState<string | null>(null);
@@ -40,9 +30,7 @@ export function ZiweiChartCard({ evidence }: { evidence: EvidenceDto[] }) {
   const cells = fact.cells as Cell[];
 
   const cell = cells.find((c) => c.branch === picked) ?? null;
-  const facing = cell
-    ? [4, 6, 8].map((step) => cells.find((c) => c.branch === RING[(RING.indexOf(cell.branch) + step) % 12])!)
-    : [];
+  const facing = cell ? facingOf(cells, cell.branch) : [];
   const sections = (evidence.find((e) => e.ruleId === "ZIWEI_READING")?.fact.sections ?? []) as {
     title: string;
     text: string;

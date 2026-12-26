@@ -74,7 +74,7 @@ export function TarotTile({
         aria-label={revealed ? tenDayDu : positionLabel ? `Lật lá ở vị trí ${positionLabel}` : "Lật lá bài"}
       >
         <div
-          className={`relative rounded-lg shadow-md transition-transform duration-500 [transform-style:preserve-3d] ${
+          className={`relative rounded-[0.5rem] shadow-md transition-transform duration-500 [transform-style:preserve-3d] ${
             size ? "" : "h-56 w-32"
           } ${revealed ? "[transform:rotateY(180deg)]" : ""} ${
             !revealed && onReveal ? "cursor-pointer group-hover:-translate-y-1" : ""
@@ -82,13 +82,13 @@ export function TarotTile({
           style={size}
         >
           {/* Back face - shown before reveal */}
-          <div className="absolute inset-0 overflow-hidden rounded-lg [backface-visibility:hidden]">
+          <div className="absolute inset-0 overflow-hidden rounded-[0.5rem] [backface-visibility:hidden]">
             <TarotCardBack className="h-full w-full" />
           </div>
 
           {/* Front face - the real card, shown after reveal */}
           <div
-            className={`absolute inset-0 overflow-hidden rounded-lg border border-slate-200 bg-white [backface-visibility:hidden] [transform:rotateY(180deg)] ${
+            className={`absolute inset-0 overflow-hidden rounded-[0.5rem] border border-slate-200 bg-white [backface-visibility:hidden] [transform:rotateY(180deg)] ${
               isReversed ? "[&>span]:rotate-180" : ""
             }`}
           >

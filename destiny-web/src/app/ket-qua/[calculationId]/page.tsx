@@ -6,10 +6,11 @@ import { engineName } from "@/lib/labels";
 import { topicConflicts } from "@/lib/reading";
 import { asSupportedScenario } from "@/lib/scenarioMeta";
 import { NarrativePanel, NarrativePanelSkeleton } from "@/components/NarrativePanel";
+import { BookCover } from "@/components/book/BookCover";
 import { isSingleReading, readingsOf } from "@/components/ReadingSections";
 import { ResultHero } from "@/components/ResultHero";
 import { ResultSidebar, SectionLinks } from "@/components/ResultSidebar";
-import { hasChartData, ResultView } from "@/components/ResultView";
+import { bookOf, hasChartData, ResultView } from "@/components/ResultView";
 
 /**
  * Hạn thực thi của route này, tính bằng giây.
@@ -65,13 +66,18 @@ export default async function ResultPage({
 
   const scenario = asSupportedScenario(result.scenarioId);
 
+  const book = bookOf(result);
+  const foreword = book ? "Lời mở đầu" : "Tổng luận";
+
   // Only offer a jump link to a section that will actually render, so the
   // sidebar never points at an anchor that does not exist on this result.
   // "dien-giai" is unconditional: the narrative slot always renders something
   // at that id - the panel, its skeleton, or an honest "could not generate".
   const sections = [
-    { id: "dien-giai", label: "Tổng luận" },
-    ...readingsOf(result).map((e) => ({ id: `luan-${e.engine}`, label: engineName(e.engine, labels) })),
+    { id: "dien-giai", label: foreword },
+    ...(book
+      ? book.map((part) => ({ id: part.id, label: `Phần ${part.numeral}. ${part.title}` }))
+      : readingsOf(result).map((e) => ({ id: `luan-${e.engine}`, label: engineName(e.engine, labels) }))),
     ...(isSingleReading(result) ? [] : [{ id: "tra-loi", label: "So từng chuyện giữa các môn" }]),
     ...(!isSingleReading(result) && topicConflicts(result).length > 0
       ? [{ id: "mau-thuan", label: "Điểm khác biệt" }]
@@ -82,7 +88,7 @@ export default async function ResultPage({
 
   return (
     <div className="space-y-6">
-      <ResultHero result={result} scenario={scenario} />
+      {book ? <BookCover result={result} /> : <ResultHero result={result} scenario={scenario} />}
       <details className="rounded-xl border border-slate-200 bg-white px-4 py-3 lg:hidden print:hidden">
         <summary className="cursor-pointer text-sm font-semibold text-slate-900">Trong trang này</summary>
         <nav aria-label="Trong trang này" className="mt-2">
@@ -101,8 +107,8 @@ export default async function ResultPage({
             result={result}
             labels={labels}
             narrativeSlot={
-              <Suspense fallback={<NarrativePanelSkeleton />}>
-                <NarrativePanel calculationId={calculationId} />
+              <Suspense fallback={<NarrativePanelSkeleton title={foreword} />}>
+                <NarrativePanel calculationId={calculationId} title={foreword} />
               </Suspense>
             }
           />

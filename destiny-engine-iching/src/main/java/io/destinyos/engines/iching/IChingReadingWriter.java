@@ -32,23 +32,23 @@ final class IChingReadingWriter {
     static Evidence write(IChingReading cast, List<Evidence> lines, List<Signal> signals) {
         Hexagram original = cast.originalHexagram();
         Reading reading = new Reading("Quẻ " + name(original), BASIS)
-                .section("Tình thế: quẻ " + name(original), Dimension.DECISION, text(original), quoted(original));
+                .section("QUE", "Tình thế: quẻ " + name(original), Dimension.DECISION, text(original), quoted(original));
 
         int moving = cast.movingLinePositions().size();
         List<String> texts = new ArrayList<>(List.of(CONTENT.get("dong." + Math.min(moving, 2))
                 .replace("{n}", String.valueOf(moving))));
         lines.forEach(e -> texts.add("Hào " + e.fact().get("label") + ": \"" + e.fact().get("nghia") + "\" "
                 + verdict((String) e.fact().get("hanTu"))));
-        reading.section("Chỗ đang chuyển động", Dimension.DECISION, texts);
+        reading.section("QUE", "Chỗ đang chuyển động", Dimension.DECISION, texts);
         if (moving > 0 && cast.changedHexagram() != null) {
-            reading.section("Đang đi tới: quẻ " + name(cast.changedHexagram()), Dimension.DECISION,
+            reading.section("QUE", "Đang đi tới: quẻ " + name(cast.changedHexagram()), Dimension.DECISION,
                     CONTENT.get("bien"), text(cast.changedHexagram()), quoted(cast.changedHexagram()));
         }
         // The changed hexagram is where things may go, so it does not steer the advice for now.
         int lean = signals.stream().filter(s -> !s.tag().contains("_QUE_BIEN_"))
                 .mapToInt(s -> s.polarity() == Polarity.SUPPORT ? 1 : s.polarity() == Polarity.NEUTRAL ? 0 : -1).sum();
         String advice = CONTENT.get("khuyen." + (lean > 0 ? "THUAN" : lean < 0 ? "CHAM" : "GIUA"));
-        return reading.section("Nên làm gì", Dimension.DECISION, advice)
+        return reading.section("QUE", "Nên làm gì", Dimension.DECISION, advice)
                 .meaning(Dimension.DECISION, text(original))
                 .toEvidence(IChingEngine.ENGINE_ID, IChingEngine.SCHOOL, IChingEngine.RULE_VERSION);
     }

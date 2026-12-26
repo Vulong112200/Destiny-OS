@@ -335,6 +335,17 @@ Cần `destiny-app` đang chạy (xem trên) — frontend gọi thẳng 3 nhóm 
 của `destiny-api` qua CORS (`WebCorsConfig`, chỉ mở cho
 `http://localhost:3000`). Mở `http://localhost:3000`.
 
+`/bai-mau` không cần backend: trang này vẽ từ file `src/data/bai-mau.json`.
+Sau khi sửa lời luận, xuất lại file đó từ thư mục gốc (chạy trên H2):
+
+```bash
+mvn -pl destiny-app -am test -Dtest=ScenarioApiIntegrationTest \
+  -Dsurefire.failIfNoSpecifiedTests=false \
+  -Dbai-mau="$PWD/destiny-web/src/data/bai-mau.json"
+```
+
+Kiểm tra web: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
+
 ### Triển khai (backend Render, frontend host riêng)
 
 `Dockerfile` chỉ build **backend** (`destiny-app`); `.dockerignore` loại
@@ -481,7 +492,7 @@ trước khi backend kịp trả lời. Phía web, lệnh gọi narrative có `A
 riêng và trang kết quả export `maxDuration`.
 
 
-Bộ test hiện tại — 753 test. Một test kiến trúc (`ArchitectureRulesTest.noProbabilityInAnyEngine`) đang đỏ từ trước đợt 2026-12-26, vì các trường số thực của phần thiên văn trong engine Chiêm tinh:
+Bộ test hiện tại — 772 test, đều qua (một test xuất bài mẫu chỉ chạy khi có `-Dbai-mau`):
 
 - **bất biến miền** — trạng thái trung thực, tách `NOT_APPLICABLE` khỏi `NEUTRAL`, bảo toàn tính bất định
 - **harness thực thi** — timeout, cô lập ngoại lệ, giới hạn đồng thời, thất bại một phần

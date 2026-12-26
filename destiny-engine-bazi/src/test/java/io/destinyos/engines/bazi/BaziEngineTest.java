@@ -122,6 +122,28 @@ class BaziEngineTest {
         }
 
         @Test
+        @DisplayName("Every section names its topic, and every newer passage reaches some reader")
+        void everySectionHasATopicAndEveryNewPassageIsTold() {
+            var random = new java.util.Random(8);
+            var told = new java.util.HashSet<String>();
+            for (int i = 0; i < 3000; i++) {
+                var chart = run(LocalDateTime.of(1940, 1, 1, 0, 0).plusMinutes(random.nextInt(80 * 365 * 24 * 60)))
+                        .data();
+                @SuppressWarnings("unchecked")
+                var sections = (List<java.util.Map<String, Object>>) BaziReadingWriter.write(chart, 0).fact()
+                        .get("sections");
+                assertThat(sections).allSatisfy(s -> assertThat((String) s.get("topic")).isNotBlank());
+                sections.forEach(s -> {
+                    told.addAll(List.of(((String) s.get("text")).split("\n\n")));
+                    told.add(String.valueOf(s.get("close")));
+                });
+            }
+            assertThat(BaziReadingWriter.CONTENT.keys().stream()
+                    .filter(k -> k.matches("(goc|tienra|saicho|xungdot|close)\\..*"))
+                    .filter(k -> !told.contains(BaziReadingWriter.CONTENT.get(k)))).isEmpty();
+        }
+
+        @Test
         @DisplayName("The element tally stays three separate integer counts with no total")
         void elementTallyIsNotAStrengthScore() {
             BaziChart chart = run(LocalDateTime.of(1984, 2, 5, 12, 0)).data();

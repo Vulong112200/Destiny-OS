@@ -186,7 +186,7 @@ function IdleDeck({ onShuffle, disabled }: { onShuffle: () => void; disabled: bo
             className="absolute inset-0"
             style={{ transform: `translate(${i * 2}px, ${i * -2}px) rotate(${i * 1.4 - 2.8}deg)` }}
           >
-            <TarotCardBack className="h-40 w-26 rounded-lg shadow-md" />
+            <TarotCardBack className="h-40 w-26 rounded-[0.5rem] shadow-md" />
           </div>
         ))}
       </div>
@@ -224,7 +224,7 @@ function ShufflingDeck() {
             }}
             transition={{ duration: 1.05, times: [0, 0.25, 0.5, 0.75, 1], ease: "easeInOut" }}
           >
-            <TarotCardBack className="h-40 w-26 rounded-lg shadow-md" />
+            <TarotCardBack className="h-40 w-26 rounded-[0.5rem] shadow-md" />
           </m.div>
         ))}
       </div>

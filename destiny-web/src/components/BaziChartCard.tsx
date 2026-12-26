@@ -83,6 +83,13 @@ function startAgeText(fact: Record<string, unknown>): string {
   return parts.length > 0 ? parts.join(" ") : "ngay từ khi sinh";
 }
 
+/** "2000-12-01T00:06:48" as "00:06 ngày 1/12/2000"; the date alone when the hour is unknown. */
+function momentText(iso: string, withTime: boolean): string {
+  const [date, time = ""] = iso.split("T");
+  const day = date.split("-").reverse().map(Number).join("/");
+  return withTime ? `${time.slice(0, 5)} ngày ${day}` : day;
+}
+
 export function BaziChartCard({
   evidence,
   labels,
@@ -122,6 +129,14 @@ export function BaziChartCard({
 
       {boundary && (
         <p className="rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">
+          {typeof boundary.localSolarDateTime === "string" && (
+            <>
+              Tính cho lúc sinh:{" "}
+              <span className="font-medium">{momentText(boundary.localSolarDateTime, hasHourPrecision)}</span>{" "}
+              dương lịch
+              {hasHourPrecision && " (đã chỉnh theo giờ mặt trời nếu có nơi sinh)"} ·{" "}
+            </>
+          )}
           Năm Bát Tự: <span className="font-medium">{String(boundary.baziYear)}</span> ·{" "}
           {label(labels, "BaziYearBoundary", boundary.yearBoundary)} · Tiết Khí lúc sinh:{" "}
           <span className="font-medium">{label(labels, "SolarTerm", boundary.solarTermAtBirth)}</span>{" "}

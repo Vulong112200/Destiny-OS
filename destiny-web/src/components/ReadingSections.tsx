@@ -9,6 +9,8 @@ interface Section {
   title: string;
   dimension: string;
   text: string;
+  /** One closing line; absent on results stored before it was written. */
+  close?: string;
 }
 
 /** Reading order when several systems took part; anything else follows as it came. */
@@ -73,16 +75,17 @@ function SectionList({ sections, isOpen }: { sections: Section[]; isOpen: (secti
     <div className="divide-y divide-slate-100">
       {sections.map((section, i) => (
         <details key={i} open={isOpen(section, i)} className="group py-4">
-          <summary className="flex cursor-pointer list-none items-baseline justify-between gap-3 text-lg font-semibold text-slate-900">
+          <summary className="flex cursor-pointer list-none items-baseline justify-between gap-3 font-display text-2xl leading-snug font-semibold text-slate-900">
             {section.title}
             <span aria-hidden className="shrink-0 text-slate-500 transition-transform group-open:rotate-90">
               ›
             </span>
           </summary>
-          <div className="mt-2 max-w-prose space-y-3 leading-relaxed text-slate-700">
+          <div className="mt-2 max-w-prose space-y-3 font-doc text-lg leading-relaxed text-slate-800">
             {section.text.split("\n\n").map((paragraph, j) => (
               <p key={j}>{paragraph}</p>
             ))}
+            {section.close && <p className="font-display text-xl text-son italic">{section.close}</p>}
           </div>
         </details>
       ))}
@@ -121,7 +124,7 @@ export function ReadingSections({
           <p className="text-sm font-medium text-indigo-700">
             <EngineName id={evidence.engine} labels={labels} />
           </p>
-          <h2 className="mt-1 text-2xl font-semibold text-slate-900">{String(evidence.fact.title ?? "")}</h2>
+          <h2 className="mt-1 text-3xl font-semibold text-slate-900">{String(evidence.fact.title ?? "")}</h2>
         </header>
 
         {split === null ? (

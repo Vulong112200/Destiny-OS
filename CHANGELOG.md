@@ -8,6 +8,17 @@ giải thích vì sao kết quả thay đổi.
 
 ## [Unreleased]
 
+### Luận giải tổng quan thành một cuốn sách, giao diện mới (2026-12-26)
+
+**Kết quả thay đổi:** chỉ lời luận. Lá số, tín hiệu và kết luận không đổi.
+
+- **Bát Tự 2.2, Tử Vi 1.2:** thêm 157 đoạn: góc khuất, năng khiếu, làm thuê hay làm chủ, tiền rời đi bằng đường nào, dấu hiệu ở sai chỗ, xung đột hay lặp lại, chỗ dày nhất và mỏng nhất, câu chốt. Các đoạn gộp nhiều chuyện được tách ra.
+- **Bằng chứng `*_READING`:** mỗi đoạn luận của mọi môn có thêm `topic` (mục trong sách), một số đoạn có `close` (câu chốt). Kết quả lưu trước đó không có `topic` nên vẫn hiển thị theo từng môn.
+- **Trang kết quả:** Luận giải tổng quan gom lời của các môn theo năm phần đời: Gốc rễ, Thân thế, Nhân hòa, Thiên thời, Đúc kết. Có bìa, mục lục, biểu đồ đặt trong mục, trang cầm tay và phụ lục. Câu hỏi theo chủ đề giữ bố cục cũ.
+- **Tên trên bìa** chỉ lưu trong trình duyệt: hết phiên thì mất, trừ khi người dùng chọn nhớ thông tin.
+- **Giao diện:** font Cormorant Garamond và Literata, nền giấy, 25 biểu tượng tự vẽ, trang chủ mới, trang `/bai-mau` mở được khi backend đang ngủ.
+- **Prompt AI:** chỉ đổi phần giọng văn; các điều cấm giữ nguyên.
+
 ### Luận đúng câu hỏi, ngày sinh rõ ràng, bàn Tarot thẳng hàng (2026-12-26)
 
 **Kết quả thay đổi:** tổng luận của câu hỏi theo chủ đề. Số liệu, tín hiệu và kết luận của từng môn không đổi.

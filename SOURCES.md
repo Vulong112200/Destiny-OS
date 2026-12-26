@@ -40,7 +40,7 @@ Code lịch được viết độc lập. Hai bản cài đặt cộng đồng c
 | Lục Xung làm yếu chi | Trừ 1/3 độ của hai chi xung | Dự án ước lượng | [DayMasterStrengthResolver.java](destiny-engine-bazi/src/main/java/io/destinyos/engines/bazi/DayMasterStrengthResolver.java) |
 | Báo "gần ranh giới vượng/nhược" | Khi cách ngưỡng 40% không quá 3 điểm | Dự án tự đặt biên độ, không có nguồn. Chỉ thêm một lời nhắc, không đổi kết quả | [BaziReadingWriter.java](destiny-engine-bazi/src/main/java/io/destinyos/engines/bazi/BaziReadingWriter.java) |
 | Lưu Niên, mười hai tháng, sáu thần sát | Quy tắc phổ biến | Dự án chọn theo cách dùng chung, không trích dẫn từng mục | [BaziOutlook.java](destiny-engine-bazi/src/main/java/io/destinyos/engines/bazi/BaziOutlook.java) |
-| Lời luận | | Dự án tự soạn, có dùng AI | [bazi.txt](destiny-engine-bazi/src/main/resources/content/bazi.txt) |
+| Lời luận, câu chốt | | Dự án tự soạn, có dùng AI | [bazi.txt](destiny-engine-bazi/src/main/resources/content/bazi.txt) |
 
 Khi so với 10 lá số mẫu ở chương 23 của sách, phần Dụng Thần khớp 6 và lệch 4. Lý do của từng ca nằm trong [BaziDungThanResolverGoldenTest.java](destiny-engine-bazi/src/test/java/io/destinyos/engines/bazi/BaziDungThanResolverGoldenTest.java).
 
@@ -53,7 +53,8 @@ Khi so với 10 lá số mẫu ở chương 23 của sách, phần Dụng Thần
 | Mười hai tháng âm (an 斗君 từ cung Thái Tuế của năm) | [紫微斗數全書](https://zh.wikisource.org/zh-hant/紫微斗數全書/全覽): "於流年太歲宮起正月逆至本生月，又從本生月起子順數至本生時安斗君" | Trích từ bản Wikisource, một nguồn | [ZiweiChart.java](destiny-engine-ziwei/src/main/java/io/destinyos/engines/ziwei/ZiweiChart.java) |
 | 12 cách cục | Cùng sách: 紫府朝垣, 府相朝垣, 七殺破軍宜出外, 機月同梁作吏人, 巨日同宮, 日月守不如照合, 七殺寅申子午, 貪狼遇火, 貪武墓中居, 左右夾命, 祿馬交馳, 科權祿拱 | Trích từ bản Wikisource. Hai chỗ dự án đọc khác sách: Cơ Nguyệt Đồng Lương không đòi Mệnh ở Dần hoặc Thân; Tham Hỏa đòi hai sao cùng cung Mệnh | [ZiweiReadingWriter.java](destiny-engine-ziwei/src/main/java/io/destinyos/engines/ziwei/ZiweiReadingWriter.java) |
 | Cân thuận và khó của một cung | Độ sáng chính tinh, sáu cát tinh, Lộc Tồn, sáu sát tinh, Tứ Hóa; ba cung chiếu gộp thành một tiếng nói; Tuần hoặc Triệt làm nhẹ đi một bậc | Dự án tự đặt cách đếm, mọi sao nặng như nhau | Như trên |
-| Lời luận 12 cung, hạn và cách cục | | Dự án tự soạn, có dùng AI | [ziwei-a.txt](destiny-engine-ziwei/src/main/resources/content/ziwei-a.txt), [ziwei-b.txt](destiny-engine-ziwei/src/main/resources/content/ziwei-b.txt), [ziwei-c.txt](destiny-engine-ziwei/src/main/resources/content/ziwei-c.txt) |
+| Lời luận 12 cung, hạn và cách cục | | Dự án tự soạn, có dùng AI | [ziwei-a.txt](destiny-engine-ziwei/src/main/resources/content/ziwei-a.txt), [ziwei-b.txt](destiny-engine-ziwei/src/main/resources/content/ziwei-b.txt), [ziwei-c.txt](destiny-engine-ziwei/src/main/resources/content/ziwei-c.txt), [ziwei-d.txt](destiny-engine-ziwei/src/main/resources/content/ziwei-d.txt) |
+| Biệt hiệu và biểu tượng của 14 chính tinh, 10 Nhật Chủ | | Dự án tự đặt và tự vẽ. Cách trình bày thành sách lấy ý từ tuvinguyenthuy.vn, không chép chữ hay hình của họ | [ChanDung.tsx](destiny-web/src/components/icons/ChanDung.tsx) |
 
 Tháng nhuận tính theo chính số của tháng đó, giống `lasotuvi`.
 

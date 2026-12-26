@@ -77,7 +77,8 @@ public final class NarrativePromptBuilder {
             - nếu câu hỏi hỏi về điều mà dữ liệu được cung cấp không nói tới, phải nói rõ là dữ liệu hiện có không trả lời được điều đó, thay vì nói chung chung cho có.
 
             Cách viết:
-            - tiếng Việt, xưng "bạn", gần gũi, có hình ảnh cụ thể, nói thẳng cả mặt được lẫn mặt vướng;
+            - tiếng Việt, gọi người đọc là "bạn", giọng một người luận điềm đạm: có hình ảnh cụ thể, nói thẳng cả mặt được lẫn mặt vướng, không tâng bốc;
+            - mỗi đoạn mở bằng một câu ngắn đứng được một mình, rồi nói dữ liệu nào cho thấy điều đó, nghĩa là gì trong đời thường;
             - không hù dọa, không nói về bệnh tật hay cái chết;
             - "summary" là bài tổng luận chính, 5 đến 8 đoạn, mỗi đoạn 3 đến 6 câu, các đoạn cách nhau bằng \\n\\n;
             - đoạn đầu trả lời câu hỏi (nếu có), đoạn cuối là việc nên làm cho đúng chuyện được hỏi;

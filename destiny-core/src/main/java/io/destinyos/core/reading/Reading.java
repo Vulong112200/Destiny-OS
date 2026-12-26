@@ -17,7 +17,9 @@ import java.util.UUID;
  *
  * <p>Fact keys: {@code title}, {@code basis} (which school the reading
  * follows), {@code sections} ({@code title}/{@code dimension}/{@code text},
- * paragraphs separated by a blank line), {@code meaning} keyed by lower-case
+ * paragraphs separated by a blank line, plus {@code topic}, the matter of life
+ * the section belongs to so that a reader can bind every system into one book,
+ * and an optional one-line {@code close}), {@code meaning} keyed by lower-case
  * dimension, the convention the narrative layer already reads, and
  * {@code timelines}: stretches of time under a group heading, each with a
  * {@code label}, {@code title}, {@code current}, {@code lean} (1, 0, -1) and text.
@@ -38,11 +40,12 @@ public final class Reading {
     }
 
     /** Adds a section; blank paragraphs are skipped, and so is a section left empty. */
-    public Reading section(String sectionTitle, Dimension dimension, List<String> paragraphs) {
+    public Reading section(String topic, String sectionTitle, Dimension dimension, List<String> paragraphs) {
         String text = String.join("\n\n",
                 paragraphs.stream().filter(p -> p != null && !p.isBlank()).toList());
         if (!text.isEmpty()) {
             Map<String, Object> section = new LinkedHashMap<>();
+            section.put("topic", topic);
             section.put("title", sectionTitle);
             section.put("dimension", dimension.name());
             section.put("text", text);
@@ -51,8 +54,14 @@ public final class Reading {
         return this;
     }
 
-    public Reading section(String sectionTitle, Dimension dimension, String... paragraphs) {
-        return section(sectionTitle, dimension, java.util.Arrays.asList(paragraphs));
+    public Reading section(String topic, String sectionTitle, Dimension dimension, String... paragraphs) {
+        return section(topic, sectionTitle, dimension, java.util.Arrays.asList(paragraphs));
+    }
+
+    /** Gives the section just added its closing line. */
+    public Reading close(String line) {
+        sections.get(sections.size() - 1).put("close", line);
+        return this;
     }
 
     /** Adds one stretch of time to the timeline headed {@code group}, in the order called. */

@@ -430,6 +430,28 @@ class ScenarioApiIntegrationTest {
         assertThat(narrative.summary()).doesNotContain("BAZI").doesNotContain("ZIWEI");
     }
 
+    /**
+     * Rewrites the sample book shown at /bai-mau. Run after changing any authored text:
+     * {@code mvn -pl destiny-app -am test -Dtest=ScenarioApiIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false
+     * -Dbai-mau=<absolute path of destiny-web/src/data/bai-mau.json>}
+     */
+    @Test
+    @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named = "bai-mau", matches = ".+")
+    @DisplayName("Exports the sample reading of the invented Nguyễn Văn A")
+    void exportsTheSampleBook() throws java.io.IOException {
+        var date = LocalDate.of(1990, 5, 20);
+        var time = LocalTime.of(9, 30);
+        var body = rest.postForEntity("/api/v1/scenarios/life_reading", new ScenarioRunRequest(null,
+                new NumerologyRequest("Nguyễn Văn A", date),
+                new io.destinyos.api.dto.TarotRequest("PAST_PRESENT_FUTURE", 42L, null),
+                new BaziRequest(date, time, "SOUTH", null, "MALE"), null, null, null,
+                new io.destinyos.api.dto.ZiweiRequest(date, time, "MALE", "SOUTH", null)), java.util.Map.class).getBody();
+        var labels = rest.getForEntity("/api/v1/labels", java.util.Map.class).getBody();
+        java.nio.file.Files.writeString(java.nio.file.Path.of(System.getProperty("bai-mau")),
+                new com.fasterxml.jackson.databind.ObjectMapper()
+                        .writeValueAsString(java.util.Map.of("result", body, "labels", labels)));
+    }
+
     @Test
     @DisplayName("GET /api/v1/labels gives the frontend every Vietnamese label it needs for a chart")
     void labelEndpointCoversCanChiAndThapThan() {

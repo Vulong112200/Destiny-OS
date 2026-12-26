@@ -23,7 +23,8 @@ import java.util.UUID;
 final class ZiweiReadingWriter {
 
     static final ContentTable CONTENT = ContentTable.load(ZiweiReadingWriter.class,
-            "/content/ziwei-a.txt", "/content/ziwei-b.txt", "/content/ziwei-c.txt");
+            "/content/ziwei-a.txt", "/content/ziwei-b.txt", "/content/ziwei-c.txt",
+            "/content/ziwei-d.txt");
 
     static final String BASIS = "Luận theo phái Tử Vi Thiên Lương. Tháng nhuận tính như tháng cùng số, "
             + "sinh từ 23 giờ tính sang ngày hôm sau.";
@@ -67,20 +68,28 @@ final class ZiweiReadingWriter {
         ZiweiChart.Cell menh = chart.cell(Palace.MENH);
         String menhStars = starNames(menh);
 
-        List<String> portrait = new ArrayList<>(core(chart, Palace.MENH));
         Palace body = chart.cells().stream().filter(ZiweiChart.Cell::body).findFirst().orElseThrow().palace();
-        portrait.add(CONTENT.get("than." + body));
+        Set<MajorStar> self = borrowed(chart, menh).majors().keySet();
 
         Reading reading = new Reading("Mệnh " + (menhStars.isEmpty() ? "vô chính diệu" : menhStars), BASIS)
-                .section("Chân dung: cung Mệnh " + (menhStars.isEmpty() ? "vô chính diệu" : "có " + menhStars),
-                        Dimension.OTHER, portrait)
-                .section(Names.cuc(chart) + ", bản mệnh " + Names.element(chart.destiny()), Dimension.OTHER,
+                .section("CHAN_DUNG", "Chân dung: cung Mệnh "
+                        + (menhStars.isEmpty() ? "vô chính diệu" : "có " + menhStars), Dimension.OTHER,
+                        told(chart, Palace.MENH)).close(closing(chart, Palace.MENH))
+                .section("GOC_KHUAT", "Góc khuất, theo " + names(self), Dimension.OTHER, each("goc.", self))
+                .section("NANG_KHIEU", "Năng khiếu, theo " + names(self), Dimension.OTHER, each("khieu.", self))
+                .section("MENH_CUC", Names.cuc(chart) + ", bản mệnh " + Names.element(chart.destiny()), Dimension.OTHER,
                         CONTENT.get("cuc." + Names.elementKey(chart.cuc())),
                         CONTENT.get("menhcuc." + relation(chart.destiny(), chart.cuc())))
-                .section("Cách cục của lá số", Dimension.OTHER,
+                .section("CACH_CUC", "Cách cục của lá số", Dimension.OTHER,
                         patterns(chart).stream().map(p -> CONTENT.get("cach." + p)).toList())
-                .section("Những sao đi theo Mệnh", Dimension.OTHER, companions(chart, menh));
+                .section("SAO_THEO_MENH", "Những sao đi theo Mệnh", Dimension.OTHER, companions(chart, menh))
+                .section("NUA_DOI_SAU", "Thân cư " + body.displayName(), Dimension.OTHER,
+                        CONTENT.get("than." + body));
         section(reading, chart, Palace.QUAN_LOC, "Sự nghiệp", Dimension.CAREER);
+        ZiweiChart.Cell work = chart.cell(Palace.QUAN_LOC);
+        Set<MajorStar> trade = borrowed(chart, work).majors().keySet();
+        reading.section("LAM_CHU", "Làm thuê hay làm chủ, theo " + names(trade), Dimension.CAREER,
+                each("lamchu.", trade));
         section(reading, chart, Palace.TAI_BACH, "Tiền bạc", Dimension.FINANCE);
         section(reading, chart, Palace.PHU_THE, "Tình cảm", Dimension.RELATIONSHIP);
         section(reading, chart, Palace.DIEN_TRACH, "Nhà cửa", Dimension.HOME);
@@ -91,6 +100,20 @@ final class ZiweiReadingWriter {
         section(reading, chart, Palace.HUYNH_DE, "Anh chị em", Dimension.OTHER);
         section(reading, chart, Palace.NO_BOC, "Bạn bè và đồng nghiệp", Dimension.OTHER);
         section(reading, chart, Palace.TU_TUC, "Con cái và những gì bạn tạo ra", Dimension.OTHER);
+        chart.cells().stream().filter(c -> c.transforms().contains("KY")).forEach(c ->
+                reading.section("NOI_LO", "Hóa Kỵ ở cung " + c.palace().displayName(),
+                        SIGNAL_PALACES.getOrDefault(c.palace(), Dimension.OTHER),
+                        CONTENT.get("hoa.KY." + c.palace())));
+        List<ZiweiChart.Cell> ranked = chart.cells().stream().sorted(java.util.Comparator
+                .comparingInt((ZiweiChart.Cell c) -> balance(chart, c).tone())
+                .thenComparingInt(c -> balance(chart, c).lifts().size() - balance(chart, c).weighs().size())
+                .thenComparing(ZiweiChart.Cell::palace)).toList();
+        ZiweiChart.Cell thick = ranked.get(ranked.size() - 1);
+        ZiweiChart.Cell thin = ranked.get(0);
+        reading.section("MANH_NHAT", "Chỗ dày nhất: cung " + thick.palace().displayName(), Dimension.OTHER,
+                        CONTENT.get("manh." + thick.palace()))
+                .section("MONG_NHAT", "Chỗ mỏng nhất: cung " + thin.palace().displayName(), Dimension.OTHER,
+                        CONTENT.get("mong." + thin.palace()));
 
         SIGNAL_PALACES.forEach((p, d) -> reading.meaning(d, String.join(" ", core(chart, p))));
         ZiweiChart.Cell decadeNow = today == null ? null : chart.decadeAt(chart.ageIn(today.year()));
@@ -125,7 +148,7 @@ final class ZiweiReadingWriter {
                 CONTENT.get("tieuhan." + chart.smallYearCell(year).palace())));
         ZiweiCalculator.transformsOf(chart, Math.floorMod(year + 6, 10) + 1).forEach((hoa, branch) ->
                 texts.add(about("luuhoa." + hoa, chart.at(branch).palace())));
-        reading.section("Năm " + year + ", bạn " + chart.ageIn(year) + " tuổi âm", Dimension.TIMING, texts);
+        reading.section("NAM_NAY", "Năm " + year + ", bạn " + chart.ageIn(year) + " tuổi âm", Dimension.TIMING, texts);
         reading.meaning(Dimension.DECISION, "Năm nay của bạn xoay quanh cung "
                 + here.palace().displayName() + ". " + text);
         for (int month = 1; month <= 12; month++) {
@@ -215,7 +238,7 @@ final class ZiweiReadingWriter {
     private static void section(Reading reading, ZiweiChart chart, Palace palace, String title, Dimension d) {
         ZiweiChart.Cell cell = chart.cell(palace);
         String stars = starNames(cell);
-        List<String> texts = new ArrayList<>(core(chart, palace));
+        List<String> texts = new ArrayList<>(told(chart, palace));
         cell.minors().stream().filter(s -> HELPFUL.contains(s) || HARSH.contains(s))
                 .forEach(s -> texts.add(about("sao." + s, palace)));
         if (cell.tuan()) {
@@ -225,8 +248,45 @@ final class ZiweiReadingWriter {
             texts.add(about("khong.TRIET." + cell.branch() % 2, palace));
         }
         texts.add(balance(chart, cell).sentence());
-        reading.section(title + ": cung " + palace.displayName() + " "
-                + (stars.isEmpty() ? "vô chính diệu" : "có " + stars), d, texts);
+        reading.section(topic(palace), title + ": cung " + palace.displayName() + " "
+                + (stars.isEmpty() ? "vô chính diệu" : "có " + stars), d, texts)
+                .close(closing(chart, palace));
+    }
+
+    private static String topic(Palace palace) {
+        return switch (palace) {
+            case MENH -> "CHAN_DUNG";
+            case PHU_MAU -> "CHA_ME";
+            case PHUC_DUC -> "TINH_THAN";
+            case DIEN_TRACH -> "NHA_CUA";
+            case QUAN_LOC -> "NGHE";
+            case NO_BOC -> "BAN_BE";
+            case THIEN_DI -> "RA_NGOAI";
+            case TAT_ACH -> "SUC_BEN";
+            case TAI_BACH -> "TIEN_VAO";
+            case TU_TUC -> "CON_CAI";
+            case PHU_THE -> "BAN_DOI";
+            case HUYNH_DE -> "ANH_CHI_EM";
+        };
+    }
+
+    private static String closing(ZiweiChart chart, Palace palace) {
+        int tone = balance(chart, chart.cell(palace)).tone();
+        return CONTENT.get("close." + palace + (tone > 0 ? ".THUAN" : tone < 0 ? ".KHO" : ".VUA"));
+    }
+
+    private static List<String> each(String key, Set<MajorStar> stars) {
+        return stars.stream().map(s -> CONTENT.get(key + s)).toList();
+    }
+
+    private static String names(Set<MajorStar> stars) {
+        return String.join(" và ", stars.stream().map(MajorStar::displayName).toList());
+    }
+
+    /** {@link #core} without Hóa Kỵ, which the reading tells once, in a section of its own. */
+    private static List<String> told(ZiweiChart chart, Palace palace) {
+        String worry = CONTENT.get("hoa.KY." + palace);
+        return core(chart, palace).stream().filter(p -> !p.equals(worry)).toList();
     }
 
     /**

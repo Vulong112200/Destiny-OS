@@ -22,7 +22,7 @@ import { NarrativeRegenerateButton } from "./NarrativeRegenerateButton";
  * <p>Lý do dùng bản soạn sẵn hiện thành chữ ở mục "Tổng luận này dựa vào đâu",
  * để phân biệt được "AI đang tắt" với "model bị giới hạn" mà không phải mở log.
  */
-export async function NarrativePanel({ calculationId }: { calculationId: string }) {
+export async function NarrativePanel({ calculationId, title = "Tổng luận" }: { calculationId: string; title?: string }) {
   const narrative = await getOrGenerateNarrative(calculationId);
 
   if (!narrative) {
@@ -31,7 +31,7 @@ export async function NarrativePanel({ calculationId }: { calculationId: string 
         id="dien-giai"
         className="scroll-mt-20 rounded-2xl border border-slate-200 bg-white p-6 lg:p-8 text-sm text-slate-600"
       >
-        <h2 className="mb-1 text-2xl font-semibold text-slate-900">Tổng luận</h2>
+        <h2 className="mb-1 text-2xl font-semibold text-slate-900">{title}</h2>
         <p>
           Chưa viết được tổng luận cho lần này. Lời luận của từng môn bên dưới vẫn đầy đủ.
         </p>
@@ -52,14 +52,14 @@ export async function NarrativePanel({ calculationId }: { calculationId: string 
       className="scroll-mt-20 rounded-2xl border border-indigo-200 bg-indigo-50 p-6 lg:p-8 shadow-sm"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-2xl font-semibold text-slate-900">Tổng luận</h2>
+        <h2 className="text-3xl font-semibold text-slate-900">{title}</h2>
         <span className="text-xs text-slate-600">
           Nguồn diễn giải: <LabeledBadge value={narrative.source} />
           {narrative.model && <span className="ml-1">· {narrative.model}</span>}
         </span>
       </div>
 
-      <ul className="max-w-prose list-outside list-disc space-y-2 pl-5 text-lg leading-relaxed text-slate-900">
+      <ul className="max-w-prose list-outside list-disc space-y-2 pl-5 font-doc text-lg leading-relaxed text-slate-900">
         {gist.map((sentence, i) => (
           <li key={i}>{sentence}</li>
         ))}
@@ -73,7 +73,7 @@ export async function NarrativePanel({ calculationId }: { calculationId: string 
       {paragraphs.length > 1 && (
         <details className="mt-4">
           <summary className="cursor-pointer font-medium text-indigo-700">Đọc cả bài tổng luận</summary>
-          <div className="mt-3 max-w-prose space-y-3 leading-relaxed text-slate-800">
+          <div className="mt-3 max-w-prose space-y-3 font-doc text-lg leading-relaxed text-slate-800">
             {paragraphs.slice(0, -1).map((paragraph, i) => (
               <p key={i}>{paragraph}</p>
             ))}
@@ -123,14 +123,14 @@ function shortVersion(paragraphs: string[]): { gist: string[]; action: string | 
 }
 
 /** Placeholder shown while the narrative is still being generated. */
-export function NarrativePanelSkeleton() {
+export function NarrativePanelSkeleton({ title = "Tổng luận" }: { title?: string }) {
   return (
     <section
       id="dien-giai"
       className="scroll-mt-20 rounded-2xl border border-indigo-200 bg-indigo-50 p-6 lg:p-8"
       aria-busy="true"
     >
-      <h2 className="text-2xl font-semibold text-slate-900">Tổng luận</h2>
+      <h2 className="text-3xl font-semibold text-slate-900">{title}</h2>
       <p className="mt-2 text-sm text-indigo-600">
         Đang viết tổng luận. Lời luận của từng môn bên dưới đã sẵn sàng, bạn cứ đọc trước.
       </p>

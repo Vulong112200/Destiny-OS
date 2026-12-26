@@ -137,17 +137,40 @@ class BaziEngineGoldenTest {
         assertThat(chart.dayPillar().branch()).isEqualTo(EarthlyBranch.DOG);
     }
 
+    @Test
+    @DisplayName("2000-12-01 00:00 in TP.HCM: Canh Thìn / Đinh Hợi / Quý Tỵ / Nhâm Tý")
+    void midnightBirthInHoChiMinhCity2000() {
+        // Reported as Kỷ Thổ. That is 12 January 2000's day master: the web
+        // form's date box read day and month the other way round.
+        //
+        // Year and month: wannianli.tianqi.com/laohuangli/200012qiji.html
+        // (庚辰年 丁亥月), retrieved 2026-12-26. Not its day pillar: that page
+        // skips and repeats days at month ends, so it cannot be right. The day
+        // is counted from the documented 2000-01-01 Mậu Ngọ, 335 days on.
+        // The hour follows from it by Ngũ Thử Độn (Quý day, Nhâm Tý).
+        BaziChart chart = chartAt(LocalDateTime.of(2000, 12, 1, 0, 0), 106.7);
+
+        assertPillar(chart.yearPillar(), HeavenlyStem.CANH, EarthlyBranch.DRAGON);
+        assertPillar(chart.monthPillar(), HeavenlyStem.DINH, EarthlyBranch.PIG);
+        assertPillar(chart.dayPillar(), HeavenlyStem.QUY, EarthlyBranch.SNAKE);
+        assertPillar(chart.hourPillar(), HeavenlyStem.NHAM, EarthlyBranch.RAT);
+    }
+
     private BaziChart chartAtVietnamNoon(int year, int month, int day) {
         return chartAt(LocalDateTime.of(year, month, day, 12, 0));
     }
 
     private BaziChart chartAt(LocalDateTime vietnamLocal) {
+        return chartAt(vietnamLocal, null);
+    }
+
+    private BaziChart chartAt(LocalDateTime vietnamLocal, Double longitude) {
         // Vietnam has been UTC+7 nationally since 13 June 1975
         // (HistoricalTimezoneRuleTable), so a UTC+7 local time is the civil
         // time the engine will reconstruct for every date in this suite.
         Instant instant = vietnamLocal.toInstant(ZoneOffset.ofHours(7));
         var result = engine.calculate(
-                new BaziInput(instant, VietnameseRegion.UNKNOWN, null, BirthTimePrecision.EXACT, null),
+                new BaziInput(instant, VietnameseRegion.UNKNOWN, longitude, BirthTimePrecision.EXACT, null),
                 context());
 
         assertThat(result.status())

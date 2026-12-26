@@ -26,7 +26,7 @@ import java.util.UUID;
 public final class ZiweiEngine implements MetaphysicalEngine<ZiweiInput, ZiweiChart> {
 
     public static final String ENGINE_ID = "ZIWEI";
-    public static final String RULE_VERSION = "1.1";
+    public static final String RULE_VERSION = "1.2";
     public static final String SCHOOL = "Tử Vi Đẩu Số, phái Thiên Lương";
 
     private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");

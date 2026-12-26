@@ -24,13 +24,13 @@ final class BatTrachReadingWriter {
         BatTrachRelation facing = profile.facingRelation();
         Reading reading = new Reading("Cung " + name(kua) + ", " + (kua.group() == TrigramGroup.EAST
                 ? "Đông tứ mệnh" : "Tây tứ mệnh"), "Luận theo Bát Trạch (Bát Biến Du Niên), không trộn với Phi Tinh.")
-                .section("Chân dung: cung " + name(kua), Dimension.OTHER, CONTENT.get("cung." + kua),
+                .section("CHAN_DUNG", "Chân dung: cung " + name(kua), Dimension.OTHER, CONTENT.get("cung." + kua),
                         CONTENT.get("nhom." + kua.group()));
-        reading.section(facing == null ? "Hướng đang xét" : "Hướng đang xét: " + name(profile.facingDirection()),
+        reading.section("NHA_CUA", facing == null ? "Hướng đang xét" : "Hướng đang xét: " + name(profile.facingDirection()),
                 Dimension.HOME, facing == null ? List.of(CONTENT.get("chuaco"))
                         : List.of(direction(facing, profile.facingDirection()), CONTENT.get("mat." + facing)));
-        reading.section("Bốn hướng hợp", Dimension.HOME, directions(profile, true));
-        reading.section("Bốn hướng kém hợp", Dimension.HOME, directions(profile, false));
+        reading.section("MAU_HUONG", "Bốn hướng hợp", Dimension.HOME, directions(profile, true));
+        reading.section("MAU_HUONG", "Bốn hướng kém hợp", Dimension.HOME, directions(profile, false));
         if (facing != null) {
             BatTrachMeanings.dimensionsOf(facing).forEach(d -> reading.meaning(d, CONTENT.get("mat." + facing)));
         }

@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import type { LabelRegistries, ScenarioRunResponse } from "@/lib/types";
+import { buildBook } from "@/lib/book";
 import { topicConflicts } from "@/lib/reading";
 import { asSupportedScenario, SCENARIO_META } from "@/lib/scenarioMeta";
+import { BookView } from "./book/BookView";
 import { AstrologyChartCard } from "./AstrologyChartCard";
 import { BaziChartCard } from "./BaziChartCard";
 import { BatTrachCard } from "./BatTrachCard";
@@ -22,6 +24,8 @@ import { ZiweiChartCard } from "./ZiweiChartCard";
  * <p>Order: the synthesis, the drawn Tarot cards, each system's own reading,
  * then the material behind them: comparison per area, charts and evidence. A
  * Tarot-only result shows its cards first, because they are what it is about.
+ * A whole-life reading is bound into one book instead, cards included, and
+ * everything after it becomes the appendix.
  *
  * <p>`labels` is optional so every existing caller keeps working; without it
  * the Bát Tự chart renders technical names rather than disappearing, which is
@@ -42,6 +46,11 @@ import { ZiweiChartCard } from "./ZiweiChartCard";
  * thành tên kỹ thuật, không được biến thành khoảng trắng.
  */
 
+/** The book for a whole-life reading; null for a topic question, an older result or a very small run. */
+export function bookOf(result: ScenarioRunResponse) {
+  return result.scenarioId === "LIFE_READING" ? buildBook(result.evidence) : null;
+}
+
 /** Tarot draws its cards at the top of the page, so a Tarot-only run has nothing to chart. */
 export function hasChartData(result: ScenarioRunResponse): boolean {
   return result.evidence.some((e) => e.engine !== "TAROT");
@@ -60,15 +69,27 @@ export function ResultView({
   const alone = isSingleReading(result);
   const conflicts = topicConflicts(result);
   const cardsFirst = !hasChartData(result);
+  const book = bookOf(result);
   const cards = <TarotResultCard evidence={result.evidence} scenarioId={result.scenarioId} />;
 
   return (
     <div className="space-y-8">
-      {cardsFirst && cards}
-      {narrativeSlot}
-      {!cardsFirst && cards}
-
-      <ReadingSections result={result} labels={labels} />
+      {book ? (
+        <>
+          <BookView parts={book} result={result} labels={labels} foreword={narrativeSlot} />
+          <header id="phu-luc" className="phan-sach scroll-mt-20 pt-6 text-center">
+            <h2 className="text-4xl font-semibold text-slate-900">Phụ lục</h2>
+            <p className="mt-2 font-doc text-slate-700 italic">Lá số đầy đủ, chỗ các môn lệch nhau và căn cứ của từng lời luận.</p>
+          </header>
+        </>
+      ) : (
+        <>
+          {cardsFirst && cards}
+          {narrativeSlot}
+          {!cardsFirst && cards}
+          <ReadingSections result={result} labels={labels} />
+        </>
+      )}
 
       {result.enginesOutsideScenario?.length > 0 && (
         <p className="rounded-md bg-slate-100 px-4 py-3 text-sm text-slate-700">

@@ -300,3 +300,68 @@ thang.CHINH_AN.bad = Tháng dễ ỷ lại hoặc bị lo thay. Tự quyết m�
 thang.THIEN_AN.good = Tháng trực giác sáng, học thứ lạ rất vào.
 thang.THIEN_AN.mid = Tháng hơi trầm. Một mình cũng được, đừng quá ba hôm liền.
 thang.THIEN_AN.bad = Tháng dễ nghĩ quẩn. Ra ngoài, gặp người, đừng đoán ý ai qua tin nhắn.
+
+# Góc khuất, theo Thập Thần nổi bật
+goc.TY_KIEN = Bạn gần như không bao giờ nói mình đang đuối. Có người hỏi cần giúp gì không, câu "thôi khỏi" bật ra trước cả khi bạn kịp nghĩ. Bên dưới sự tự lập là nỗi ngại mắc nợ ân tình. Nhưng người ta gần nhau chính nhờ vài món nợ nhỏ như thế. Tuần này nhờ một việc bạn tự làm được, chỉ để tập.
+goc.KIEP_TAI = Bạn hay cười to nhất đúng hôm mình thấy thua. So với người khác là thói quen chạy ngầm trong bạn, và nó tốn điện hơn bạn tưởng. Thắng rồi bạn cũng chỉ vui được một buổi. Lấy chính bạn của năm ngoái ra mà so. Đối thủ này công bằng, và thắng họ thì không ai phải buồn.
+goc.THUC_THAN = Sự dễ chịu của bạn có một cửa hậu: chuyện gì khó thì bạn để đó cho nguội. Bạn không cãi, bạn chỉ không làm, và người chờ bạn thì đoán già đoán non. Trong lòng bạn biết hết, nên cuộc vui nào cũng có một hạt sạn. Nói thẳng "tôi chưa muốn làm việc này" dễ hơn bạn nghĩ, và ngon cơm hơn.
+goc.THUONG_QUAN = Người chê sắc nhất phòng thường tự chê mình còn sắc hơn. Bạn mỉa trước để khỏi ai kịp mỉa bạn. Khi một thứ mình làm bị xem nhẹ, bạn giả như không quan tâm rồi về nhà mở ra sửa tới khuya. Tài bạn thật, và bạn cũng cần được khen, thừa nhận điều ấy không làm ai mất giá.
+goc.CHINH_TAI = Bạn đếm mọi thứ, kể cả những thứ không nên đếm. Lần nào mình gọi trước, bữa nào mình rửa bát, bạn nhớ hết và không nói. Bạn sợ thiếu nhiều hơn mức số dư đang có. Thỉnh thoảng cho đi một thứ rồi cố tình quên. Cảm giác nhẹ tay lúc ấy cũng là một khoản lãi.
+goc.THIEN_TAI = Quen nhiều người là một cách rất khéo để không ai ở quá gần. Bạn kể chuyện hay, cho nhiều, và khi có người hỏi "còn bạn dạo này sao" thì bạn đổi đề tài. Bạn cũng ngại thừa nhận một mối đã hỏng, nên để nó treo. Mỗi tháng đóng hẳn một việc dở, và trả lời thật một lần câu hỏi kia.
+goc.CHINH_QUAN = Có một vị giám khảo ngồi trong đầu bạn và người này không nghỉ trưa. Bạn làm đúng mười việc rồi mất ngủ vì việc thứ mười một. Người ngoài thấy bạn nghiêm, họ không biết bạn nghiêm với mình trước. Lỗi nhỏ thì cho phép sửa một lần rồi thôi. Người tử tế không cần phải hoàn hảo mới được tin.
+goc.THAT_SAT = Bạn đề phòng cả lúc được đối xử tốt. Ai tử tế quá, bạn tự hỏi họ muốn gì. Phản xạ ấy từng che chở bạn, chỉ là bây giờ nó còn gác cả những cánh cửa không có trộm. Bạn mệt vì canh gác nhiều hơn vì làm việc. Chọn một người, một nơi, và ở đó cho phép mình không cần tỉnh táo.
+goc.CHINH_AN = Bạn chờ được cho phép. Kiến thức đủ, sức đủ, vậy mà vẫn muốn có ai đó gật đầu trước khi bước. Lúc không ai gật, bạn học thêm một khóa nữa cho chắc. Sợ làm người thương mình thất vọng là gốc của chuyện ấy. Cứ bắt đầu ở mức nhỏ mà không báo ai. Làm xong rồi kể, họ sẽ mừng.
+goc.THIEN_AN = Bạn rút lui rất êm, êm tới mức người ta không biết mình đã bị cho ra ngoài. Một câu nói hớ, một ánh nhìn, bạn tự suy ra cả câu chuyện rồi đóng cửa. Có khi câu chuyện ấy sai. Trước khi biến mất khỏi đời ai, hỏi lại họ một câu. Một câu thôi cũng cứu được khá nhiều tình bạn.
+
+# Tiền rời đi bằng đường nào, theo Thập Thần nổi bật
+tienra.TY_KIEN = Tiền rời bạn qua lối anh em. Góp chung, ứng trước, chia đều dù bạn ăn ít hơn, lần nào cũng nhỏ nên không ai nhớ, kể cả bạn. Bạn không tiếc, chỉ là cuối năm không hiểu nó đi đâu. Mở một tài khoản riêng cho chuyện bạn bè và chỉ tiêu trong đó. Hết thì hẹn tháng sau, tình nghĩa vẫn nguyên.
+tienra.KIEP_TAI = Lỗ thủng lớn nhất của bạn mở ra lúc hứng lên. Một lời rủ hùn, một bàn nhậu, một món mua để khỏi thua ai, và tháng ấy coi như xong. Bạn kiếm lại nhanh nên chưa thấy đau đủ để sửa. Đặt luật chờ hai ngày cho mọi khoản lớn hơn một tuần lương. Kèo nào thật sự tốt thì hai ngày sau vẫn còn tốt.
+tienra.THUC_THAN = Tiền của bạn đi ra bằng miệng và bằng sự dễ chịu: quán ngon, đồ xinh, một chuyến nghỉ vì tuần này mệt quá. Từng món đều đáng, cộng lại thì giật mình. Không cần cắt niềm vui, chỉ cần xếp thứ tự. Để dành trước, hưởng sau, và chọn hai món thật thích thay cho mười món thấy cũng hay.
+tienra.THUONG_QUAN = Bạn trả tiền cho tự do, và đôi khi trả hơi đắt. Nghỉ việc vì bực, đổi đồ nghề vì chán, mua thứ độc lạ rồi để đó. Tự ái cũng tốn: không hỏi giá, không đòi lại, không chịu nói là mình thiếu. Giữ một quỹ mang tên "được phép nói không". Có nó, bạn bỏ đi lúc nào cũng ngẩng đầu mà không cháy túi.
+tienra.CHINH_TAI = Bạn ít khi phung phí, nên tiền thường mất theo lối ngược lại: giữ kỹ quá. Để yên một chỗ nhiều năm, mua đồ rẻ rồi phải mua lại, bỏ qua một khóa học vì tiếc. Lâu lâu một lần bạn bung ra bù, và lần ấy khá to. Cho mình một khoản tiêu vui cố định hằng tháng. Van xả nhỏ thì nồi không nổ.
+tienra.THIEN_TAI = Tiền tới tay bạn nhanh và ít khi ngồi ấm chỗ. Mối này gối đầu mối kia, đãi khách trước khi khách trả, thấy cơ hội là xuống tay. Bạn giàu trên giấy nhiều hơn trong ví. Mỗi lần tiền về, rút ngay một phần đưa vào chỗ khó lấy ra. Phần còn lại cứ để nó chạy, vì đó là sở trường của bạn.
+tienra.CHINH_QUAN = Khoản tốn nhất của bạn là giữ cho phải phép. Tiệc cưới, quà biếu, bộ đồ đúng dịp, đóng góp cho bằng người, khoản nào cũng khó từ chối. Bạn lại ngại hỏi về quyền lợi của mình nên mất thêm một phần không ai báo. Lập sẵn ngân sách hiếu hỉ cho cả năm. Có con số rồi, bạn đi phong bì mà lòng vẫn nhẹ.
+tienra.THAT_SAT = Bạn mất tiền nhiều nhất vào lúc căng thẳng. Mua để xả, chốt gấp để khỏi phải nghĩ, trả thêm để xong chuyện. Có lần bạn liều một ván lớn chỉ vì không chịu được cảnh chờ. Đừng ký hay mua gì sau chín giờ tối. Luật nghe trẻ con vậy mà giữ được khá nhiều tiền cho người gan như bạn.
+tienra.CHINH_AN = Bạn mua sự yên tâm. Thêm một khóa học, một cuốn sách, một món phòng khi cần, rồi cho người thân mượn vì không nỡ. Bạn cũng hay trả tiền thay cho việc phải mặc cả. Trước khi mua thứ mới, dùng xong một thứ cũ. Và khi cho mượn, coi như đã cho, để nếu nó không về thì tình vẫn còn.
+tienra.THIEN_AN = Tiền rò ở chỗ bạn không thèm nhìn. Gói đăng ký quên hủy, hóa đơn chưa gửi, phí trễ hạn, một thú chơi lạ ngốn dần từng chút. Bạn không tham nên cũng không canh. Mỗi quý ngồi một buổi rà hết những khoản tự động trừ. Bạn sẽ tìm được một món tiền mà chẳng phải làm thêm giờ nào.
+
+# Dấu hiệu bạn đang ở sai chỗ, theo Nhật Chủ
+saicho.GIAP = Cây lớn trồng trong chậu thì lá vàng trước. Bạn biết mình sai chỗ khi việc gì cũng phải xin phép, khi cả tháng không có gì cao thêm được một phân, và bạn bắt đầu cãi vì những chuyện vụn. Đổi việc chưa phải là bước đầu. Hãy xin hẳn một phần đất riêng, có mục tiêu riêng. Xin rõ mà vẫn không được, lúc ấy tính chuyện dời chậu.
+saicho.AT = Dây leo mà không có giàn thì bò ngang mặt đất. Dấu hiệu của bạn là chiều ý mọi người đến mức không còn nhớ ý mình, cười nhiều hơn mà về nhà nói ít đi. Nơi đúng làm bạn mềm mà không cong. Tìm một người trong đó chịu đứng về phía bạn. Tìm mãi không ra ai, thì bức tường này không dành cho bạn.
+saicho.BINH = Mặt trời bị nhốt trong phòng thì chỉ làm phòng nóng lên. Ở sai chỗ, bạn hóa cáu, nói to hơn, làm trò để được để ý, rồi tự nhiên tắt ngúm giữa tuần. Bạn cần nơi có người nhìn thấy việc mình làm. Thử xin một phần được đứng trước khách, trước lớp. Có ánh mắt đáp lại là bạn sáng ngay.
+saicho.DINH = Ngọn đèn đặt nơi gió lùa thì cháy cũng khổ. Bạn sai chỗ khi xung quanh ồn, thay đổi xoành xoạch, và sự tỉ mỉ của bạn bị gọi là chậm. Bạn thôi góp ý, chỉ làm cho xong, đêm về lại tiếc. Xin một góc yên và một việc cần chiều sâu. Đèn đúng phòng thì chẳng cần to vẫn đủ sáng.
+saicho.MAU = Núi thì không kêu, nên bạn hay biết muộn. Dấu hiệu là bạn ì ra: việc vẫn làm, giờ vẫn đúng, mà lòng chẳng còn ở đó, và người ta cứ chất thêm vì thấy bạn chịu được. Mỗi nửa năm tự hỏi mình đang đỡ cái gì, và cái đó có đáng không. Núi có quyền không làm bậc thềm cho ai.
+saicho.KY = Đất trồng mãi một thứ sẽ bạc màu. Khi sai chỗ, bạn thành nơi ai cũng đổ việc vào mà chẳng ai bón lại, và bạn bắt đầu giận những người mình từng thương. Đếm xem tuần qua có ai hỏi bạn cần gì không. Nếu không, hãy nói trước. Nói rồi mà vẫn vậy thì cho đất nghỉ một mùa.
+saicho.CANH = Gươm để trong tủ kính thì gỉ. Bạn biết mình sai chỗ khi mọi thứ mập mờ, họp hoài không ai chốt, và bạn chém vào người bên cạnh vì chẳng có việc gì đáng chém. Bạn cần mục tiêu rõ và một chút khó. Xin nhận phần đang tắc nhất. Nếu nơi ấy không có gì cần tới độ sắc của bạn, đi tìm chỗ khác.
+saicho.TAN = Ngọc để lẫn trong hộp ốc vít thì trầy, mà ốc vít cũng chẳng vui. Bạn sai chỗ khi phải làm ẩu cho kịp, khi lời lẽ quanh mình thô, và bạn dần không buồn chải chuốt việc mình nữa. Đó là chuông báo. Giữ một việc nhỏ làm thật đẹp để khỏi quên tay. Trong lúc ấy, để ý nơi nào người ta trả tiền cho sự kỹ.
+saicho.NHAM = Sông bị ngăn thì hoặc đục, hoặc tràn. Sai chỗ, bạn buồn ngủ giữa ngày, mở thêm năm việc khác cho đỡ ngột, rồi việc nào cũng dở dang. Bạn cần được đi, được đổi, được gặp người. Xin lịch linh hoạt hoặc một mảng mới trước. Còn khi cả nơi ấy đều đứng yên thì nước phải tìm dốc khác mà chảy.
+saicho.QUY = Sương dễ tan ở nơi nắng gắt. Bạn sai chỗ khi về tới nhà là kiệt dù chẳng làm gì nặng, vì cả ngày hút hết căng thẳng của người ta. Bạn bắt đầu đoán ý, né đụng mặt, nặng lòng từ tối Chủ nhật. Giảm số người phải tiếp mỗi ngày trước đã. Nếu không giảm được thì tìm nơi nói chuyện nhỏ tiếng hơn.
+
+# Kiểu xung đột hay lặp lại, theo Thập Thần nổi bật
+xungdot.TY_KIEN = Cuộc cãi của bạn thường là hai người cùng muốn đúng. Đề tài đổi, từ cái máy lạnh tới tiền học, còn khung cảnh thì y nguyên: không ai nhường câu cuối. Để phá vòng này, thử nói "chỗ này mình sai" sớm hơn một nhịp, về một chỗ có thật. Câu ấy không làm bạn nhỏ đi, mà làm người kia thôi gồng.
+xungdot.KIEP_TAI = Lửa bốc nhanh, tắt cũng nhanh, nhưng lời đã bay ra thì còn nằm lại. Bạn hay cãi vì tiền chung, vì bạn bè, vì một câu so sánh. Bạn quên sau một giờ, người kia nhớ một tháng. Khi thấy mặt nóng lên, đi ra ngoài mười phút và nói rõ là mình sẽ quay lại. Nhớ quay lại thật.
+xungdot.THUC_THAN = Với bạn, xung đột có hình dạng của sự im lặng dễ thương. Bạn né, bạn rủ đi ăn, bạn nói "chuyện nhỏ mà", và người kia thấy mình đang nói với bức tường có vẽ mặt cười. Tới lần thứ năm họ nổ. Nghe hết một lần cho ra lần, rồi hẹn cụ thể ngày nào bạn sẽ làm. Có ngày giờ là họ yên.
+xungdot.THUONG_QUAN = Bạn thắng cuộc cãi và thua buổi tối. Lời bạn trúng quá, đau quá, người kia hết cãi mà cũng hết muốn ngồi gần. Bạn gọi là nói thật, họ nghe là bị chê. Trước khi nói câu hay nhất mình vừa nghĩ ra, tự hỏi nó để giải quyết hay để ghi điểm. Câu để ghi điểm thì giữ lại, đem viết truyện.
+xungdot.CHINH_TAI = Chuyện của bạn hay bắt đầu từ công bằng: ai làm nhiều hơn, ai tiêu quá tay, ai quên. Bạn đưa ra bằng chứng đầy đủ, trong khi người ta chỉ muốn được thương. Hãy nói cảm giác trước, con số sau. "Mình thấy như đang lo một mình" mở được cánh cửa mà bảng kê chi tiêu không mở nổi.
+xungdot.THIEN_TAI = Người ở cạnh bạn hay giận vì bạn có mặt mà như không. Hứa vui miệng, tới muộn, đang ăn thì nghe điện thoại, rồi bù bằng một món quà. Quà đẹp nhưng họ đâu giận vì thiếu quà. Hứa ít lại một nửa và giữ cho đủ. Sau vài tuần, bạn sẽ thấy bớt hẳn những bữa cơm lạnh mặt.
+xungdot.CHINH_QUAN = Bạn cãi rất lịch sự, và chính vì thế mà khó gỡ. Bạn nêu nguyên tắc, nhắc chuyện nên và không nên, giọng đều đều, người kia thấy mình như đang bị họp kiểm điểm. Đổi "đáng lẽ phải" thành "mình mong". Quy tắc giữ cho nhà ngăn nắp, còn lời mong mới giữ người ở lại.
+xungdot.THAT_SAT = Lo cho ai, bạn siết người đó. Hỏi dồn, quyết thay, chặn trước, và họ càng trốn thì bạn càng siết. Vòng ấy cứ thế mà chặt lại. Lần tới, nói thẳng nỗi lo thay vì ra lệnh: "mình sợ có chuyện xảy ra". Người ta cãi được với mệnh lệnh, còn nỗi sợ thật thì thường họ dừng lại nghe.
+xungdot.CHINH_AN = Bạn chăm rồi giận vì người ta không biết ơn sự chăm ấy. Hoặc bạn chờ được chăm, không nói, rồi tủi. Cả hai đều là một câu chưa thành lời. Trước khi làm giúp, hỏi họ có cần không. Trước khi tủi, nói mình cần gì. Nghe hơi vụng, nhưng đỡ được những tối quay mặt vào tường.
+xungdot.THIEN_AN = Cãi nhau, bạn biến mất. Không trả lời, vào phòng, cần nghĩ. Với bạn đó là cách để không nói bậy, với họ đó là bị bỏ rơi. Khoảng im càng dài thì mỗi bên càng tự viết một câu chuyện riêng. Để lại một câu trước khi rút: "mình cần một tiếng, rồi nói tiếp". Đúng một tiếng, bạn quay ra.
+
+# Câu chốt theo Dụng Thần
+close.KIM.career = Việc của bạn cần một nhát cắt gọn: bớt một thứ, chốt một thứ.
+close.KIM.finance = Kỷ luật nhỏ giữ được lâu hơn kế hoạch lớn. Chọn một luật và đừng đổi.
+close.KIM.relationship = Nói cho rõ một lần, đỡ đoán nhau mười lần.
+close.MOC.career = Chọn nơi làm bạn lớn lên. Lương sẽ lớn theo, chậm hơn một nhịp.
+close.MOC.finance = Gieo đều, tưới đều, đừng đào lên xem rễ.
+close.MOC.relationship = Cùng học một thứ với nhau, tình cảm sẽ có thêm vòng tuổi.
+close.THUY.career = Bế tắc thì đổi chỗ ngồi trước khi đổi nghề.
+close.THUY.finance = Giữ một khoản rút được ngay. Có nó, đầu bạn mát và tay bạn chậm lại.
+close.THUY.relationship = Sắp cãi nhau thì rủ nhau đi bộ. Chân đi, lời sẽ mềm.
+close.HOA.career = Đứng ra ánh sáng thêm một bước. Người ta không chọn được thứ họ chưa thấy.
+close.HOA.finance = Đang hứng thì đừng ký. Qua một đêm mà lửa vẫn còn, lúc ấy hãy làm.
+close.HOA.relationship = Thương thì nói, nhớ thì nhắn. Đừng để dành hơi ấm cho dịp đặc biệt.
+close.THO.career = Ở lại đủ lâu để có một thứ mang tên bạn.
+close.THO.finance = Móng trước, mái sau. Quỹ dự phòng là viên gạch đầu tiên.
+close.THO.relationship = Giữ một nếp nhỏ mỗi tuần. Tình cảm bám rễ ở chỗ lặp lại.
