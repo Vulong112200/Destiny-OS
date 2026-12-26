@@ -46,7 +46,7 @@ export function ZiweiChartCard({ evidence }: { evidence: EvidenceDto[] }) {
   }
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-6">
+    <section className="break-inside-avoid rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-6">
       <h2 className="text-lg font-semibold text-slate-900">Lá số Tử Vi</h2>
       <p className="mt-1 text-sm text-slate-600 print:hidden">
         Chạm vào một cung để đọc lời luận và thấy ba cung chiếu về nó.

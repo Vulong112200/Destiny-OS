@@ -39,9 +39,9 @@ final class ZiweiCalculator {
 
     private static final String[] LOC_TON_RING = {"Bác Sỹ", "Lực Sĩ", "Thanh Long", "Tiểu Hao",
             "Tướng Quân", "Tấu Thư", "Phi Liêm", "Hỷ Thần", "Bệnh Phù", "Đại Hao", "Phục Binh", "Quan Phủ"};
-    private static final String[] THAI_TUE_RING = {"Thái Tuế", "Thiếu Dương", "Tang Môn", "Thiếu Âm",
+    static final String[] THAI_TUE_RING = {"Thái Tuế", "Thiếu Dương", "Tang Môn", "Thiếu Âm",
             "Quan Phù", "Tử Phù", "Tuế Phá", "Long Đức", "Bạch Hổ", "Phúc Đức", "Điếu Khách", "Trực Phù"};
-    private static final String[] TRANG_SINH_RING = {"Tràng Sinh", "Mộc Dục", "Quan Đới", "Lâm Quan",
+    static final String[] TRANG_SINH_RING = {"Tràng Sinh", "Mộc Dục", "Quan Đới", "Lâm Quan",
             "Đế Vượng", "Suy", "Bệnh", "Tử", "Mộ", "Tuyệt", "Thai", "Dưỡng"};
 
     private ZiweiCalculator() {

@@ -168,4 +168,69 @@ class ZiweiEngineTest {
         assertThat(String.join(" ", sections.stream().map(s -> (String) s.get("text")).toList())
                 .split("\\s+").length).isGreaterThan(800);
     }
+
+    @Test
+    @DisplayName("ziwei-e and ziwei-f hold exactly the passages the writer can ask for")
+    void volumeContentIsExact() {
+        var want = new java.util.HashSet<String>();
+        var stars = List.of("Lộc Tồn", "Tả Phù", "Hữu Bật", "Văn Xương", "Văn Khúc", "Thiên Khôi", "Thiên Việt",
+                "Kình Dương", "Đà La", "Hỏa Tinh", "Linh Tinh", "Địa Không", "Địa Kiếp");
+        for (Palace p : Palace.values()) {
+            stars.forEach(s -> want.add("sao." + s + "." + p));
+            for (String way : List.of("THUAN", "VUA", "KHO")) {
+                List.of("viec.", "nam.", "thangsau.").forEach(k -> want.add(k + p + "." + way));
+            }
+            List.of("career", "finance", "relationship").forEach(a -> want.add("dh." + p + "." + a));
+            List.of("LOC", "QUYEN", "KHOA", "KY").forEach(h -> want.add("luuhoa." + h + "." + p));
+        }
+        ZiweiReadingWriter.QUIET.forEach(s ->
+                List.of("CA_NHAN", "VIEC", "NGUOI").forEach(g -> want.add("phu." + s + "." + g)));
+        List.of("THAI_TUE", "THIEU_DUONG", "TUE_PHA", "THIEU_AM").forEach(g -> want.add("thaitue." + g));
+        List.of(ZiweiCalculator.TRANG_SINH_RING).forEach(s -> want.add("trangsinh." + s));
+        assertThat(ZiweiReadingWriter.CONTENT.keys().stream()
+                .filter(k -> k.matches("(sao|viec|nam|thangsau|dh|luuhoa|phu|thaitue|trangsinh)\\..*")))
+                .containsExactlyInAnyOrderElementsOf(want);
+    }
+
+    @Test
+    @DisplayName("200 volumes: long enough, every section says why, no passage twice, and two people share little")
+    void volumesAreFullAndDistinct() {
+        var random = new Random(11);
+        List<java.util.Set<String>> books = new java.util.ArrayList<>();
+        var words = new java.util.IntSummaryStatistics();
+        for (int i = 0; i < 200; i++) {
+            var chart = engine.calculate(new ZiweiInput(LocalDate.of(1950, 1, 1).plusDays(random.nextInt(55 * 365)),
+                    LocalTime.of(random.nextInt(24), 0), i % 2 == 0 ? Gender.MALE : Gender.FEMALE), context).data();
+            var fact = ZiweiReadingWriter.write(chart, new io.destinyos.calendar.LunarDate(1, 5, 2026, false)).fact();
+            List<String> passages = new java.util.ArrayList<>();
+            for (var s : maps(fact.get("sections"))) {
+                assertThat((String) s.get("because")).isNotBlank();
+                passages.addAll(List.of(((String) s.get("text")).split("\n\n")));
+            }
+            for (var t : maps(fact.get("timelines"))) {
+                for (var p : maps(t.get("periods"))) {
+                    passages.addAll(List.of(((String) p.get("text")).split("\n\n")));
+                    passages.addAll(List.of(((String) p.getOrDefault("deep", "")).split("\n\n")));
+                }
+            }
+            passages.removeIf(String::isBlank);
+            assertThat(passages).doesNotHaveDuplicates();
+            words.accept(passages.stream().mapToInt(t -> t.split("\\s+").length).sum());
+            books.add(new java.util.HashSet<>(passages));
+        }
+        double shared = 0;
+        for (int i = 0; i < 200; i += 2) {
+            var both = new java.util.HashSet<>(books.get(i));
+            both.retainAll(books.get(i + 1));
+            shared += (double) both.size() / books.get(i).size() / 100;
+        }
+        System.out.printf("Tử Vi volume: %s, shared between two charts %.2f%n", words, shared);
+        assertThat(words.getMin()).isGreaterThan(7000);
+        assertThat(shared).isLessThan(0.45);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> maps(Object list) {
+        return (List<Map<String, Object>>) list;
+    }
 }

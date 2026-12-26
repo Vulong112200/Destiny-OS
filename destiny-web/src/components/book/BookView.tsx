@@ -4,6 +4,7 @@ import { closingLines, splitOpening, type BookPart, type BookSection, type Chapt
 import type { Tranh } from "@/lib/tranh";
 import { CuongDo } from "../charts/CuongDo";
 import { DuongVan } from "../charts/DuongVan";
+import { BanDoCung } from "@/components/charts/BanDoCung";
 import { MiniLaSo } from "../charts/MiniLaSo";
 import { MiniTuTru, PILLARS_OF } from "../charts/MiniTuTru";
 import { NguHanhWheel } from "../charts/NguHanhWheel";
@@ -158,6 +159,7 @@ function ChapterView({
       {volume && chapter.topic in PILLARS_OF && (
         <MiniTuTru evidence={result.evidence} labels={labels} marked={PILLARS_OF[chapter.topic]} />
       )}
+      {volume && chapter.topic === "MANH_NHAT" && <BanDoCung evidence={result.evidence} />}
       {chapter.palace && <MiniLaSo evidence={result.evidence} palace={chapter.palace} />}
       {chapter.note && <Prose text={chapter.note} />}
       {chapter.card && (

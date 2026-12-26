@@ -33,19 +33,6 @@ sang.SANG.HUYNH_DE = Sao ở đây sáng, anh chị em hoặc người ngang vai
 sang.VUA.HUYNH_DE = Sao ở đây sáng vừa, anh em mỗi người một nhà, cần thì vẫn có mặt. Một nhóm chat gia đình có người chịu khó nhắn trước là đủ giữ ấm.
 sang.TOI.HUYNH_DE = Sao ở đây mờ, giữa anh chị em dễ có chuyện để trong lòng, thường là chuyện công bằng. Tiền bạc chung thì viết ra giấy, còn thương thì cứ thương.
 # Mười ba sao đi kèm, đứng ngay trong cung; {viec} là chuyện của cung ấy
-sao.Lộc Tồn = Lộc Tồn nằm ngay đây. Với {viec}, bạn có một phần để dành mà người khác khó thấy, kèm thói quen giữ hơi chặt tay.
-sao.Tả Phù = Có Tả Phù đứng cạnh, {viec} của bạn ít khi phải lo một mình. Người giúp thường ra mặt, làm trước mắt bạn.
-sao.Hữu Bật = Hữu Bật đứng ở đây là kiểu trợ lực kín đáo. Với {viec}, có người đỡ bạn mà lâu sau bạn mới biết.
-sao.Văn Xương = Văn Xương đem chữ nghĩa vào {viec}: rõ ràng, có trước có sau, giấy tờ gọn. Điều gì bạn viết ra được thì thường làm được.
-sao.Văn Khúc = Văn Khúc làm {viec} có thêm duyên ăn nói. Bạn thuyết phục được bằng câu chuyện hay hơn là bằng con số.
-sao.Thiên Khôi = Thiên Khôi ở đây báo có người vị thế cao để ý tới bạn. Với {viec}, một lần gặp đúng người đáng giá nhiều tháng tự xoay.
-sao.Thiên Việt = Thiên Việt mang quý nhân tới bằng cửa phụ. Với {viec}, lời giúp hay đến từ người bạn không ngờ, nên hãy lịch sự với tất cả.
-sao.Kình Dương = Kình Dương cắm một lưỡi dao vào {viec}. Bạn làm nhanh và dứt khoát, nhưng dễ cắt cả chỗ không nên cắt. Trước khi chốt điều gì gắt, đi bộ một vòng đã.
-sao.Đà La = Đà La làm {viec} chậm và hay vướng lại chỗ cũ. Chuyện tưởng xong rồi còn quay lại một lần nữa. Chia nhỏ, xong phần nào ghi lại phần đó.
-sao.Hỏa Tinh = Hỏa Tinh châm lửa vào {viec}: bùng lên rất nhanh rồi cũng nguội nhanh. Dùng lúc đang hăng để làm phần khó nhất, đừng dùng để hứa.
-sao.Linh Tinh = Linh Tinh là thứ lửa cháy ngầm. Với {viec}, bạn hay nín cho qua đến khi không nín được nữa. Nói sớm khi còn nói nhẹ được.
-sao.Địa Không = Địa Không khiến {viec} có lúc hẫng, thứ tưởng chắc lại rỗng. Bù lại bạn ít bám víu và nghĩ ra lối khác khá nhanh. Luôn có sẵn một phương án hai.
-sao.Địa Kiếp = Địa Kiếp hay lấy đi rồi bắt làm lại, và {viec} là nơi bạn thấy rõ điều đó nhất. Đừng dồn hết vào một chỗ, và đừng ký khi chưa đọc.
 # Tuần, Triệt: hai cung liền nhau nên có hai cách nói
 khong.TUAN.0 = Tuần phủ lên cung này một lớp màn. Phần hay của {viec} lộ ra chậm, phần dở cũng nhẹ đi, nên đánh giá sớm thường sai.
 khong.TUAN.1 = Cung này cũng nằm trong khoảng Tuần che. Với {viec}, kết quả hay tới trễ hơn dự tính; tính dư thời gian thì đỡ sốt ruột.
@@ -81,10 +68,6 @@ han.THAT_SAT.TOI = Thất Sát thiếu sáng, thay đổi đến gấp và hay �
 han.PHA_QUAN.SANG = Phá Quân sáng là chặng đập đi xây lại mà ra hình ra dạng. Cái cũ bỏ được thì cái mới mới có chỗ. Xây phần móng trước khi sơn tường.
 han.PHA_QUAN.TOI = Phá Quân hãm hay phá trước rồi mới nghĩ. Muốn đổi thì thử ở một góc nhỏ, chạy được rồi hẵng đổi cả căn.
 # Lưu Tứ Hóa
-luuhoa.LOC = Hóa Lộc của năm rơi vào cung {cung}. Phần thuận nhất năm nay nằm ở {viec}, nên việc nào dính tới đó thì đưa lên trước.
-luuhoa.QUYEN = Hóa Quyền rơi vào cung {cung}. Với {viec}, bạn có thêm tiếng nói và cũng thêm phần phải gánh. Muốn đứng ra thì năm nay hợp.
-luuhoa.KHOA = Hóa Khoa rơi vào cung {cung}, mang tiếng tốt và người chỉ dẫn. Có gì chưa rõ về {viec}, năm nay hỏi là có người trả lời đàng hoàng.
-luuhoa.KY = Hóa Kỵ rơi vào cung {cung}, là chỗ dễ rối nhất trong năm. Với {viec}, làm chậm một nhịp, nói rõ một lần, giữ lại giấy tờ.
 # Tiểu Hạn
 tieuhan.MENH = Tiểu Hạn về cung Mệnh: chuyện của riêng bạn đòi được giải quyết trước. Để yên cho mình một góc, đừng nhận thêm vai nào chỉ vì ngại từ chối.
 tieuhan.PHU_MAU = Tiểu Hạn vào cung Phụ Mẫu: có vài lần phải gặp người lớn, làm giấy tờ, xin một lời đồng ý. Đi sớm và mang đủ hồ sơ.

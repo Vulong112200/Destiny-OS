@@ -155,6 +155,7 @@
   h3,
   h4,
   summary {
+    break-inside: avoid;
     break-after: avoid;
   }
 }

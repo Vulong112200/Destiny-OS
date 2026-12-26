@@ -262,7 +262,7 @@ export const VOLUMES: Record<string, VolumePlan> = {
       {
         title: "Cung Mệnh",
         blurb: "Sao nào đứng ở cửa, và bạn mang theo những gì từ lúc sinh ra.",
-        topics: ["CHAN_DUNG", "GOC_KHUAT", "NANG_KHIEU", "MENH_CUC", "CACH_CUC", "SAO_THEO_MENH", "TINH_THAN", "NUA_DOI_SAU"],
+        topics: ["CHAN_DUNG", "GOC_KHUAT", "NANG_KHIEU", "MENH_CUC", "CACH_CUC", "SAO_THEO_MENH", "VONG_SAO", "TINH_THAN", "NUA_DOI_SAU"],
       },
       {
         title: "Việc và của",
@@ -279,7 +279,7 @@ export const VOLUMES: Record<string, VolumePlan> = {
         blurb: "Nhìn lại cả lá số: dựa vào đâu, giữ gìn chỗ nào.",
         topics: ["SUC_BEN", "NOI_LO", "MANH_NHAT", "MONG_NHAT"],
       },
-      { title: "Các chặng hạn", blurb: "Mười năm, một năm, rồi từng tháng.", topics: ["DAI_HAN", "NAM_NAY", "THANG"] },
+      { title: "Các chặng hạn", blurb: "Mười năm một chặng, từng năm, rồi từng tháng.", topics: ["DAI_HAN", "NAM_NAY", "MUOI_NAM", "THANG"] },
     ],
   },
   BAZI: {
@@ -412,6 +412,17 @@ function tarotChapters(evidence: EvidenceDto[], sections: BookSection[]): Draft[
   return everyCardFound ? chapters : sections.map(chapterFrom);
 }
 
+/** What the volume adds to a palace is printed inside that palace's chapter. */
+function palaceChapters(sections: BookSection[]): Draft[] {
+  const chapters: Draft[] = [];
+  for (const s of sections) {
+    const home = s.deep && chapters.find((c) => c.topic === s.topic);
+    if (home) home.sections.push(s);
+    else chapters.push(chapterFrom(s));
+  }
+  return chapters;
+}
+
 function chapterFrom(section: BookSection): Draft {
   const plan = CHAPTER_PLANS.find((c) => c.topic === section.topic);
   return {
@@ -429,7 +440,7 @@ export function buildVolume(evidence: EvidenceDto[], engine: string): BookPart[]
   const readings = own.filter((e) => e.ruleId.endsWith("_READING"));
   const sections = readings.flatMap(sectionsOf);
   const chapters: Draft[] = [
-    ...(engine === "TAROT" ? tarotChapters(own, sections) : sections.map(chapterFrom)),
+    ...(engine === "TAROT" ? tarotChapters(own, sections) : engine === "ZIWEI" ? palaceChapters(sections) : sections.map(chapterFrom)),
     ...readings.flatMap(fullTimelinesOf).map((t) => ({ topic: chapterOf(t), title: t.title, sections: [], timelines: [t] })),
   ];
 

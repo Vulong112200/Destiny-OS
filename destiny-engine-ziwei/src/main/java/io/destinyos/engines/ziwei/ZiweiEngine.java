@@ -26,7 +26,7 @@ import java.util.UUID;
 public final class ZiweiEngine implements MetaphysicalEngine<ZiweiInput, ZiweiChart> {
 
     public static final String ENGINE_ID = "ZIWEI";
-    public static final String RULE_VERSION = "1.2";
+    public static final String RULE_VERSION = "1.3";
     public static final String SCHOOL = "Tử Vi Đẩu Số, phái Thiên Lương";
 
     private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
@@ -106,6 +106,7 @@ public final class ZiweiEngine implements MetaphysicalEngine<ZiweiInput, ZiweiCh
             cell.put("currentSmallYear", year != null && c == chart.smallYearCell(year));
             cell.put("tuan", c.tuan());
             cell.put("triet", c.triet());
+            cell.put("lean", Integer.signum(ZiweiReadingWriter.balance(chart, c).tone()));
             return cell;
         }).toList());
         return new Evidence(UUID.randomUUID().toString(), ENGINE_ID, SCHOOL, "ZIWEI_CHART",

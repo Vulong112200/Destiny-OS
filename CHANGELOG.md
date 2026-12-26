@@ -8,6 +8,16 @@ giải thích vì sao kết quả thay đổi.
 
 ## [Unreleased]
 
+### Tử Vi 1.3: quyển riêng dày hơn (2026-12-26)
+
+**Kết quả thay đổi:** lời luận, và mỗi cung trong `ZIWEI_CHART` có thêm `lean` (1, 0, -1). Vị trí sao, tín hiệu và kết luận không đổi. Kết quả đã lưu giữ nguyên chữ cũ.
+
+- **Mười ba phụ tinh** có lời riêng cho từng cung (156 đoạn), thay câu mẫu điền tên cung. Tứ Hóa của năm cũng vậy (48 đoạn).
+- **Chỉ có trong quyển Tử Vi:** mười ba sao nhỏ như Cô Thần, Thiên Hình, Đào Hoa; vòng Thái Tuế và Tràng Sinh tại Mệnh; một việc nên làm cho mỗi cung; Đại Hạn theo nghề, tiền, tình; mười năm tới; phần nói dài hơn cho mười hai tháng.
+- **Bớt lặp:** câu cân nhắc sao nâng và sao cản chỉ còn ở chương của cung, không nhắc lại ở Đại Hạn và từng tháng. Chặng vô chính diệu chỉ sang chặng của cung đối diện thay vì in lại lời của sao mượn.
+- **Mỗi chương** ghi "Dựa vào". Chương "Chỗ dày nhất" có bản đồ thuận khó mười hai cung.
+- **Độ dày đo trên 200 lá số ngẫu nhiên:** trung bình khoảng 8.070 chữ, ít nhất 7.430. Hai lá số bất kỳ trùng nhau khoảng 38% số đoạn.
+
 ### Bát Tự 2.3: quyển riêng dày hơn (2026-12-26)
 
 **Kết quả thay đổi:** chỉ lời luận. Tứ Trụ, Dụng Thần, tín hiệu và kết luận không đổi. Kết quả đã lưu giữ nguyên chữ cũ.
