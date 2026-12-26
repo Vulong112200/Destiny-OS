@@ -5,6 +5,7 @@ import type { EvidenceDto } from "@/lib/types";
 import { tarotCardNameVi, tarotPositionLabelVi } from "@/lib/tarotCards";
 import { asSupportedScenario, tarotMeaningKeyFor } from "@/lib/scenarioMeta";
 import { TarotSpreadStage } from "./tarot/TarotSpreadStage";
+import { TarotFace } from "./tarot/TarotFace";
 import type { StageDraw } from "./tarot/TarotSpreadStage";
 import { inferSpread } from "@/lib/tarotLayout";
 
@@ -66,11 +67,15 @@ function orderedMeanings(meaning: TarotMeaning, scenarioId: string) {
 export function TarotResultCard({
   evidence,
   scenarioId = "",
+  level = 2,
 }: {
   evidence: EvidenceDto[];
   /** Chosen scenario, so the matching authored meaning leads. Empty = unfocused. */
   scenarioId?: string;
+  /** Heading level of the card's own title: 4 inside a chapter. */
+  level?: 2 | 4;
 }) {
+  const Title = `h${level}` as const;
   const draws = evidence.filter((e) => e.engine === "TAROT" && e.ruleId === "TAROT_SEEDED_DRAW");
   // Older saved results have no written reading; their meanings still show here.
   const hasReading = evidence.some((e) => e.ruleId === "TAROT_READING");
@@ -119,25 +124,32 @@ export function TarotResultCard({
   });
 
   return (
-    // Face-down cards say nothing on paper; the reading below names every one of them.
-    <section
-      className={`rounded-xl border border-slate-200 bg-white p-6 shadow-sm ${allRevealed ? "" : "print:hidden"}`}
-    >
+    <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold text-slate-900">Tarot — lá bài đã rút</h2>
+        <Title className="font-display text-xl font-semibold text-slate-900">Những lá bài đã rút</Title>
         {!allRevealed && (
           <button
             type="button"
             onClick={revealAll}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 print:hidden"
           >
             Lật tất cả
           </button>
         )}
       </div>
-      <p className="mb-4 text-xs text-slate-500">
+      <p className="mb-4 text-xs text-slate-500 print:hidden">
         Bài đã được rút lúc bạn gửi câu hỏi. Bấm từng lá để lật, rồi đọc lời luận bên dưới.
       </p>
+      {/* Paper cannot be tapped, so it gets every card face up. */}
+      <ul className="hidden flex-wrap justify-center gap-4 print:flex">
+        {stageDraws.map((d) => (
+          <li key={d.evidenceId} className="w-28 text-center text-xs">
+            <TarotFace card={{ id: d.cardId, name: d.cardName, reversed: d.orientation === "REVERSED" }} />
+            {d.positionLabel}
+          </li>
+        ))}
+      </ul>
+      <div className="print:hidden">
       <TarotSpreadStage
         spread={inferSpread(stageDraws.map((d) => d.rawPosition)) ?? "FREE_FORM"}
         draws={stageDraws}
@@ -145,6 +157,7 @@ export function TarotResultCard({
         onReveal={reveal}
         revealAllToken={revealAllToken}
       />
+      </div>
 
       {allRevealed && !hasReading && (
         <div className="mt-6 space-y-4 border-t border-slate-100 pt-4">

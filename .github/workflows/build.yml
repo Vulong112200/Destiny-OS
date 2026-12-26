@@ -103,6 +103,10 @@ jobs:
         working-directory: destiny-web
         run: npm run lint
 
+      - name: Unit tests
+        working-directory: destiny-web
+        run: npm test
+
       # Exercises the real Next.js production build, including the type
       # checking and static-page generation next build performs on top of
       # tsc - the same three checks a contributor runs locally before this

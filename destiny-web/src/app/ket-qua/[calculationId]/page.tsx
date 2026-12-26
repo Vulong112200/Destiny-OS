@@ -7,6 +7,7 @@ import { topicConflicts } from "@/lib/reading";
 import { asSupportedScenario } from "@/lib/scenarioMeta";
 import { NarrativePanel, NarrativePanelSkeleton } from "@/components/NarrativePanel";
 import { BookCover } from "@/components/book/BookCover";
+import { VolumeView } from "@/components/book/VolumeView";
 import { isSingleReading, readingsOf } from "@/components/ReadingSections";
 import { ResultHero } from "@/components/ResultHero";
 import { ResultSidebar, SectionLinks } from "@/components/ResultSidebar";
@@ -31,7 +32,8 @@ import { bookOf, hasChartData, ResultView } from "@/components/ResultView";
  */
 export const maxDuration = 90;
 
-export const metadata: Metadata = { title: "Kết quả" };
+// A result is personal and its link is the only lock on it.
+export const metadata: Metadata = { title: "Kết quả", robots: { index: false, follow: false } };
 
 export default async function ResultPage({
   params,
@@ -66,6 +68,26 @@ export default async function ResultPage({
 
   const scenario = asSupportedScenario(result.scenarioId);
 
+  const base = `/ket-qua/${encodeURIComponent(calculationId)}`;
+
+  // One system asked about a whole life: its volume is the result.
+  if (scenario === "LIFE_READING" && isSingleReading(result)) {
+    return (
+      <VolumeView
+        result={result}
+        engine={result.engines[0].engine}
+        labels={labels}
+        base={base}
+        foreword={
+          <Suspense fallback={<NarrativePanelSkeleton title="Lời mở đầu" />}>
+            <NarrativePanel calculationId={calculationId} title="Lời mở đầu" />
+          </Suspense>
+        }
+        aside={<ResultSidebar result={result} sections={[]} labels={labels} />}
+      />
+    );
+  }
+
   const book = bookOf(result);
   const foreword = book ? "Lời mở đầu" : "Tổng luận";
 
@@ -74,6 +96,7 @@ export default async function ResultPage({
   // "dien-giai" is unconditional: the narrative slot always renders something
   // at that id - the panel, its skeleton, or an honest "could not generate".
   const sections = [
+    { id: "ke-sach", label: "Mỗi môn một quyển" },
     { id: "dien-giai", label: foreword },
     ...(book
       ? book.map((part) => ({ id: part.id, label: `Phần ${part.numeral}. ${part.title}` }))
@@ -82,7 +105,7 @@ export default async function ResultPage({
     ...(!isSingleReading(result) && topicConflicts(result).length > 0
       ? [{ id: "mau-thuan", label: "Điểm khác biệt" }]
       : []),
-    ...(hasChartData(result) ? [{ id: "du-lieu", label: "Dữ liệu tính toán" }] : []),
+    ...(!book && hasChartData(result) ? [{ id: "du-lieu", label: "Dữ liệu tính toán" }] : []),
     { id: "bang-chung", label: "Vì sao có kết quả này?" },
   ];
 
@@ -106,6 +129,7 @@ export default async function ResultPage({
           <ResultView
             result={result}
             labels={labels}
+            base={base}
             narrativeSlot={
               <Suspense fallback={<NarrativePanelSkeleton title={foreword} />}>
                 <NarrativePanel calculationId={calculationId} title={foreword} />

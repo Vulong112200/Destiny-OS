@@ -123,7 +123,7 @@ export function BaziChartCard({
       <div>
         <h2 className="text-lg font-semibold text-slate-900">Lá số Tứ Trụ (Bát Tự)</h2>
         <p className="mt-1 text-xs text-slate-500">
-          Bảng số liệu đằng sau lời luận Bát Tự ở trên.
+          Bảng số liệu đằng sau lời luận Bát Tự.
         </p>
       </div>
 
@@ -265,7 +265,7 @@ export function BaziChartCard({
       </div>
 
       {tally && (
-        <div>
+        <div className="break-inside-avoid">
           <h3 className="text-sm font-semibold text-slate-900">Số đếm Ngũ Hành</h3>
           <p className="mb-2 text-xs text-slate-500">
             Ba nhóm đếm riêng, mỗi nhóm nhìn lá số từ một lớp.
@@ -275,7 +275,7 @@ export function BaziChartCard({
             chúng lại là dựng lại bằng hình đúng phép cộng mà dữ liệu vừa từ
             chối ngay ở đoạn trên.
           */}
-          <div className="mb-3 flex flex-wrap items-start justify-center gap-2">
+          <div className="mb-3 flex break-inside-avoid flex-wrap items-start justify-center gap-2">
             <NguHanhWheel title="Theo Thiên Can" counts={asCounts(tally.stems)} labels={labels} />
             <NguHanhWheel title="Theo Địa Chi" counts={asCounts(tally.branches)} labels={labels} />
             <NguHanhWheel
@@ -289,7 +289,7 @@ export function BaziChartCard({
             tương khắc. Diện tích hình tròn tỉ lệ với số đếm.
           </p>
 
-          <details className="rounded-md border border-slate-200 bg-slate-50 p-3">
+          <details className="print:hidden rounded-md border border-slate-200 bg-slate-50 p-3">
             <summary className="cursor-pointer text-xs font-medium text-slate-600">
               Xem dạng bảng
             </summary>
@@ -336,177 +336,181 @@ export function BaziChartCard({
         </div>
       )}
 
-      {luck && (
-        <div>
-          <h3 className="text-sm font-semibold text-slate-900">Đại Vận (các vận 10 năm)</h3>
-          <p className="mb-2 text-xs text-slate-500">
-            Mỗi vận dài mười năm. Vận bạn đang đi qua được luận ở phần Bát Tự phía trên.
-          </p>
+      {(luck || dayMasterStrength || dungThan) && (
+        <details className="print:hidden rounded-md bg-slate-50 px-4 py-3">
+          <summary className="cursor-pointer text-sm font-semibold text-slate-900">
+            Cách tính Đại Vận, cường độ Nhật Chủ và Dụng Thần
+          </summary>
+          <div className="mt-4 space-y-5">
+          {luck && (
+            <div>
+              <h3 className="text-sm font-semibold text-slate-900">Đại Vận (các vận 10 năm)</h3>
+              <p className="mb-2 text-xs text-slate-500">
+                Mỗi vận dài mười năm. Lời luận cho từng vận nằm ở mục Đại Vận của bài Bát Tự.
+              </p>
 
-          <dl className="mb-3 grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-            <div className="flex gap-2">
-              <dt className="text-slate-500">Chiều vận</dt>
-              <dd className="font-medium text-slate-900">
-                {label(labels, "LuckCycleDirection", luck.direction)}
-              </dd>
+              <dl className="mb-3 grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+                <div className="flex gap-2">
+                  <dt className="text-slate-500">Chiều vận</dt>
+                  <dd className="font-medium text-slate-900">
+                    {label(labels, "LuckCycleDirection", luck.direction)}
+                  </dd>
+                </div>
+                <div className="flex gap-2">
+                  <dt className="text-slate-500">Khởi vận lúc</dt>
+                  <dd className="font-medium text-slate-900">{startAgeText(luck)}</dd>
+                </div>
+                <div className="flex gap-2">
+                  <dt className="text-slate-500">Đếm tới tiết</dt>
+                  <dd className="text-slate-800">{label(labels, "SolarTerm", luck.boundaryTerm)}</dd>
+                </div>
+                <div className="flex gap-2">
+                  <dt className="text-slate-500">Khoảng cách</dt>
+                  {/* The day count is what every Bát Tự text states, so it is the
+                      one number a reader can check this against by hand. */}
+                  <dd className="tabular-nums text-slate-800">
+                    {String(luck.distanceDays ?? "—")} ngày {String(luck.distanceHours ?? 0)} giờ
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[30rem] border-collapse text-sm">
+                  <thead>
+                    <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
+                      <th scope="col" className="w-16 py-1.5 font-medium">
+                        Vận
+                      </th>
+                      <th scope="col" className="py-1.5 font-medium">
+                        Thiên Can
+                      </th>
+                      <th scope="col" className="py-1.5 font-medium">
+                        Địa Chi
+                      </th>
+                      <th scope="col" className="py-1.5 font-medium">
+                        Từ tuổi
+                      </th>
+                      <th scope="col" className="py-1.5 font-medium">
+                        Từ ngày
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {asLuckPillars(luck.pillars).map((pillar) => (
+                      <tr key={pillar.ordinal}>
+                        <th scope="row" className="py-1.5 text-left text-xs font-medium text-slate-600">
+                          {pillar.ordinal}
+                        </th>
+                        <td className="py-1.5 text-slate-800">
+                          {label(labels, "HeavenlyStem", pillar.stem)}
+                        </td>
+                        <td className="py-1.5 text-slate-800">
+                          {label(labels, "EarthlyBranch", pillar.branch)}
+                        </td>
+                        <td className="py-1.5 tabular-nums text-slate-800">{pillar.startAgeYears}</td>
+                        <td className="py-1.5 tabular-nums text-slate-600">{pillar.startDate}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-            <div className="flex gap-2">
-              <dt className="text-slate-500">Khởi vận lúc</dt>
-              <dd className="font-medium text-slate-900">{startAgeText(luck)}</dd>
-            </div>
-            <div className="flex gap-2">
-              <dt className="text-slate-500">Đếm tới tiết</dt>
-              <dd className="text-slate-800">{label(labels, "SolarTerm", luck.boundaryTerm)}</dd>
-            </div>
-            <div className="flex gap-2">
-              <dt className="text-slate-500">Khoảng cách</dt>
-              {/* The day count is what every Bát Tự text states, so it is the
-                  one number a reader can check this against by hand. */}
-              <dd className="tabular-nums text-slate-800">
-                {String(luck.distanceDays ?? "—")} ngày {String(luck.distanceHours ?? 0)} giờ
-              </dd>
-            </div>
-          </dl>
-
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[30rem] border-collapse text-sm">
-              <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
-                  <th scope="col" className="w-16 py-1.5 font-medium">
-                    Vận
-                  </th>
-                  <th scope="col" className="py-1.5 font-medium">
-                    Thiên Can
-                  </th>
-                  <th scope="col" className="py-1.5 font-medium">
-                    Địa Chi
-                  </th>
-                  <th scope="col" className="py-1.5 font-medium">
-                    Từ tuổi
-                  </th>
-                  <th scope="col" className="py-1.5 font-medium">
-                    Từ ngày
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {asLuckPillars(luck.pillars).map((pillar) => (
-                  <tr key={pillar.ordinal}>
-                    <th scope="row" className="py-1.5 text-left text-xs font-medium text-slate-600">
-                      {pillar.ordinal}
-                    </th>
-                    <td className="py-1.5 text-slate-800">
-                      {label(labels, "HeavenlyStem", pillar.stem)}
-                    </td>
-                    <td className="py-1.5 text-slate-800">
-                      {label(labels, "EarthlyBranch", pillar.branch)}
-                    </td>
-                    <td className="py-1.5 tabular-nums text-slate-800">{pillar.startAgeYears}</td>
-                    <td className="py-1.5 tabular-nums text-slate-600">{pillar.startDate}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {dayMasterStrength && (
-        <div>
-          <h3 className="text-sm font-semibold text-slate-900">Cường độ Nhật Chủ</h3>
-          <p className="mb-2 text-xs text-slate-500">
-            Theo {dayMasterStrengthSchool ?? "Thiệu Vĩ Hoa"}.
-          </p>
-
-          <div className="mb-3 flex flex-wrap items-center gap-2">
-            <span
-              className={`rounded-full px-3 py-1 text-sm font-semibold ${
-                dayMasterStrength.vuong === true
-                  ? "bg-emerald-100 text-emerald-900"
-                  : "bg-slate-200 text-slate-800"
-              }`}
-            >
-              {dayMasterStrength.vuong === true ? "Vượng (thân cường)" : "Yếu (thân nhược)"}
-            </span>
-            <span className="text-xs text-slate-500">
-              Phe mình {String(dayMasterStrength.ownSideDegrees)} /{" "}
-              {String(dayMasterStrength.totalDegrees)} độ ({" "}
-              {dayMasterStrength.totalDegrees
-                ? Math.round(
-                    (Number(dayMasterStrength.ownSideDegrees) /
-                      Number(dayMasterStrength.totalDegrees)) *
-                      1000,
-                  ) / 10
-                : 0}
-              % · ngưỡng 40%)
-            </span>
-            <span className="text-xs text-slate-500">
-              Nắm lệnh: {label(labels, "FiveElement", dayMasterStrength.seasonalElement)}
-            </span>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[28rem] border-collapse text-sm">
-              <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
-                  {ELEMENT_ORDER.map((element) => (
-                    <th key={element} scope="col" className="py-1.5 font-medium">
-                      {label(labels, "FiveElement", element)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                <tr>
-                  {ELEMENT_ORDER.map((element) => (
-                    <td key={element} className="py-1.5 tabular-nums text-slate-800">
-                      {asCounts(dayMasterStrength.elementDegrees)[element] ?? 0}°
-                    </td>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {dungThan && (
-        <div>
-          <h3 className="text-sm font-semibold text-slate-900">Dụng Thần</h3>
-          <p className="mb-2 text-xs text-slate-500">
-            Theo {dungThanSchool ?? "Thiệu Vĩ Hoa"}.
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-900">
-              {label(labels, "FiveElement", dungThan.dungThan)}
-            </span>
-            <span className="text-xs text-slate-500">
-              Cách:{" "}
-              {DUNG_THAN_PATTERN_LABELS[String(dungThan.pattern)] ?? String(dungThan.pattern)}
-            </span>
-            {asStringArray(dungThan.hyThan).length > 0 && (
-              <span className="text-xs text-slate-500">
-                Hỷ Thần:{" "}
-                {asStringArray(dungThan.hyThan)
-                  .map((el) => label(labels, "FiveElement", el))
-                  .join(", ")}
-              </span>
-            )}
-            {asStringArray(dungThan.kyThan).length > 0 && (
-              <span className="text-xs text-slate-500">
-                Kỵ Thần:{" "}
-                {asStringArray(dungThan.kyThan)
-                  .map((el) => label(labels, "FiveElement", el))
-                  .join(", ")}
-              </span>
-            )}
-          </div>
-          {typeof dungThan.citation === "string" && (
-            <p className="mt-2 rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">
-              {dungThan.citation}
-            </p>
           )}
-        </div>
+
+          {dayMasterStrength && (
+            <div>
+              <h3 className="text-sm font-semibold text-slate-900">Cường độ Nhật Chủ</h3>
+              <p className="mb-2 text-xs text-slate-500">
+                Theo {dayMasterStrengthSchool ?? "Thiệu Vĩ Hoa"}.
+              </p>
+
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <span
+                  className={`rounded-full px-3 py-1 text-sm font-semibold ${
+                    dayMasterStrength.vuong === true
+                      ? "bg-emerald-100 text-emerald-900"
+                      : "bg-slate-200 text-slate-800"
+                  }`}
+                >
+                  {dayMasterStrength.vuong === true ? "Vượng (thân cường)" : "Yếu (thân nhược)"}
+                </span>
+                <span className="text-xs text-slate-500">
+                  Phe mình {String(dayMasterStrength.ownSideDegrees)} /{" "}
+                  {String(dayMasterStrength.totalDegrees)} độ ({" "}
+                  {dayMasterStrength.totalDegrees
+                    ? Math.round(
+                        (Number(dayMasterStrength.ownSideDegrees) /
+                          Number(dayMasterStrength.totalDegrees)) *
+                          1000,
+                      ) / 10
+                    : 0}
+                  % · ngưỡng 40%)
+                </span>
+                <span className="text-xs text-slate-500">
+                  Nắm lệnh: {label(labels, "FiveElement", dayMasterStrength.seasonalElement)}
+                </span>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[28rem] border-collapse text-sm">
+                  <thead>
+                    <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
+                      {ELEMENT_ORDER.map((element) => (
+                        <th key={element} scope="col" className="py-1.5 font-medium">
+                          {label(labels, "FiveElement", element)}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    <tr>
+                      {ELEMENT_ORDER.map((element) => (
+                        <td key={element} className="py-1.5 tabular-nums text-slate-800">
+                          {asCounts(dayMasterStrength.elementDegrees)[element] ?? 0}°
+                        </td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {dungThan && (
+            <div>
+              <h3 className="text-sm font-semibold text-slate-900">Dụng Thần</h3>
+              <p className="mb-2 text-xs text-slate-500">
+                Theo {dungThanSchool ?? "Thiệu Vĩ Hoa"}.
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-900">
+                  {label(labels, "FiveElement", dungThan.dungThan)}
+                </span>
+                <span className="text-xs text-slate-500">
+                  Cách:{" "}
+                  {DUNG_THAN_PATTERN_LABELS[String(dungThan.pattern)] ?? String(dungThan.pattern)}
+                </span>
+                {asStringArray(dungThan.hyThan).length > 0 && (
+                  <span className="text-xs text-slate-500">
+                    Hỷ Thần:{" "}
+                    {asStringArray(dungThan.hyThan)
+                      .map((el) => label(labels, "FiveElement", el))
+                      .join(", ")}
+                  </span>
+                )}
+                {asStringArray(dungThan.kyThan).length > 0 && (
+                  <span className="text-xs text-slate-500">
+                    Kỵ Thần:{" "}
+                    {asStringArray(dungThan.kyThan)
+                      .map((el) => label(labels, "FiveElement", el))
+                      .join(", ")}
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+          </div>
+        </details>
       )}
     </section>
   );

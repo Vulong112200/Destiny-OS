@@ -9,8 +9,8 @@ import type { EvidenceDto } from "@/lib/types";
 
 const STEPS = [
   ["Điền tờ phiếu", "Ngày sinh, giờ sinh nếu bạn biết, và họ tên cho Thần số học. Không cần tạo tài khoản."],
-  ["Máy lập lá số", "Bốn môn cùng tính theo công thức cố định, rồi mỗi môn kể phần của mình."],
-  ["Bạn đọc cuốn sách", "Năm phần, có mục lục và trang tóm tắt để giữ. In ra giấy hoặc lưu PDF đều được."],
+  ["Máy lập lá số", "Các môn cùng tính theo công thức cố định, rồi mỗi môn kể phần của mình."],
+  ["Bạn đọc cuốn sách", "Một cuốn chung cho cả đời bạn, và mỗi môn một quyển riêng. In ra giấy hoặc lưu PDF đều được."],
 ];
 
 const FAQ = [

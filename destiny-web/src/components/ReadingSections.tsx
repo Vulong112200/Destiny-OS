@@ -1,3 +1,4 @@
+import { engineRank } from "@/lib/book";
 import { topicDimensions } from "@/lib/reading";
 import { asSupportedScenario, tarotMeaningKeyFor } from "@/lib/scenarioMeta";
 import { tarotCardNameVi, tarotPositionLabelVi } from "@/lib/tarotCards";
@@ -13,9 +14,6 @@ interface Section {
   close?: string;
 }
 
-/** Reading order when several systems took part; anything else follows as it came. */
-const ENGINE_ORDER = ["BAZI", "ZIWEI", "NUMEROLOGY_PYTHAGOREAN", "TAROT", "ICHING", "FENGSHUI_KUA"];
-
 function sectionsOf(evidence: EvidenceDto): Section[] {
   return Array.isArray(evidence.fact.sections) ? (evidence.fact.sections as Section[]) : [];
 }
@@ -27,10 +25,9 @@ function timelinesOf(evidence: EvidenceDto): TimelineData[] {
 
 /** Every engine that writes a reading stores it as one evidence row named `<ENGINE>_READING`. */
 export function readingsOf(result: ScenarioRunResponse): EvidenceDto[] {
-  const rank = (e: EvidenceDto) => (ENGINE_ORDER.indexOf(e.engine) + ENGINE_ORDER.length + 1) % (ENGINE_ORDER.length + 1);
   return result.evidence
     .filter((e) => e.ruleId.endsWith("_READING"))
-    .sort((a, b) => rank(a) - rank(b));
+    .sort((a, b) => engineRank(a.engine) - engineRank(b.engine));
 }
 
 /** One system with its own reading: there is nothing to compare it with. */

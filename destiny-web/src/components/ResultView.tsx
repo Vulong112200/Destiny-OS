@@ -10,7 +10,8 @@ import { BatTrachCard } from "./BatTrachCard";
 import { IChingChartCard } from "./IChingChartCard";
 import { engineName } from "@/lib/labels";
 import { EngineName, EngineNameList } from "./EngineName";
-import { RawFactDetails } from "./RawFactDetails";
+import { EvidenceList } from "./EvidenceList";
+import { KeSach } from "./book/KeSach";
 import { LabeledBadge } from "./LabeledBadge";
 import { NumerologyResultCard } from "./NumerologyResultCard";
 import { isSingleReading, ReadingSections } from "./ReadingSections";
@@ -25,7 +26,8 @@ import { ZiweiChartCard } from "./ZiweiChartCard";
  * then the material behind them: comparison per area, charts and evidence. A
  * Tarot-only result shows its cards first, because they are what it is about.
  * A whole-life reading is bound into one book instead, cards included, and
- * everything after it becomes the appendix.
+ * everything after it becomes the appendix. Charts and evidence then live in
+ * each system's own volume, one level below this page.
  *
  * <p>`labels` is optional so every existing caller keeps working; without it
  * the Bát Tự chart renders technical names rather than disappearing, which is
@@ -60,30 +62,36 @@ export function ResultView({
   result,
   labels = {},
   narrativeSlot = null,
+  base,
 }: {
   result: ScenarioRunResponse;
   labels?: LabelRegistries;
   narrativeSlot?: ReactNode;
+  /** Path of this result; each system's volume lives one level below it. */
+  base: string;
 }) {
   const scenario = asSupportedScenario(result.scenarioId);
   const alone = isSingleReading(result);
   const conflicts = topicConflicts(result);
   const cardsFirst = !hasChartData(result);
   const book = bookOf(result);
+  const shelf = <KeSach evidence={result.evidence} base={base} />;
   const cards = <TarotResultCard evidence={result.evidence} scenarioId={result.scenarioId} />;
 
   return (
     <div className="space-y-8">
       {book ? (
         <>
+          {shelf}
           <BookView parts={book} result={result} labels={labels} foreword={narrativeSlot} />
           <header id="phu-luc" className="phan-sach scroll-mt-20 pt-6 text-center">
             <h2 className="text-4xl font-semibold text-slate-900">Phụ lục</h2>
-            <p className="mt-2 font-doc text-slate-700 italic">Lá số đầy đủ, chỗ các môn lệch nhau và căn cứ của từng lời luận.</p>
+            <p className="mt-2 font-doc text-slate-700 italic">Chỗ các môn gặp nhau và lệch nhau. Lá số đầy đủ và căn cứ nằm trong quyển của từng môn.</p>
           </header>
         </>
       ) : (
         <>
+          {shelf}
           {cardsFirst && cards}
           {narrativeSlot}
           {!cardsFirst && cards}
@@ -143,7 +151,7 @@ export function ResultView({
         because these are reference panels a user compares against each other
         - stacking them was most of the scrolling this page used to demand.
       */}
-      {hasChartData(result) && (
+      {!book && hasChartData(result) && (
         <section id="du-lieu" className="scroll-mt-20 space-y-4">
           <h2 className="text-lg font-semibold text-slate-900">Dữ liệu tính toán</h2>
           {/* Bát Tự is a wide four-pillar table; it gets its own full-width row. */}
@@ -160,39 +168,7 @@ export function ResultView({
 
       <section id="bang-chung" className="scroll-mt-20 space-y-3 print:hidden">
         <h2 className="text-lg font-semibold text-slate-900">Vì sao có kết quả này?</h2>
-        <details className="rounded-lg border border-slate-200 bg-white p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-slate-900">
-            Toàn bộ bằng chứng ({result.evidence.filter((ev) => !ev.ruleId.endsWith("_READING")).length})
-          </summary>
-          <div className="mt-4 grid grid-cols-1 gap-3 xl:grid-cols-2">
-            {result.evidence.filter((ev) => !ev.ruleId.endsWith("_READING")).map((ev) => (
-              <div key={ev.evidenceId} className="rounded-md bg-slate-50 p-3 text-sm">
-                <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <EngineName
-                    id={ev.engine}
-                    labels={labels}
-                    className="font-medium text-slate-700"
-                  />
-                  {ev.school && <span>· {ev.school}</span>}
-                  {ev.dimension && <LabeledBadge value={ev.dimension} />}
-                  {/*
-                    `ruleId` là định danh kỹ thuật của một luật tính toán
-                    (~40 mã, không có bảng nhãn tiếng Việt và cũng không nên
-                    có: chúng là thứ để đối chiếu với mã nguồn, không phải để
-                    đọc). Ghi rõ nó là mã kỹ thuật, thay vì in trần ra như thể
-                    một từ tiếng Việt vừa bị quên dịch.
-                  */}
-                  <span className="text-slate-500">
-                    · mã kỹ thuật{" "}
-                    <code className="font-mono">{ev.ruleId}</code> (phiên bản {ev.ruleVersion})
-                  </span>
-                </div>
-                <RawFactDetails fact={ev.fact} labels={labels} />
-                {ev.source && <p className="mt-1 text-xs text-slate-500">Nguồn: {ev.source}</p>}
-              </div>
-            ))}
-          </div>
-        </details>
+        {!book && <EvidenceList evidence={result.evidence} labels={labels} />}
 
         {result.signals.length > 0 && (
           <details className="rounded-lg border border-slate-200 bg-white p-4">

@@ -15,7 +15,7 @@ export default function SamplePage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <BookCover result={result} sample="Nguyễn Văn A" />
-      <ResultView result={result} labels={sample.labels as LabelRegistries} />
+      <ResultView result={result} labels={sample.labels as LabelRegistries} base="/bai-mau" />
     </div>
   );
 }

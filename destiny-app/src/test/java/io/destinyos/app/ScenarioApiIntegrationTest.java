@@ -444,7 +444,10 @@ class ScenarioApiIntegrationTest {
         var body = rest.postForEntity("/api/v1/scenarios/life_reading", new ScenarioRunRequest(null,
                 new NumerologyRequest("Nguyễn Văn A", date),
                 new io.destinyos.api.dto.TarotRequest("PAST_PRESENT_FUTURE", 42L, null),
-                new BaziRequest(date, time, "SOUTH", null, "MALE"), null, null, null,
+                new BaziRequest(date, time, "SOUTH", null, "MALE"),
+                new FengShuiRequest(date, time, "MALE", "SOUTH", null, "SOUTHEAST"),
+                new io.destinyos.api.dto.AstrologyRequest(date, time, 10.78, 106.70),
+                new io.destinyos.api.dto.IChingRequest("THREE_COINS", 42L, null, null),
                 new io.destinyos.api.dto.ZiweiRequest(date, time, "MALE", "SOUTH", null)), java.util.Map.class).getBody();
         var labels = rest.getForEntity("/api/v1/labels", java.util.Map.class).getBody();
         java.nio.file.Files.writeString(java.nio.file.Path.of(System.getProperty("bai-mau")),

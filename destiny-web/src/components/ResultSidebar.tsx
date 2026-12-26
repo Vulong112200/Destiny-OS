@@ -69,12 +69,14 @@ export function ResultSidebar({
         />
       )}
 
-      <nav aria-label="Trong trang này" className="hidden rounded-xl border border-slate-200 bg-white p-4 lg:block">
-        <h2 className="mb-2 font-sans text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Trong trang này
-        </h2>
-        <SectionLinks sections={sections} />
-      </nav>
+      {sections.length > 0 && (
+        <nav aria-label="Trong trang này" className="hidden rounded-xl border border-slate-200 bg-white p-4 lg:block">
+          <h2 className="mb-2 font-sans text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Trong trang này
+          </h2>
+          <SectionLinks sections={sections} />
+        </nav>
+      )}
 
       <section className="rounded-xl border border-slate-200 bg-white p-4">
         <h2 className="mb-2 font-sans text-xs font-semibold uppercase tracking-wide text-slate-500">

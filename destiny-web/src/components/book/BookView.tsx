@@ -5,6 +5,7 @@ import { DuongVan } from "../charts/DuongVan";
 import { MiniLaSo } from "../charts/MiniLaSo";
 import { NguHanhWheel } from "../charts/NguHanhWheel";
 import { EngineName } from "../EngineName";
+import { TarotFace } from "../tarot/TarotFace";
 import { TarotResultCard } from "../TarotResultCard";
 import { Timeline } from "../Timeline";
 
@@ -24,37 +25,71 @@ export function BookView({
     <div className="space-y-10">
       <Contents parts={parts} />
       {foreword}
-      {parts.map((part) => (
-        <section
-          key={part.id}
-          id={part.id}
-          className="phan-sach scroll-mt-20 border border-slate-300 bg-white px-5 py-10 shadow-sm sm:px-10 lg:px-16 lg:py-16 print:border-0 print:p-0 print:shadow-none"
-        >
-          <header className="text-center">
-            <p className="font-display text-2xl text-son">Phần {part.numeral}</p>
-            <h2 className="mt-1 text-5xl leading-tight font-semibold text-slate-900 lg:text-6xl">{part.title}</h2>
-            <p className="mx-auto mt-3 max-w-md font-doc text-lg text-slate-700 italic">{part.blurb}</p>
-            <Rule />
-          </header>
-          <div className="mx-auto max-w-[44rem]">
-            {part.chapters.map((chapter, i) => (
-              <Fragment key={chapter.topic}>
-                {i > 0 && <Rule />}
-                <ChapterView chapter={chapter} opensPart={i === 0} parts={parts} result={result} labels={labels} />
-              </Fragment>
-            ))}
-          </div>
-        </section>
-      ))}
+      <Parts parts={parts} result={result} labels={labels} />
     </div>
   );
 }
 
-function Contents({ parts }: { parts: BookPart[] }) {
+/** @param volume a book of one system: its chapters need no system name, and carry links to their neighbours */
+export function Parts({
+  parts,
+  result,
+  labels,
+  volume = false,
+}: {
+  parts: BookPart[];
+  result: ScenarioRunResponse;
+  labels: LabelRegistries;
+  volume?: boolean;
+}) {
+  const order = parts.flatMap((p) => p.chapters);
+  return parts.map((part) => (
+    <section
+      key={part.id}
+      id={part.id}
+      className="phan-sach scroll-mt-20 border border-slate-300 bg-white px-5 py-10 shadow-sm sm:px-10 lg:px-16 lg:py-16 print:border-0 print:p-0 print:shadow-none"
+    >
+      <header className="text-center">
+        <p className="font-display text-2xl text-son">Phần {part.numeral}</p>
+        <h2 className="mt-1 text-5xl leading-tight font-semibold text-slate-900 lg:text-6xl">{part.title}</h2>
+        <p className="mx-auto mt-3 max-w-md font-doc text-lg text-slate-700 italic">{part.blurb}</p>
+        <Rule />
+      </header>
+      <div className="mx-auto max-w-[44rem]">
+        {part.chapters.map((chapter, i) => (
+          <Fragment key={chapter.number}>
+            {i > 0 && <Rule />}
+            <ChapterView
+              chapter={chapter}
+              opensPart={i === 0}
+              parts={parts}
+              result={result}
+              labels={labels}
+              volume={volume}
+            />
+            {volume && <Neighbours before={order[chapter.number - 2]} after={order[chapter.number]} />}
+          </Fragment>
+        ))}
+      </div>
+    </section>
+  ));
+}
+
+function Neighbours({ before, after }: { before?: Chapter; after?: Chapter }) {
+  const link = "py-2 text-slate-700 underline-offset-4 hover:text-slate-900 hover:underline";
+  return (
+    <nav aria-label="Mục trước và sau" className="mt-6 flex justify-between gap-6 text-sm print:hidden">
+      {before ? <a href={`#muc-${before.number}`} className={link}>‹ {before.title}</a> : <span />}
+      {after && <a href={`#muc-${after.number}`} className={`text-right ${link}`}>{after.title} ›</a>}
+    </nav>
+  );
+}
+
+export function Contents({ parts, className = "" }: { parts: BookPart[]; className?: string }) {
   return (
     <nav
       aria-label="Mục lục"
-      className="muc-luc border border-slate-300 bg-white px-5 py-8 shadow-sm sm:px-10 lg:px-16 print:border-0 print:shadow-none"
+      className={`${className} muc-luc border border-slate-300 bg-white px-5 py-8 shadow-sm sm:px-10 lg:px-16 print:border-0 print:shadow-none`}
     >
       <h2 className="text-center text-4xl font-semibold text-slate-900">Mục lục</h2>
       <div className="mt-6 gap-x-12 sm:columns-2">
@@ -65,7 +100,7 @@ function Contents({ parts }: { parts: BookPart[] }) {
             </a>
             <ol className="mt-1">
               {part.chapters.map((c) => (
-                <li key={c.topic}>
+                <li key={c.number}>
                   <a
                     href={`#muc-${c.number}`}
                     className="flex gap-3 py-1.5 font-doc text-slate-700 print:py-0 print:text-sm underline-offset-4 hover:text-slate-900 hover:underline"
@@ -89,38 +124,59 @@ function ChapterView({
   parts,
   result,
   labels,
+  volume,
 }: {
   chapter: Chapter;
   opensPart: boolean;
   parts: BookPart[];
   result: ScenarioRunResponse;
   labels: LabelRegistries;
+  volume: boolean;
 }) {
   const closes = chapter.sections.flatMap((s) => (s.close ? [s.close] : []));
   return (
     <article id={`muc-${chapter.number}`} className="flow-root scroll-mt-20 py-2">
-      <p className="text-center font-display text-2xl text-indigo-700">{chapter.number}</p>
+      <p className="break-after-avoid text-center font-display text-2xl text-indigo-700">{chapter.number}</p>
       <h3 className="mb-6 text-center font-display text-3xl leading-tight font-semibold text-balance text-slate-900 lg:text-4xl">
         {chapter.title}
       </h3>
       {chapter.palace && <MiniLaSo evidence={result.evidence} palace={chapter.palace} />}
       {chapter.note && <Prose text={chapter.note} />}
-      {chapter.topic === "LA_BAI" && (
+      {chapter.card && (
+        <div className="mx-auto mb-5 w-48 sm:float-right sm:mb-3 sm:ml-7">
+          <TarotFace card={chapter.card} />
+        </div>
+      )}
+      {chapter.topic === "LA_BAI" && !volume && (
         <div className="mb-6">
-          <TarotResultCard evidence={result.evidence} scenarioId={result.scenarioId} />
+          <TarotResultCard evidence={result.evidence} scenarioId={result.scenarioId} level={4} />
         </div>
       )}
       {chapter.sections.map((section, i) => (
-        <SectionView key={i} section={section} first={i === 0} dropCap={opensPart && i === 0} labels={labels} />
+        <SectionView
+          key={i}
+          section={section}
+          first={i === 0}
+          dropCap={opensPart && i === 0}
+          // In a volume the chapter already carries its first section's title.
+          heading={volume ? (i > 0 ? section.title : null) : undefined}
+          labels={labels}
+        />
       ))}
       {chapter.topic === "CAN_GI" && <Elements result={result} labels={labels} />}
       {chapter.topic === "CAM_TAY" && <KeepPage parts={parts} />}
       {chapter.timelines.map((timeline) => (
         <Fragment key={timeline.title}>
-          {["DUONG_VAN", "THANG"].includes(chapter.topic) && (
+          {(volume || ["DUONG_VAN", "THANG"].includes(chapter.topic)) && (
             <DuongVan title={timeline.title} periods={timeline.periods} />
           )}
-          {chapter.topic !== "DUONG_VAN" && <Timeline {...timeline} title={chapter.topic === "THANG" ? "Đọc từng tháng" : timeline.title} />}
+          {chapter.topic !== "DUONG_VAN" && (
+            <Timeline
+              {...timeline}
+              level={4}
+              title={chapter.topic === "THANG" ? "Đọc từng tháng" : volume ? "Đọc từng chặng" : timeline.title}
+            />
+          )}
         </Fragment>
       ))}
       {closes.map((line) => (
@@ -139,23 +195,30 @@ function SectionView({
   section,
   first,
   dropCap,
+  heading,
   labels,
 }: {
   section: BookSection;
   first: boolean;
   dropCap: boolean;
+  /** Undefined names the system and the section; null shows nothing. */
+  heading?: string | null;
   labels: LabelRegistries;
 }) {
   const { opening, rest } = splitOpening(section.text);
   return (
     <section className={first ? "" : "mt-7"}>
-      <h4 className="font-sans text-sm leading-relaxed text-slate-600">
-        <span className="font-semibold text-indigo-700">
-          <EngineName id={section.engine} labels={labels} />
-        </span>
-        <span aria-hidden> · </span>
-        {section.title}
-      </h4>
+      {heading === undefined ? (
+        <h4 className="font-sans text-sm leading-relaxed text-slate-600">
+          <span className="font-semibold text-indigo-700">
+            <EngineName id={section.engine} labels={labels} />
+          </span>
+          <span aria-hidden> · </span>
+          {section.title}
+        </h4>
+      ) : (
+        heading && <h4 className="font-display text-xl font-semibold text-indigo-700">{heading}</h4>
+      )}
       {opening && (
         <p className="mt-1.5 font-display text-2xl leading-snug font-medium text-slate-900 italic">{opening}</p>
       )}
@@ -237,7 +300,7 @@ function KeepPage({ parts }: { parts: BookPart[] }) {
 /** A thin line with a diamond at its middle. */
 function Rule() {
   return (
-    <div aria-hidden className="mx-auto my-9 flex w-48 items-center gap-3 text-indigo-500">
+    <div aria-hidden className="break-inside-avoid break-after-avoid mx-auto my-9 flex w-48 items-center gap-3 text-indigo-500">
       <span className="h-px flex-1 bg-current" />
       <span className="h-2 w-2 rotate-45 border border-current" />
       <span className="h-px flex-1 bg-current" />

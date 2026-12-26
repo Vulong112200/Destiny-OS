@@ -26,7 +26,7 @@ export function RawFactDetails({
 
   return (
     <div className="space-y-2">
-      <dl className="grid grid-cols-[minmax(7rem,auto)_1fr] gap-x-3 gap-y-1 text-xs">
+      <dl className="grid gap-x-3 sm:grid-cols-[minmax(7rem,auto)_1fr] gap-y-1 text-xs">
         {entries.map(([key, value]) => (
           <div key={key} className="contents">
             <dt className="text-slate-500" title={key}>

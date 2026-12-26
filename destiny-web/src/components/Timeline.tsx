@@ -21,12 +21,14 @@ function leanOf(lean: number): { word: string; tone: string } {
 }
 
 /** A run of periods, one readable at a time; on paper all of them are printed. */
-export function Timeline({ title, periods }: TimelineData) {
+export function Timeline({ title, periods, level = 3 }: TimelineData & { level?: 3 | 4 }) {
+  const Title = `h${level}` as const;
+  const Period = level === 3 ? "h4" : "h5";
   const [open, setOpen] = useState(() => Math.max(0, periods.findIndex((p) => p.current)));
 
   return (
     <section className="border-t border-slate-100 py-4">
-      <h3 className="font-display text-xl font-semibold text-slate-900">{title}</h3>
+      <Title className="font-display text-xl font-semibold text-slate-900">{title}</Title>
       <div role="group" aria-label={title} className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-6 print:hidden">
         {periods.map((p, i) => {
           const { word, tone } = leanOf(p.lean);
@@ -50,10 +52,10 @@ export function Timeline({ title, periods }: TimelineData) {
       <div aria-live="polite">
         {periods.map((p, i) => (
           <div key={p.label} className={`mt-4 ${i === open ? "" : "hidden print:block"}`}>
-            <h4 className="font-semibold text-slate-900">
+            <Period className="font-semibold text-slate-900">
               {!p.title.startsWith(p.label) && <span className="hidden print:inline">{p.label}. </span>}
               {p.title}
-            </h4>
+            </Period>
             <div className="mt-1 max-w-prose space-y-3 font-doc text-lg leading-relaxed text-slate-800">
               {p.text.split("\n\n").map((paragraph, j) => (
                 <p key={j}>{paragraph}</p>

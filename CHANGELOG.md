@@ -8,6 +8,16 @@ giải thích vì sao kết quả thay đổi.
 
 ## [Unreleased]
 
+### Mỗi môn một quyển riêng (2026-12-26)
+
+**Kết quả thay đổi:** không. Chỉ đổi cách trình bày, lời luận và lá số giữ nguyên.
+
+- **Quyển riêng:** `/ket-qua/{id}/{quyen}` và `/bai-mau/{quyen}` cho cả bảy môn, gồm bìa, lá số, mục lục theo chương, bài luận và căn cứ của riêng môn đó. Kết quả đã lưu trước đây cũng mở được.
+- **Trang kết quả:** kệ sách ở đầu trang. Lá số và căn cứ của Luận giải tổng quan chuyển vào từng quyển. Chỉ xem một môn thì mở thẳng quyển của môn đó.
+- **Tarot:** mỗi lá một chương, có hình. Bản in luôn hiện đủ hình, kể cả lá chưa lật.
+- **Trang kết quả cá nhân** có `noindex`.
+- **Bài mẫu** chạy đủ bảy môn. CI chạy thêm `npm test`.
+
 ### Luận giải tổng quan thành một cuốn sách, giao diện mới (2026-12-26)
 
 **Kết quả thay đổi:** chỉ lời luận. Lá số, tín hiệu và kết luận không đổi.

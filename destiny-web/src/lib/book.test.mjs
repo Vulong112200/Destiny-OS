@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { buildBook, closingLines, splitOpening } from "./book.ts";
+import { buildBook, buildVolume, closingLines, ENGINE_ORDER, splitOpening, volumeEngines, VOLUMES, wordCount } from "./book.ts";
 
 const { result } = JSON.parse(readFileSync(new URL("../data/bai-mau.json", import.meta.url), "utf8"));
 const readings = result.evidence.filter((e) => e.ruleId.endsWith("_READING"));
@@ -39,6 +39,44 @@ test("older results and one-card runs keep the plain layout", () => {
   old.forEach((e) => e.fact.sections?.forEach((s) => delete s.topic));
   assert.equal(buildBook(old), null);
   assert.equal(buildBook(result.evidence.filter((e) => e.engine === "TAROT")), null);
+});
+
+const volume = (engine) => buildVolume(result.evidence, engine).flatMap((p) => p.chapters);
+
+test("every system in the sample has a volume, and only its own words are in it", () => {
+  assert.deepEqual(volumeEngines(result.evidence), ENGINE_ORDER);
+  assert.equal(new Set(Object.values(VOLUMES).map((v) => v.slug)).size, ENGINE_ORDER.length);
+  for (const reading of readings.filter((e) => e.engine !== "TAROT")) {
+    const own = volume(reading.engine);
+    assert.deepEqual(own.flatMap((c) => c.sections.map((s) => s.text)).sort(), reading.fact.sections.map((s) => s.text).sort());
+    assert.equal(own.flatMap((c) => c.timelines).length, reading.fact.timelines.length);
+    assert.deepEqual(own.map((c) => c.number), own.map((_, i) => i + 1));
+    assert.equal(own.some((c) => c.topic === "KHAC"), false);
+    assert.ok(wordCount(buildVolume(result.evidence, reading.engine)) > 100);
+  }
+  assert.deepEqual(buildVolume(result.evidence, "WESTERN_ASTROLOGY"), []);
+});
+
+test("a Tarot volume tells each card once, in its own chapter", () => {
+  const cards = volume("TAROT").filter((c) => c.card);
+  const draws = result.evidence.filter((e) => e.ruleId === "TAROT_SEEDED_DRAW");
+  assert.deepEqual(cards.map((c) => c.card.id).sort(), draws.map((d) => d.fact.cardId).sort());
+  for (const c of cards) assert.equal(c.sections.length, 5);
+  const texts = volume("TAROT").flatMap((c) => c.sections.map((s) => s.text));
+  assert.equal(new Set(texts).size, texts.length);
+  // Nothing the engine wrote may be lost when its digests are left out.
+  const all = texts.join(" ");
+  for (const d of draws) for (const key of ["general", "career", "finance", "relationship", "decision"]) assert.ok(all.includes(d.fact.meaning[key]));
+});
+
+test("a volume of an older result keeps every section, without topics or card meanings", () => {
+  const old = structuredClone(result.evidence);
+  old.forEach((e) => e.fact.sections?.forEach((s) => delete s.topic));
+  old.filter((e) => e.ruleId === "TAROT_SEEDED_DRAW").forEach((e) => delete e.fact.meaning);
+  for (const reading of old.filter((e) => e.ruleId.endsWith("_READING"))) {
+    const own = buildVolume(old, reading.engine).flatMap((p) => p.chapters);
+    assert.equal(own.flatMap((c) => c.sections).length, reading.fact.sections.length);
+  }
 });
 
 test("splitOpening loses no words", () => {

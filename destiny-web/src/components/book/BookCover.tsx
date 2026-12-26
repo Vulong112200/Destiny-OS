@@ -6,12 +6,23 @@ import { PrintButton } from "../PrintButton";
 import { ViewerName } from "./ViewerName";
 
 /** The bound cover on its own: gold on leather. Also stands on the home page. */
-export function CoverPlate({ figure, name, epithet }: { figure: ReactNode; name: ReactNode; epithet: string }) {
+export function CoverPlate({
+  figure,
+  name,
+  epithet,
+  system = "DESTINY OS",
+}: {
+  figure: ReactNode;
+  name: ReactNode;
+  epithet: string;
+  /** Printed at the head of the cover: the system a volume belongs to. */
+  system?: string;
+}) {
   return (
     <div className="mx-auto w-full max-w-88 bg-da bg-[radial-gradient(circle_at_30%_18%,#5a4330,#33261b_62%,#241a12)] p-4 text-kimnhu shadow-[0_24px_50px_-18px_#2a1c0e,inset_10px_0_14px_-10px_#000] print:shadow-none print:[print-color-adjust:exact]">
       <div className="border border-kimnhu/70 p-1.5">
         <div className="flex aspect-[3/4] flex-col items-center justify-between border border-kimnhu/40 px-5 py-8 text-center">
-          <p className="font-sans text-xs tracking-[0.2em]">DESTINY OS</p>
+          <p className={system === "DESTINY OS" ? "font-sans text-xs tracking-[0.2em]" : "font-display text-3xl font-semibold"}>{system}</p>
           <div className="space-y-6">
             <div className="mx-auto w-28 sm:w-32">{figure}</div>
             <div>

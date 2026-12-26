@@ -28,6 +28,8 @@ export interface Chapter {
   topic: string;
   number: number;
   title: string;
+  /** The Tarot card this chapter is about. */
+  card?: { id: string; name: string; reversed: boolean };
   /** The Tử Vi palace this chapter is about, for the small chart beside it. */
   palace?: string;
   /** Text that belongs to the book rather than to any system. */
@@ -159,29 +161,45 @@ const PLAN: { numeral: string; title: string; blurb: string; chapters: ChapterPl
   },
 ];
 
-const ENGINE_ORDER = ["ZIWEI", "BAZI", "NUMEROLOGY_PYTHAGOREAN", "TAROT", "ICHING", "FENGSHUI_KUA"];
+/** Reading order wherever several systems stand side by side. */
+export const ENGINE_ORDER = [
+  "ZIWEI", "BAZI", "NUMEROLOGY_PYTHAGOREAN", "TAROT", "ICHING", "FENGSHUI_KUA", "WESTERN_ASTROLOGY",
+];
+
+/** Position in {@link ENGINE_ORDER}; a system not listed there comes last. */
+export function engineRank(engine: string): number {
+  const i = ENGINE_ORDER.indexOf(engine);
+  return i < 0 ? ENGINE_ORDER.length : i;
+}
 
 /** Fewer written chapters than this is a leaflet; the plain layout serves it better. */
 const MIN_CHAPTERS = 6;
+
+const CHAPTER_PLANS = PLAN.flatMap((p) => p.chapters);
+
+function sectionsOf(e: EvidenceDto): BookSection[] {
+  return ((e.fact.sections ?? []) as Omit<BookSection, "engine">[]).map((s) => ({ ...s, engine: e.engine }));
+}
+
+function timelinesOf(e: EvidenceDto): BookTimeline[] {
+  return ((e.fact.timelines ?? []) as Omit<BookTimeline, "engine">[]).map((t) => ({ ...t, engine: e.engine }));
+}
+
+function chapterOf(t: BookTimeline): string {
+  return CHAPTER_PLANS.find((c) => c.timeline && t.title.startsWith(c.timeline))?.topic ?? "KHAC";
+}
 
 /** Null for results stored before sections had topics, and for runs too small to fill a book. */
 export function buildBook(evidence: EvidenceDto[]): BookPart[] | null {
   const readings = evidence
     .filter((e) => e.ruleId.endsWith("_READING"))
-    .sort((a, b) => ENGINE_ORDER.indexOf(a.engine) - ENGINE_ORDER.indexOf(b.engine));
-  const sections = readings.flatMap((e) =>
-    ((e.fact.sections ?? []) as Omit<BookSection, "engine">[]).map((s) => ({ ...s, engine: e.engine })),
-  );
-  const timelines = readings.flatMap((e) =>
-    ((e.fact.timelines ?? []) as Omit<BookTimeline, "engine">[]).map((t) => ({ ...t, engine: e.engine })),
-  );
+    .sort((a, b) => engineRank(a.engine) - engineRank(b.engine));
+  const sections = readings.flatMap(sectionsOf);
+  const timelines = readings.flatMap(timelinesOf);
   if (!sections.some((s) => s.topic)) return null;
 
-  const plans = PLAN.flatMap((p) => p.chapters);
-  const known = new Set(plans.map((c) => c.topic));
+  const known = new Set(CHAPTER_PLANS.map((c) => c.topic));
   const topicOf = (s: BookSection) => (s.topic && known.has(s.topic) ? s.topic : "KHAC");
-  const chapterOf = (t: BookTimeline) =>
-    plans.find((c) => c.timeline && t.title.startsWith(c.timeline))?.topic ?? "KHAC";
   const decades = timelines.filter((t) => ["DAI_HAN", "DAI_VAN"].includes(chapterOf(t)));
 
   let number = 0;
@@ -202,6 +220,207 @@ export function buildBook(evidence: EvidenceDto[]): BookPart[] | null {
     }),
   }));
   return written < MIN_CHAPTERS ? null : parts.filter((p) => p.chapters.length > 0);
+}
+
+export interface VolumePlan {
+  slug: string;
+  /** Short name of the system, printed on the cover. */
+  name: string;
+  blurb: string;
+  parts: { title: string; blurb: string; topics: string[] }[];
+}
+
+/** One book per system: its own cover, its own parts, one chapter per section. */
+export const VOLUMES: Record<string, VolumePlan> = {
+  ZIWEI: {
+    slug: "tu-vi",
+    name: "Tử Vi",
+    blurb: "Mười hai cung của một đời người, đọc từ cung Mệnh đi ra.",
+    parts: [
+      {
+        title: "Cung Mệnh",
+        blurb: "Sao nào đứng ở cửa, và bạn mang theo những gì từ lúc sinh ra.",
+        topics: ["CHAN_DUNG", "GOC_KHUAT", "NANG_KHIEU", "MENH_CUC", "CACH_CUC", "SAO_THEO_MENH", "TINH_THAN", "NUA_DOI_SAU"],
+      },
+      {
+        title: "Việc và của",
+        blurb: "Bốn cung nói về nghề, tiền, chốn ở và những chuyến đi.",
+        topics: ["NGHE", "LAM_CHU", "TIEN_VAO", "NHA_CUA", "RA_NGOAI"],
+      },
+      {
+        title: "Người quanh bạn",
+        blurb: "Năm cung nói về những người bạn không đi qua đời một mình.",
+        topics: ["BAN_DOI", "CON_CAI", "CHA_ME", "ANH_CHI_EM", "BAN_BE"],
+      },
+      {
+        title: "Chỗ dày, chỗ mỏng",
+        blurb: "Nhìn lại cả lá số: dựa vào đâu, giữ gìn chỗ nào.",
+        topics: ["SUC_BEN", "NOI_LO", "MANH_NHAT", "MONG_NHAT"],
+      },
+      { title: "Các chặng hạn", blurb: "Mười năm, một năm, rồi từng tháng.", topics: ["DAI_HAN", "NAM_NAY", "THANG"] },
+    ],
+  },
+  BAZI: {
+    slug: "bat-tu",
+    name: "Bát Tự",
+    blurb: "Bốn trụ của giờ phút bạn ra đời, và điều lá số đang cần.",
+    parts: [
+      {
+        title: "Nhật Chủ",
+        blurb: "Bạn là hành nào, sinh vào mùa nào, khỏe hay mềm.",
+        topics: ["CHAN_DUNG", "MUA_SINH", "SUC_LUC", "NOI_BAT", "GOC_KHUAT"],
+      },
+      {
+        title: "Điều lá số cần",
+        blurb: "Hành giúp bạn cân lại, và cách mang nó vào ngày thường.",
+        topics: ["CAN_GI", "MAU_HUONG", "NEN_LAM"],
+      },
+      {
+        title: "Nghề và tiền",
+        blurb: "Bạn làm việc thế nào, tiền tới và đi ra sao.",
+        topics: ["NGHE", "CACH_LAM", "SAI_CHO", "TIEN_VAO", "TIEN_RA"],
+      },
+      {
+        title: "Người bên cạnh",
+        blurb: "Chi ngày là chỗ của người bạn đời.",
+        topics: ["BAN_DOI", "CACH_YEU", "XUNG_DOT", "NGUOI_NEN_GAN"],
+      },
+      { title: "Đường vận", blurb: "Mười năm, một năm, rồi từng tháng.", topics: ["DAI_VAN", "NAM_NAY", "THANG"] },
+    ],
+  },
+  NUMEROLOGY_PYTHAGOREAN: {
+    slug: "than-so-hoc",
+    name: "Thần số học",
+    blurb: "Những con số trong ngày sinh và họ tên của bạn.",
+    parts: [
+      { title: "Các con số của bạn", blurb: "Năm con số chính, và những số vắng mặt.", topics: ["CHAN_DUNG", "CON_SO", "SO_VANG"] },
+      { title: "Con số trong đời thường", blurb: "Nghề, tiền và chuyện thương yêu.", topics: ["NGHE", "TIEN_VAO", "CACH_YEU"] },
+      { title: "Con số theo thời gian", blurb: "Năm nay, đỉnh cao đang đi qua và nửa đời sau.", topics: ["NAM_NAY", "DINH_CAO", "NUA_DOI_SAU", "NEN_LAM"] },
+    ],
+  },
+  TAROT: {
+    slug: "tarot",
+    name: "Tarot",
+    blurb: "Những lá bài bạn đã rút, đọc từng lá một.",
+    parts: [{ title: "Từng lá bài", blurb: "Đọc chậm từng lá, rồi nhìn lại cả bàn.", topics: ["LA_BAI"] }],
+  },
+  ICHING: {
+    slug: "kinh-dich",
+    name: "Kinh Dịch",
+    blurb: "Quẻ bạn gieo cho việc đang hỏi.",
+    parts: [{ title: "Quẻ của lúc này", blurb: "Từ tình thế, tới chỗ đang động, tới việc nên làm.", topics: ["QUE"] }],
+  },
+  FENGSHUI_KUA: {
+    slug: "bat-trach",
+    name: "Bát Trạch",
+    blurb: "Cung mệnh của bạn và tám hướng quanh nhà.",
+    parts: [{ title: "Bạn và tám hướng", blurb: "Hướng nào hợp, hướng nào nên tránh.", topics: ["CHAN_DUNG", "NHA_CUA", "MAU_HUONG"] }],
+  },
+  WESTERN_ASTROLOGY: {
+    slug: "chiem-tinh",
+    name: "Chiêm tinh",
+    blurb: "Bầu trời đúng lúc bạn sinh ra.",
+    parts: [],
+  },
+};
+
+/** The systems that took part in a run and have a volume, in reading order. */
+export function volumeEngines(evidence: EvidenceDto[]): string[] {
+  const ran = new Set(evidence.map((e) => e.engine));
+  return ENGINE_ORDER.filter((id) => ran.has(id));
+}
+
+export function engineOfSlug(slug: string): string | undefined {
+  return Object.keys(VOLUMES).find((id) => VOLUMES[id].slug === slug);
+}
+
+const CARD_AREAS = [
+  ["career", "CAREER", "Trong công việc"],
+  ["finance", "FINANCE", "Trong chuyện tiền"],
+  ["relationship", "RELATIONSHIP", "Trong tình cảm"],
+  ["decision", "DECISION", "Nếu đang phải quyết định"],
+] as const;
+
+type Draft = Omit<Chapter, "number">;
+
+/**
+ * One chapter per card with everything written about it. The engine's own
+ * digests by area repeat these same texts, so they are left out here.
+ */
+function tarotChapters(evidence: EvidenceDto[], sections: BookSection[]): Draft[] {
+  const draws = evidence.filter((e) => e.ruleId === "TAROT_SEEDED_DRAW");
+  const chapters: Draft[] = sections
+    .filter((s) => s.dimension === "OTHER")
+    .map((s) => {
+      const draw = draws.find((d) => {
+        const general = (d.fact.meaning as Record<string, unknown> | undefined)?.general;
+        return typeof general === "string" && s.text.endsWith(general);
+      });
+      const areas = CARD_AREAS.flatMap(([key, dimension, title]) => {
+        const text = (draw?.fact.meaning as Record<string, unknown> | undefined)?.[key];
+        return typeof text === "string" && text !== "" ? [{ engine: s.engine, title, dimension, text }] : [];
+      });
+      return {
+        topic: "LA_BAI",
+        title: s.title,
+        sections: [s, ...areas],
+        timelines: [],
+        card: draw && {
+          id: String(draw.fact.cardId),
+          name: String(draw.fact.cardName),
+          reversed: draw.fact.orientation === "REVERSED",
+        },
+      };
+    });
+  const everyCardFound = chapters.filter((c) => c.card).length === draws.length && draws.length > 0;
+  return everyCardFound ? chapters : sections.map(chapterFrom);
+}
+
+function chapterFrom(section: BookSection): Draft {
+  const plan = CHAPTER_PLANS.find((c) => c.topic === section.topic);
+  return {
+    topic: section.topic ?? "KHAC",
+    title: section.title,
+    palace: section.engine === "ZIWEI" ? plan?.palace : undefined,
+    sections: [section],
+    timelines: [],
+  };
+}
+
+/** The volume of one system. Empty when that system computed a chart but wrote no reading. */
+export function buildVolume(evidence: EvidenceDto[], engine: string): BookPart[] {
+  const own = evidence.filter((e) => e.engine === engine);
+  const readings = own.filter((e) => e.ruleId.endsWith("_READING"));
+  const sections = readings.flatMap(sectionsOf);
+  const chapters: Draft[] = [
+    ...(engine === "TAROT" ? tarotChapters(own, sections) : sections.map(chapterFrom)),
+    ...readings.flatMap(timelinesOf).map((t) => ({ topic: chapterOf(t), title: t.title, sections: [], timelines: [t] })),
+  ];
+
+  const plans = VOLUMES[engine].parts;
+  const planned = new Set(plans.flatMap((p) => p.topics));
+  let number = 0;
+  return [
+    ...plans.map((p) => ({ ...p, own: p.topics.flatMap((t) => chapters.filter((c) => c.topic === t)) })),
+    // Results stored before sections had topics land here whole.
+    { title: "Bài luận", blurb: "Những phần chưa xếp vào mục nào.", own: chapters.filter((c) => !planned.has(c.topic)) },
+  ]
+    .filter((p) => p.own.length > 0)
+    .map((p, i) => ({
+      id: `phan-${i + 1}`,
+      numeral: ["I", "II", "III", "IV", "V", "VI"][i],
+      title: p.title,
+      blurb: p.blurb,
+      chapters: p.own.map((c) => ({ ...c, number: (number += 1) })),
+    }));
+}
+
+/** Vietnamese words are written apart, so counting the gaps counts the words. */
+export function wordCount(parts: BookPart[]): number {
+  return parts
+    .flatMap((p) => p.chapters)
+    .flatMap((c) => [...c.sections.map((s) => s.text), ...c.timelines.flatMap((t) => t.periods.map((p) => p.text))])
+    .reduce((n, text) => n + text.split(/\s+/).filter(Boolean).length, 0);
 }
 
 /** The closing lines of the whole book, for the page to keep. */

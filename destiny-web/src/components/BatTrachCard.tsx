@@ -117,7 +117,7 @@ export function BatTrachCard({
       )}
 
       {directions && (
-        <details className="rounded-md border border-slate-200 bg-slate-50 p-3">
+        <details className="print:hidden rounded-md border border-slate-200 bg-slate-50 p-3">
           <summary className="cursor-pointer text-xs font-medium text-slate-600">
             Xem dạng bảng
           </summary>
