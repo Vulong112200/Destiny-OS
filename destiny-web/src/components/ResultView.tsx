@@ -3,6 +3,7 @@ import type { LabelRegistries, ScenarioRunResponse } from "@/lib/types";
 import { buildBook } from "@/lib/book";
 import { topicConflicts } from "@/lib/reading";
 import { asSupportedScenario, SCENARIO_META } from "@/lib/scenarioMeta";
+import { CanhBao } from "./CanhBao";
 import { BookView } from "./book/BookView";
 import { AstrologyChartCard } from "./AstrologyChartCard";
 import { BaziChartCard } from "./BaziChartCard";
@@ -80,6 +81,7 @@ export function ResultView({
 
   return (
     <div className="space-y-8">
+      <CanhBao engines={result.engines} labels={labels} />
       {book ? (
         <>
           {shelf}

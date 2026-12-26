@@ -138,7 +138,7 @@ public class CalculationRecorder {
             var engineResultEntity = new CalculationEngineResultEntity(
                     context.calculationId(), exec.engineId(), exec.status(),
                     exec.result().errors().isEmpty() ? null : exec.result().errors().get(0).code(),
-                    exec.duration().toMillis(), exec.timedOut());
+                    exec.duration().toMillis(), exec.timedOut(), exec.result().warnings());
             entityManager.persist(engineResultEntity);
 
             // Evidence must be persisted before the signals that cite it

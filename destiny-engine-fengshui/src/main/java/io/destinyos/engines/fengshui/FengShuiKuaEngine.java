@@ -186,8 +186,8 @@ public final class FengShuiKuaEngine implements MetaphysicalEngine<FengShuiKuaIn
                             + "bạn và không đưa ra tín hiệu nào cho lần chạy này.",
                     "R7"));
             warnings.add(EngineWarning.critical("KUA_YEAR_BOUNDARY_SCHOOLS_DISAGREE",
-                    "Cung phi phụ thuộc quy ước Lập Xuân hay Tết, và hai quy ước cho kết quả "
-                            + "khác nhau trong trường hợp này (R7)."));
+                    "Bạn sinh vào khoảng giữa Tết và Lập Xuân. Đổi năm ở mốc nào thì ra cung ở "
+                            + "mốc đó, và hai cung khác nhau, nên lần này không kết luận tốt xấu."));
         }
 
         BatTrachRelation facingRelation = null;

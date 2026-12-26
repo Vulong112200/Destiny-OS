@@ -456,6 +456,27 @@ class ScenarioApiIntegrationTest {
     }
 
     @Test
+    @DisplayName("A saved result keeps its engines' warnings and the systems chosen outside the topic")
+    void warningsAndOutsideSystemsSurviveReadingBack() {
+        // 3/2/1984 lies between Tết and Lập Xuân, where the two year boundaries disagree.
+        var request = new ScenarioRunRequest(null, null, null,
+                new BaziRequest(LocalDate.of(1984, 2, 3), LocalTime.of(9, 30), "SOUTH", null, "MALE"),
+                null, null, null, null);
+        var fresh = rest.postForEntity("/api/v1/scenarios/purchase", request, ScenarioRunResponse.class).getBody();
+        assertThat(fresh).isNotNull();
+        assertThat(fresh.engines().get(0).warnings()).extracting(w -> w.code())
+                .contains("BAZI_YEAR_BOUNDARY_SCHOOLS_DISAGREE");
+        assertThat(fresh.enginesOutsideScenario()).containsExactly("BAZI");
+
+        var stored = rest.getForEntity("/api/v1/calculations/" + fresh.calculationId(),
+                ScenarioRunResponse.class).getBody();
+        assertThat(stored).isNotNull();
+        assertThat(stored.engines()).isEqualTo(fresh.engines());
+        assertThat(stored.enginesOutsideScenario()).isEqualTo(fresh.enginesOutsideScenario());
+        assertThat(stored.unavailableEngines()).containsExactlyInAnyOrderElementsOf(fresh.unavailableEngines());
+    }
+
+    @Test
     @DisplayName("GET /api/v1/labels gives the frontend every Vietnamese label it needs for a chart")
     void labelEndpointCoversCanChiAndThapThan() {
         @SuppressWarnings("unchecked")

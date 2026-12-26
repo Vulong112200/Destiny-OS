@@ -8,6 +8,14 @@ giải thích vì sao kết quả thay đổi.
 
 ## [Unreleased]
 
+### Cảnh báo của lá số được lưu và tới người đọc (2026-12-26)
+
+**Kết quả thay đổi:** không đổi lá số, tín hiệu hay kết luận.
+
+- **Migration V10:** thêm `calculation_engine_results.warnings_json`. Mỗi môn trong API có thêm `warnings` (mã và câu tiếng Việt). Kết quả lưu trước V10 không có cảnh báo để hiện.
+- **Trang kết quả và từng quyển** báo khi ngày giờ sinh nằm sát ranh giới, ví dụ giữa Tết và Lập Xuân. Câu chữ của ba cảnh báo này được viết lại, bỏ mã nội bộ.
+- **Mở lại kết quả** vẫn thấy môn nào nằm ngoài chủ đề và môn nào còn xem thêm được. Trước đây hai danh sách này trống khi đọc lại.
+
 ### Mỗi môn một quyển riêng (2026-12-26)
 
 **Kết quả thay đổi:** không. Chỉ đổi cách trình bày, lời luận và lá số giữ nguyên.

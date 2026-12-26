@@ -3,6 +3,7 @@ package io.destinyos.api.service;
 import io.destinyos.api.dto.ConflictDto;
 import io.destinyos.api.dto.DimensionResultDto;
 import io.destinyos.api.dto.EngineOutcomeDto;
+import io.destinyos.api.dto.EngineWarningDto;
 import io.destinyos.api.dto.EvidenceDto;
 import io.destinyos.api.dto.FusionResultDto;
 import io.destinyos.api.dto.LabeledValue;
@@ -126,7 +127,9 @@ public class ScenarioOrchestrationService {
                 exec.engineId(),
                 LabeledValue.of(exec.status(), VietnameseLabels.of(exec.status())),
                 exec.timedOut(),
-                exec.duration().toMillis());
+                exec.duration().toMillis(),
+                exec.result().warnings().stream()
+                        .map(w -> new EngineWarningDto(w.code(), w.message())).toList());
     }
 
     private EvidenceDto toEvidenceDto(io.destinyos.core.evidence.Evidence evidence) {

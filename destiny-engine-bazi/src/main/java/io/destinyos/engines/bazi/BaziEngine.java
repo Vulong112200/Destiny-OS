@@ -320,7 +320,7 @@ public final class BaziEngine implements MetaphysicalEngine<BaziInput, BaziChart
                         + "tháng liền kề.",
                 "R19"));
         warnings.add(EngineWarning.critical("BAZI_SOLAR_TERM_BOUNDARY",
-                "Sinh sát ranh giới Tiết Khí: Trụ Tháng chưa thể coi là chắc chắn."));
+                "Giờ sinh của bạn sát lúc chuyển Tiết Khí, nên Trụ Tháng có thể thuộc tháng liền kề."));
     }
 
     /**
@@ -346,8 +346,8 @@ public final class BaziEngine implements MetaphysicalEngine<BaziInput, BaziChart
                         + ". Hệ thống không tự chọn giúp bạn.",
                 "R18"));
         warnings.add(EngineWarning.critical("BAZI_YEAR_BOUNDARY_SCHOOLS_DISAGREE",
-                "Trụ Năm phụ thuộc quy ước Lập Xuân hay Tết, và hai quy ước cho kết quả khác "
-                        + "nhau trong trường hợp này (R18)."));
+                "Bạn sinh vào khoảng giữa Tết và Lập Xuân. Lá số này đổi năm tại Lập Xuân; nếu "
+                        + "đổi năm tại Tết thì Trụ Năm sẽ khác."));
     }
 
     private static BaziPillar pillar(PillarPosition position, CanChiPillar canChi,

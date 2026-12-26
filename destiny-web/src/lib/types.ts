@@ -15,6 +15,8 @@ export interface EngineOutcomeDto {
   status: LabeledValue;
   timedOut: boolean;
   durationMs: number;
+  /** Vắng ở bài mẫu và kết quả từ backend cũ. */
+  warnings?: { code: string; message: string }[];
 }
 
 export interface EvidenceDto {

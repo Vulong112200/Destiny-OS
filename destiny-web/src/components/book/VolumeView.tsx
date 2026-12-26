@@ -5,6 +5,7 @@ import type { EvidenceDto, LabelRegistries, ScenarioRunResponse } from "@/lib/ty
 import { AstrologyChartCard } from "../AstrologyChartCard";
 import { BatTrachCard } from "../BatTrachCard";
 import { BaziChartCard } from "../BaziChartCard";
+import { CanhBao } from "../CanhBao";
 import { EvidenceList } from "../EvidenceList";
 import { IChingChartCard } from "../IChingChartCard";
 import { NumerologyResultCard } from "../NumerologyResultCard";
@@ -91,6 +92,7 @@ export function VolumeView({
         </aside>
         <div className="min-w-0 space-y-10">
           {parts.length > 0 && <Contents parts={parts} className="lg:hidden print:block" />}
+          <CanhBao engines={result.engines.filter((e) => e.engine === engine)} />
           <div id="la-so" className="scroll-mt-20">
             <Chart engine={engine} evidence={own} scenarioId={result.scenarioId} labels={labels} />
           </div>

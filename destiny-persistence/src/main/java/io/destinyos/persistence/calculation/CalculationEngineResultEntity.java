@@ -1,7 +1,9 @@
 package io.destinyos.persistence.calculation;
 
 import io.destinyos.core.result.EngineStatus;
+import io.destinyos.core.result.EngineWarning;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -10,6 +12,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -50,6 +55,11 @@ public class CalculationEngineResultEntity {
     @Column(name = "timed_out", nullable = false)
     private boolean timedOut;
 
+    /** Warning code to Vietnamese message, in the order raised. */
+    @Convert(converter = JsonMapConverter.class)
+    @Column(name = "warnings_json", columnDefinition = "TEXT")
+    private Map<String, Object> warnings;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -58,13 +68,16 @@ public class CalculationEngineResultEntity {
     }
 
     public CalculationEngineResultEntity(String calculationId, String engine, EngineStatus status,
-                                         String errorCode, long durationMs, boolean timedOut) {
+                                         String errorCode, long durationMs, boolean timedOut,
+                                         List<EngineWarning> warnings) {
         this.calculationId = Objects.requireNonNull(calculationId, "calculationId");
         this.engine = Objects.requireNonNull(engine, "engine");
         this.status = Objects.requireNonNull(status, "status");
         this.errorCode = errorCode;
         this.durationMs = durationMs;
         this.timedOut = timedOut;
+        this.warnings = new LinkedHashMap<>();
+        warnings.forEach(w -> this.warnings.putIfAbsent(w.code(), w.message()));
     }
 
     public Long id() {
@@ -109,6 +122,10 @@ public class CalculationEngineResultEntity {
 
     public boolean timedOut() {
         return timedOut;
+    }
+
+    public Map<String, Object> warnings() {
+        return warnings == null ? Map.of() : warnings;
     }
 
     public Instant createdAt() {

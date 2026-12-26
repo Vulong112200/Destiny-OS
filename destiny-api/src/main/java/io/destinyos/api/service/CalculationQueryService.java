@@ -3,6 +3,7 @@ package io.destinyos.api.service;
 import io.destinyos.api.dto.ConflictDto;
 import io.destinyos.api.dto.DimensionResultDto;
 import io.destinyos.api.dto.EngineOutcomeDto;
+import io.destinyos.api.dto.EngineWarningDto;
 import io.destinyos.api.dto.EvidenceDto;
 import io.destinyos.api.dto.FusionResultDto;
 import io.destinyos.api.dto.LabeledValue;
@@ -24,8 +25,10 @@ import io.destinyos.persistence.calculation.FusionResultRepository;
 import io.destinyos.persistence.calculation.SignalEntity;
 import io.destinyos.persistence.calculation.SignalRepository;
 import io.destinyos.fusion.DimensionState;
+import io.destinyos.scenario.ScenarioDefinition;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 
 /**
@@ -70,6 +73,15 @@ public class CalculationQueryService {
                     .map(fr -> toFusionResultDto(fr, conflictRepo.findByCalculationId(calculationId)))
                     .orElse(null);
 
+            // Worked out from the topic's policy rather than stored: both lists only
+            // say how the engines that ran compare with it.
+            ScenarioDefinition definition = ScenarioDefinitions.byId(calculation.scenarioId());
+            Set<String> applicable = definition == null ? Set.of() : definition.applicableEngines().keySet();
+            List<String> ran = engineDtos.stream().map(EngineOutcomeDto::engine).toList();
+            List<String> notRun = applicable.stream().filter(e -> !ran.contains(e)).toList();
+            List<String> outsideScenario = definition == null ? List.of()
+                    : ran.stream().filter(e -> !applicable.contains(e)).toList();
+
             return new ScenarioRunResponse(
                     calculation.calculationId(),
                     calculation.scenarioId(),
@@ -79,11 +91,11 @@ public class CalculationQueryService {
                     // buttons have been renamed since.
                     new ScenarioContextDto(calculation.question(), calculation.focusId(),
                             calculation.focusLabel()),
-                    ScenarioDefinitions.dimensionLabels(
-                            ScenarioDefinitions.byId(calculation.scenarioId())),
+                    ScenarioDefinitions.dimensionLabels(definition),
                     fusionDto != null,
                     engineDtos,
-                    List.of(), // not persisted separately; only relevant at run time
+                    notRun,
+                    outsideScenario,
                     evidenceDtos,
                     signalDtos,
                     fusionDto,
@@ -97,7 +109,8 @@ public class CalculationQueryService {
                 entity.engine(),
                 LabeledValue.of(entity.status(), VietnameseLabels.of(entity.status())),
                 entity.timedOut(),
-                entity.durationMs() == null ? 0 : entity.durationMs());
+                entity.durationMs() == null ? 0 : entity.durationMs(),
+                EngineWarningDto.listOf(entity.warnings()));
     }
 
     private EvidenceDto toEvidenceDto(EvidenceEntity entity) {

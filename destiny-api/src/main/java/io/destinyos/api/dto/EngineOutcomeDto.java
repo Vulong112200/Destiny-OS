@@ -1,5 +1,7 @@
 package io.destinyos.api.dto;
 
+import java.util.List;
+
 /**
  * How one engine fared (CLAUDE.md Rule F). {@code status} carries the
  * honest non-answers ({@code NOT_APPLICABLE}, {@code RESEARCH_REQUIRED})
@@ -10,6 +12,7 @@ public record EngineOutcomeDto(
         String engine,
         LabeledValue status,
         boolean timedOut,
-        long durationMs
+        long durationMs,
+        List<EngineWarningDto> warnings
 ) {
 }

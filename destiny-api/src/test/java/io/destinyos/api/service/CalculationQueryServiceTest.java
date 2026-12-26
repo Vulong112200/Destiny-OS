@@ -78,7 +78,7 @@ class CalculationQueryServiceTest {
         when(calculations.findById(CALC_ID)).thenReturn(Optional.of(calculation));
 
         var engineResult = new CalculationEngineResultEntity(CALC_ID, "TAROT", EngineStatus.SUCCESS,
-                null, 42L, false);
+                null, 42L, false, List.of());
         when(engineResults.findByCalculationId(CALC_ID)).thenReturn(List.of(engineResult));
 
         Evidence evidence = new Evidence("ev-1", "TAROT", "TAROT_RWS", "RULE_DRAW", "1.0",
