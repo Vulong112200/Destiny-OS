@@ -502,3 +502,31 @@ export function splitOpening(text: string): { opening: string | null; rest: stri
   const spoken = match && /[^\x00-\x7F]/.test(match[1].replace("(ngược)", ""));
   return spoken ? { opening: match[1], rest: text.slice(match[0].length) } : { opening: null, rest: text };
 }
+
+export interface Pinnacle {
+  order: number;
+  value: number;
+  ages: string;
+  current: boolean;
+}
+
+/**
+ * The four numerology pinnacles in order, read from the headings the engine writes
+ * ("Đỉnh cao thứ 2, số 7 (29 đến 37 tuổi)"), so stored results get the drawing too.
+ * Null unless all four are there.
+ */
+export function pinnaclesOf(evidence: EvidenceDto[]): Pinnacle[] | null {
+  const found = evidence
+    .filter((e) => e.ruleId === "NUMEROLOGY_PYTHAGOREAN_READING")
+    .flatMap(sectionsOf)
+    .flatMap((s) => [
+      { line: s.title, current: true },
+      ...s.text.split("\n").map((line) => ({ line, current: false })),
+    ])
+    .flatMap(({ line, current }) => {
+      const m = /^Đỉnh cao thứ (\d), số (\d+) \(([^)]+)\)/.exec(line);
+      return m ? [{ order: Number(m[1]), value: Number(m[2]), ages: m[3], current }] : [];
+    })
+    .sort((a, b) => a.order - b.order);
+  return found.map((p) => p.order).join() === "1,2,3,4" ? found : null;
+}

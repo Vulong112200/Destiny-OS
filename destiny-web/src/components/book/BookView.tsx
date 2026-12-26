@@ -5,6 +5,7 @@ import type { Tranh } from "@/lib/tranh";
 import { CuongDo } from "../charts/CuongDo";
 import { DuongVan } from "../charts/DuongVan";
 import { BanDoCung } from "@/components/charts/BanDoCung";
+import { BonDinhCao } from "../charts/BonDinhCao";
 import { MiniLaSo } from "../charts/MiniLaSo";
 import { MiniTuTru, PILLARS_OF } from "../charts/MiniTuTru";
 import { NguHanhWheel } from "../charts/NguHanhWheel";
@@ -160,6 +161,9 @@ function ChapterView({
         <MiniTuTru evidence={result.evidence} labels={labels} marked={PILLARS_OF[chapter.topic]} />
       )}
       {volume && chapter.topic === "MANH_NHAT" && <BanDoCung evidence={result.evidence} />}
+      {volume && chapter.topic === "DINH_CAO" && !chapter.sections[0]?.deep && (
+        <BonDinhCao evidence={result.evidence} />
+      )}
       {chapter.palace && <MiniLaSo evidence={result.evidence} palace={chapter.palace} />}
       {chapter.note && <Prose text={chapter.note} />}
       {chapter.card && (

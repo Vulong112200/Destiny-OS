@@ -105,7 +105,7 @@ export function VolumeView({
             <Parts parts={parts} result={{ ...result, evidence: own }} labels={labels} volume lastPicture={pictures[1]} />
           ) : (
             <p className="border border-slate-300 bg-white p-6 font-doc text-lg text-slate-700">
-              Môn này hiện mới tính lá số, chưa có bài luận thành chương.
+              Lần xem này chỉ có lá số, không có bài luận thành chương.
             </p>
           )}
           <section id="can-cu" className="scroll-mt-20 space-y-3 print:hidden">

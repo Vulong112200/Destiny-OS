@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { buildBook, buildVolume, closingLines, ENGINE_ORDER, splitOpening, volumeEngines, VOLUMES, wordCount } from "./book.ts";
+import { buildBook, buildVolume, closingLines, ENGINE_ORDER, pinnaclesOf, splitOpening, volumeEngines, VOLUMES, wordCount } from "./book.ts";
 
 const { result } = JSON.parse(readFileSync(new URL("../data/bai-mau.json", import.meta.url), "utf8"));
 const readings = result.evidence.filter((e) => e.ruleId.endsWith("_READING"));
@@ -93,4 +93,12 @@ test("splitOpening loses no words", () => {
 test("a card name is never an opening line", () => {
   assert.equal(splitOpening("Knight of Cups (ngược). Lời mời đến chậm.").opening, null);
   assert.equal(splitOpening("Tiền của bạn đi theo vị thế. Rồi tới lượt bạn.").opening, "Tiền của bạn đi theo vị thế.");
+});
+
+test("the four pinnacles are read back from the numerology reading, one of them current", () => {
+  const four = pinnaclesOf(result.evidence);
+  assert.equal(four?.length, 4);
+  assert.equal(four.filter((p) => p.current).length, 1);
+  assert.ok(four.every((p) => /tuổi/.test(p.ages)));
+  assert.equal(pinnaclesOf([]), null);
 });

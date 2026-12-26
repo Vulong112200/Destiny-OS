@@ -17,6 +17,7 @@ giải thích vì sao kết quả thay đổi.
 - **Kinh Dịch 1.2:** mỗi quẻ có lời riêng khi hỏi về nghề, tiền, tình.
 - **Bát Trạch 1.2:** mỗi cung mệnh có lời về nghề, tiền, tình và nếp sống. Chưa luận theo phòng và đồ vật vì R26 còn mở.
 - **Mỗi chương** của bốn quyển này đều ghi "Dựa vào".
+- **Web:** quyển Thần số học có hình bốn đỉnh cao, kết quả đã lưu có đủ bốn đỉnh cũng hiện hình.
 
 ### Tử Vi 1.3: quyển riêng dày hơn (2026-12-26)
 
