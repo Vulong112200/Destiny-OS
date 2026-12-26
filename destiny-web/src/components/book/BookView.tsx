@@ -5,6 +5,7 @@ import type { Tranh } from "@/lib/tranh";
 import { CuongDo } from "../charts/CuongDo";
 import { DuongVan } from "../charts/DuongVan";
 import { MiniLaSo } from "../charts/MiniLaSo";
+import { MiniTuTru, PILLARS_OF } from "../charts/MiniTuTru";
 import { NguHanhWheel } from "../charts/NguHanhWheel";
 import { EngineName } from "../EngineName";
 import { TarotFace } from "../tarot/TarotFace";
@@ -151,6 +152,12 @@ function ChapterView({
       <h3 className="mb-6 text-center font-display text-3xl leading-tight font-semibold text-balance text-slate-900 lg:text-4xl">
         {chapter.title}
       </h3>
+      {volume && chapter.sections[0]?.because && (
+        <p className="-mt-3 mb-6 break-after-avoid text-center font-sans text-sm text-slate-600">Dựa vào: {chapter.sections[0].because}</p>
+      )}
+      {volume && chapter.topic in PILLARS_OF && (
+        <MiniTuTru evidence={result.evidence} labels={labels} marked={PILLARS_OF[chapter.topic]} />
+      )}
       {chapter.palace && <MiniLaSo evidence={result.evidence} palace={chapter.palace} />}
       {chapter.note && <Prose text={chapter.note} />}
       {chapter.card && (
@@ -186,7 +193,7 @@ function ChapterView({
             <Timeline
               {...timeline}
               level={4}
-              title={chapter.topic === "THANG" ? "Đọc từng tháng" : volume ? "Đọc từng chặng" : timeline.title}
+              title={chapter.topic === "THANG" ? "Đọc từng tháng" : chapter.topic === "MUOI_NAM" ? "Đọc từng năm" : volume ? "Đọc từng chặng" : timeline.title}
             />
           )}
         </Fragment>

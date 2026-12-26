@@ -8,6 +8,17 @@ giải thích vì sao kết quả thay đổi.
 
 ## [Unreleased]
 
+### Bát Tự 2.3: quyển riêng dày hơn (2026-12-26)
+
+**Kết quả thay đổi:** chỉ lời luận. Tứ Trụ, Dụng Thần, tín hiệu và kết luận không đổi. Kết quả đã lưu giữ nguyên chữ cũ.
+
+- **Mục mới trong quyển Bát Tự:** từng trụ, 60 nhật trụ, các trụ hợp và xung nhau, mười Thập Thần nhiều hay vắng, cách cục, Điều Hầu, Hỷ Thần, Kỵ Thần, cha mẹ, anh em, con cái, học hành, nhà cửa, đi xa, sức bền, quý nhân.
+- **Đường vận:** Đại Vận đọc theo nghề, tiền, tình và nửa sau của chặng. Thêm mười năm tới. Mười hai tháng có phần nói dài hơn. Tuổi nhỏ không luận nghề và tình.
+- **Mỗi chương** ghi "Dựa vào" dữ kiện nào của lá số.
+- **Quyển tổng hợp không dài thêm:** đoạn mới mang cờ `deep`, chỉ quyển riêng in ra.
+- **Độ dày đo trên 200 lá số ngẫu nhiên:** trung bình khoảng 7.000 chữ, ít nhất 6.500. Hai lá số bất kỳ trùng nhau khoảng 35% số đoạn.
+- Không luận Hình, Hại, Tiểu Vận, Lưu Nhật vì R20, R21, R23 còn mở.
+
 ### Tranh cổ và biểu đồ trong từng quyển (2026-12-26)
 
 **Kết quả thay đổi:** không. Chỉ thêm hình vẽ từ số liệu đã có.

@@ -1,0 +1,130 @@
+# Tám chuyện đời, mỗi chuyện dựa trên một dữ kiện đọc được từ lá số.
+
+# Cha mẹ. Tài tinh chỉ về cha, Ấn tinh chỉ về mẹ: nhiều, vừa hoặc vắng trên lá số.
+chame.TAI.many = Tài tinh, sao chỉ về cha trong Tử Bình, có mặt nhiều trên lá số. Cha hoặc người giữ vai ấy là một bóng lớn: hay đi, hay lo tiền, hay có ý kiến. Bạn học từ ông cách xoay xở, và đôi khi học cả cách vắng mặt. Có những câu ông không biết nói. Thử nhìn vào việc ông làm, câu ấy thường nằm ở đó.
+chame.TAI.some = Tài tinh vừa phải, hình ảnh người cha trong lá số ở mức gần gũi mà không lấn. Ông có mặt trong những chuyện cụ thể: chiếc xe đạp, tiền học, cái ổ khóa hỏng. Hai cha con ít tâm sự và thường không thấy thiếu. Lần tới sửa thứ gì trong nhà, gọi hỏi ông một câu, dù bạn biết cách rồi.
+chame.TAI.none = Tài tinh không có trên lá số. Điều này không nói gì về việc cha thương bạn ít hay nhiều. Nó tả một khoảng cách: ông ít kể, bạn ít hỏi, hoặc có người khác đứng vào vai ấy. Nếu còn dịp, hỏi ông về năm ông bằng tuổi bạn bây giờ. Câu chuyện thường bắt đầu từ đó.
+chame.AN.many = Ấn tinh, sao chỉ về mẹ, dày trên lá số. Tình thương của bà bao quanh bạn, ấm và có lúc hơi kín gió. Bà nhớ hộ bạn cả những thứ bạn muốn quên. Lớn lên ở đây là biết nói "con tự lo được" bằng giọng nhẹ, rồi vẫn về ăn cơm. Bà cần câu thứ hai hơn bạn nghĩ.
+chame.AN.some = Ấn tinh có mặt vừa đủ, mẹ hoặc người giữ vai ấy là chỗ bạn về được mà không bị giữ lại. Bà hỏi vừa phải, lo vừa phải. Nhiều sự bình tĩnh của bạn đến từ đây mà bạn ít nhận ra. Một lần nào đó, nói với bà điều này thẳng ra, bằng lời.
+chame.AN.none = Lá số không có Ấn tinh. Bạn quen tự dỗ mình, có thể vì mẹ bận, vì bà ít nói lời dịu, hoặc vì bạn tỏ ra ổn quá sớm. Bà có thể thương bạn rất nhiều bằng cách bạn không đọc được. Người lớn khác cũng cho được phần dịu dàng ấy: cô giáo cũ, mẹ của bạn thân.
+
+# Anh chị em, bạn bè thân. Tỷ Kiên và Kiếp Tài, xét cùng Nhật Chủ vượng hay nhược.
+anhem.many.VUONG = Tỷ Kiếp nhiều mà Nhật Chủ đã vượng, quanh bạn đông người mạnh như bạn. Vui thì vui hết mức, chia phần thì chật. Chuyện tiền giữa anh chị em nên rõ như với người lạ, để tình còn là tình. Bạn không cần thắng người nhà. Họ biết bạn giỏi rồi.
+anhem.many.NHUOC = Nhật Chủ nhược mà Tỷ Kiếp nhiều, anh chị em và bạn thân là chỗ bạn vịn vào thật sự. Có họ, bạn dám làm những việc một mình không dám. Đừng ngại mang ơn. Trả lại bằng cách có mặt khi tới lượt họ, một chuyến xe đêm hay một buổi trông cháu.
+anhem.some.VUONG = Bạn khỏe sẵn, Tỷ Kiếp vừa phải, nên trong nhóm bạn hay đứng vai anh vai chị dù không phải lớn nhất. Người ta kể chuyện của họ cho bạn. Ít ai hỏi lại chuyện bạn, vì bạn trông ổn. Chọn một người trong đó và tập kể trước.
+anhem.some.NHUOC = Có vài người anh em, bạn thân đỡ đúng lúc. Không đông, và chọn khá kỹ. Khi yếu lòng bạn hay im, làm họ tưởng bạn muốn yên. Quy ước với họ một câu ngắn, kiểu "hôm nay tệ", để họ biết mà gọi.
+anhem.none.VUONG = Tỷ Kiếp vắng, còn Nhật Chủ thì đủ sức, bạn lớn lên quen làm một mình và làm được. Anh chị em có khi xa tuổi, xa chỗ, hoặc khác tính hẳn. Tình bạn của bạn ít và lâu. Mỗi năm thêm một người mới vào danh sách ấy thì đời rộng ra đáng kể.
+anhem.none.NHUOC = Lá số không có Tỷ Kiếp và Nhật Chủ nhược, nên có lúc bạn thấy mình không có phe. Phe thì xây được. Một lớp học đều hằng tuần, một nhóm chạy bộ, vài đồng nghiệp ăn trưa chung. Gặp đều quan trọng hơn gặp đúng người ngay lần đầu.
+
+# Con cái. Nhóm Thập Thần của can giờ. Không có giờ sinh thì bỏ mục này.
+concai.TY = Can giờ thuộc nhóm Tỷ Kiếp, bạn làm cha mẹ theo kiểu bạn bè. Con nói chuyện được với bạn, cãi được với bạn. Cũng vì ngang hàng, lúc cần đặt giới hạn bạn hay lúng túng. Đặt ít thôi, ba điều chẳng hạn, và giữ cả ba. Chưa có con thì điều này đúng với đứa cháu, đứa học trò.
+concai.THUC = Can giờ thuộc nhóm Thực Thương, vốn là sao con cái theo cách đọc quen thuộc cho nữ, và là sao của sự vun trồng cho mọi người. Bạn chơi giỏi với trẻ, nghĩ ra trò, chịu nghe chuyện khủng long lần thứ mười. Phần cần thêm là sự đều đặn. Trẻ nhớ trò vui, và lớn lên nhờ giờ ngủ.
+concai.TAI = Can giờ thuộc nhóm Tài, bạn thương con bằng sự lo liệu: học phí, áo ấm, chỗ ở. Con bạn sẽ không thiếu. Điều chúng có thể thèm là một buổi bạn không làm gì cả, ngồi xuống sàn. Dạy con về tiền là phần bạn làm rất hay, bắt đầu bằng một cái hũ trong suốt.
+concai.QUAN = Can giờ thuộc nhóm Quan Sát, vốn là sao con cái theo cách đọc quen thuộc cho nam, và mang theo sự nghiêm cho mọi người. Bạn muốn con nên người, và nói điều ấy hơi nhiều. Trẻ nghe được một lời dặn mỗi ngày. Chọn lời quan trọng nhất, phần còn lại sống cho chúng thấy.
+concai.AN = Can giờ thuộc nhóm Ấn, bạn che chở và dạy dỗ, đọc sách cho con nghe tới khi chính bạn buồn ngủ. Con bạn sẽ thấy an toàn. Chúng cũng cần được ngã xe đạp. Lùi lại ba bước, tay để trong túi, đếm tới mười. Phần lớn chúng tự đứng dậy trước số bảy.
+
+# Học hành. Ấn tinh cho biết cách tiếp nhận, nhóm Thập Thần đứng đầu cho biết cách học hợp.
+hoc.AN.many = Ấn nhiều, bạn học vào nhanh và tích được nhiều. Chỗ nghẽn nằm ở đầu ra: đọc năm quyển mà chưa viết trang nào.
+hoc.AN.some = Ấn vừa đủ, bạn học được khi có lý do rõ và có người dẫn đoạn đầu. Sau đoạn đầu, bạn tự đi được.
+hoc.AN.none = Lá số vắng Ấn, ngồi nghe giảng lâu là một cực hình. Điều ấy không nói bạn kém. Bạn học bằng tay, bằng việc thật, bằng lần sai.
+hoc.TY = Cách học hợp với bạn là học cùng người ngang sức. Tìm một bạn học, mỗi tuần giảng lại cho nhau một phần. Có người để hơn thua nhẹ, bạn đi rất đều.
+hoc.THUC = Cách học hợp với bạn là làm ra một thứ. Học nấu thì đãi khách, học ngôn ngữ thì viết nhật ký, học code thì làm trang cho cửa hàng của bạn mình. Sản phẩm xấu cũng được tính.
+hoc.TAI = Cách học hợp với bạn là học để dùng ngay. Trước khi trả tiền cho khóa nào, viết ra việc cụ thể bạn sẽ làm với nó trong tháng tới. Viết không được thì để dành tiền.
+hoc.QUAN = Cách học hợp với bạn là có kỳ thi, có hạn nộp, có bậc để lên. Tự học không mốc thì bạn trôi. Đăng ký ngày thi trước rồi mới mua sách, nghe ngược mà hiệu quả.
+hoc.AN = Cách học hợp với bạn là đi sâu một mạch, đọc tới gốc, có một người thầy để hỏi. Chỉ thêm một lệ: cứ ba buổi đọc thì một buổi viết hoặc dạy lại.
+
+# Nhà cửa. Hành Dụng Thần gợi ra không gian dễ chịu.
+nhacua.MOC = Lá số cần Mộc, nên bạn dễ chịu hơn ở nơi có cây, có gỗ, có cửa sổ nhìn ra thứ gì đang lớn. Không cần vườn. Một ban công hai chậu cây sống được là đủ để về nhà thấy khác. Khi chọn chỗ ở, đứng ở cửa sổ một phút trước khi hỏi giá.
+nhacua.HOA = Lá số cần Hỏa, chỗ ở hợp với bạn là chỗ có nắng, có bếp dùng thật, có góc đủ sáng để khách muốn ngồi lại. Nhà tối làm bạn xuống tinh thần nhanh hơn bạn nghĩ. Thay bóng đèn vàng ở nơi bạn ngồi buổi tối, việc nhỏ mà khác nhiều.
+nhacua.THO = Lá số cần Thổ, bạn yên lòng khi có một chỗ ở lâu. Nhà thuê cũng được, miễn hợp đồng dài và được đóng đinh lên tường. Tầng thấp, nền chắc, đồ đạc ít mà nặng. Dọn đi nhiều làm bạn mất gốc, nên lần tới chọn chậm một chút.
+nhacua.KIM = Lá số cần Kim, bạn thở dễ hơn trong chỗ gọn, ít đồ, bề mặt sạch, cửa đóng khít. Bừa bộn làm đầu bạn ồn. Không cần dọn cả nhà: giữ trống một mặt bàn, chỉ một thôi, và bảo vệ nó. Chỗ ở có quy định rõ hợp với bạn hơn chỗ vui mà lộn xộn.
+nhacua.THUY = Lá số cần Thủy, chỗ ở hợp là chỗ thoáng, yên, có đường để gió đi, gần hồ gần sông càng hay. Bạn cần một góc không ai đi qua để ngồi không. Nếu nhà chật, quy ước một khung giờ yên thay cho một góc yên. Phòng tắm sạch cũng làm bạn vui lạ.
+
+# Đi xa. Dịch Mã có hay không, kèm nhóm Thập Thần đứng đầu.
+dixa.co = Lá số có Dịch Mã, con ngựa trạm. Bạn đi được, ngủ được trên xe, và nhiều chuyện hay trong đời bắt đầu ở một nơi không phải nhà mình.
+dixa.khong = Lá số không có Dịch Mã. Bạn vẫn đi xa như ai, chỉ là không đi vì bồn chồn. Chuyến đi của bạn cần một lý do, có lý do rồi thì bạn đi rất kỹ.
+dixa.TY = Bạn hợp đi cùng một hai người bạn hơn là đi theo đoàn. Nếu sống xa quê, tìm hội đồng hương hoặc hội cùng nghề trong tháng đầu, nơi lạ sẽ quen nhanh.
+dixa.THUC = Bạn đi để nếm, để nhìn, để làm ra cái gì từ chuyến đi. Mang theo sổ hay máy ảnh. Sống xa nhà, bạn hòa vào nơi mới qua đồ ăn của họ.
+dixa.TAI = Chuyến đi của bạn hay dính tới làm ăn, và bạn thích thế. Tới đâu cũng hỏi được giá thuê mặt bằng. Dành thêm một ngày không việc gì ở cuối chuyến, ngày ấy thường đáng nhớ nhất.
+dixa.QUAN = Bạn đi vì nhiệm vụ: công tác, du học, được cử đi. Có tổ chức đứng sau thì bạn yên tâm hẳn. Giấy tờ bạn lo giỏi. Còn một buổi chiều để đi lạc thì nhớ tự cấp phép.
+dixa.AN = Bạn đi để hiểu. Bảo tàng, chùa cổ, một thị trấn ít người, một khóa học ở nơi xa. Đi chậm, ở lâu một chỗ, bạn mang về được nhiều hơn là đi năm nơi trong bảy ngày.
+
+# Sức bền. Hành của Nhật Chủ gợi nhịp sinh hoạt, không phải lời khuyên y tế.
+sucben.MOC = Nhật Chủ Mộc hợp với nhịp vươn và giãn. Ngồi lâu làm bạn cứng cả người lẫn ý. Đứng dậy, vươn vai, đi bộ dưới cây vài lần mỗi ngày. Bạn mệt nhiều nhất khi bị kẹt, không phải khi bận.
+sucben.HOA = Nhật Chủ Hỏa sống theo ngọn: bùng lên rồi tắt. Bạn cần những khoảng tối trong ngày, đúng nghĩa đen, đèn giảm và màn hình tắt. Bạn mệt nhất sau những buổi vui đông người, nên đừng xếp hai buổi liền nhau.
+sucben.THO = Nhật Chủ Thổ khỏe nhờ đều. Ăn đúng giờ, ngủ đúng giờ, đi bộ đúng con đường quen. Lịch xáo trộn làm bạn oải hơn người khác. Bạn mệt nhất khi gánh hộ, và hay nhận ra điều đó muộn vài tuần.
+sucben.KIM = Nhật Chủ Kim cần thở sâu và cần xong việc. Việc dở dang làm bạn căng hơn việc nặng. Tập thứ có đếm, có kỹ thuật thì bạn theo được lâu. Bạn mệt nhất khi phải giả vờ đồng ý suốt một ngày.
+sucben.THUY = Nhật Chủ Thủy cần ngủ, cần yên, và cần chuyển động chậm như bơi hay đi dạo. Đầu bạn làm việc cả khi người nghỉ. Viết ra trước khi ngủ cho nó tạm dừng. Bạn mệt nhất ở những nơi ai cũng nói cùng lúc.
+sucben.VUONG = Vì Nhật Chủ vượng, sức bạn có sẵn và cần chỗ để dùng. Không vận động, sức ấy quay thành bực bội. Chọn thứ làm bạn đổ mồ hôi thật, hai ba lần mỗi tuần. Khi cơ thể có dấu hiệu lạ, đi khám sớm, đừng cậy khỏe.
+sucben.NHUOC = Vì Nhật Chủ nhược, sức bạn giống cái pin nhỏ mà tốt: dùng khéo thì đủ cả ngày. Nghỉ trước khi cạn, đừng đợi cạn mới nghỉ. Vận động nhẹ mà đều hơn là nặng rồi bỏ. Cơ thể có dấu hiệu lạ thì đi khám, đừng tự đoán.
+
+# Quý nhân. Thiên Ất Quý Nhân có hay không, kèm hành Dụng Thần gợi kiểu người.
+quynhan.co = Lá số có Thiên Ất Quý Nhân. Lúc kẹt, bạn hay gặp một người đỡ đúng chỗ, có khi chỉ là một câu chỉ đường. Họ tới dễ hơn khi bạn chịu nói là mình đang kẹt.
+quynhan.khong = Lá số không có Thiên Ất Quý Nhân. Người giúp bạn vẫn có, chỉ là họ ít tự tìm tới. Bạn phải hỏi, và khi hỏi thì phần lớn họ gật.
+quynhan.MOC = Người hay đỡ được bạn mang tính Mộc: thầy cô, người làm giáo dục, người trồng trọt, người trẻ có chí. Họ kiên nhẫn và tin vào chuyện lâu dài. Gặp họ bằng cách đi học một thứ gì đó.
+quynhan.HOA = Người hay đỡ được bạn mang tính Hỏa: người ấm, nói nhiều, làm nghề trước đám đông, biết cổ vũ. Họ kéo bạn ra khỏi nhà. Khi họ rủ đi đâu, gật trước rồi hẵng tính.
+quynhan.THO = Người hay đỡ được bạn mang tính Thổ: chậm, chắc, giữ lời, thường lớn tuổi hơn. Họ không hứa nhiều. Khi cần, họ đã ngồi đó rồi. Giữ liên lạc với họ cả những lúc bạn không cần gì.
+quynhan.KIM = Người hay đỡ được bạn mang tính Kim: thẳng, gọn, giỏi nghề, nói câu khó nghe mà đúng. Lần đầu gặp bạn có thể không thích họ. Cho họ lần thứ hai. Lời chê của họ thường chỉ đúng chỗ cần sửa.
+quynhan.THUY = Người hay đỡ được bạn mang tính Thủy: hiểu rộng, đi nhiều, ít phán xét, hỏi những câu làm bạn nghĩ cả tuần. Hay gặp họ trên đường, trong thư viện, qua bạn của bạn. Mời họ một ly nước và nghe.
+
+# Cách cục của lá số, theo mười cách phổ thông mà engine nhận ra.
+cach.CHINH_TAI = Lá số thuộc cách Chính Tài. Trục của đời bạn là gây dựng: có việc, có sổ, có một chỗ ngày một vững. Bạn được tin vì làm đúng điều đã nói, tháng này qua tháng khác. Cách này đẹp khi sức mình vừa với phần mình gánh. Ôm nhiều hơn sức thì của cải thành thứ phải trông. Mỗi năm một lần, nhìn vào những gì đang giữ và hỏi cái nào còn nuôi mình, cái nào mình đang nuôi nó.
+cach.THIEN_TAI = Lá số thuộc cách Thiên Tài. Trục của đời bạn là trao đổi: người với người, chỗ thừa với chỗ thiếu. Bạn rộng, nhanh, ít giữ giận, và hay ở đúng nơi có chuyện mới. Cách này đẹp khi có một cái neo, có thể là một nghề chính, một người giữ sổ, hay một mái nhà về đúng giờ. Không có neo, bạn quen cả thành phố mà cuối ngày không biết gọi ai.
+cach.CHINH_QUAN = Lá số thuộc cách Chính Quan. Trục của đời bạn là danh dự: làm đúng vai, giữ đúng lời, để người ta gọi tên mình với sự nể. Bạn hợp với nơi có trật tự và thường được đưa lên vì đáng tin. Cách này đẹp khi luật lệ phục vụ điều bạn quý. Khi chỉ còn luật lệ, bạn khô đi. Giữ một khoảng đời không có chức danh nào, ở đó bạn chơi dở cũng không sao.
+cach.CHINH_AN = Lá số thuộc cách Chính Ấn. Trục của đời bạn là hiểu và truyền lại. Bạn cần biết vì sao, cần có thầy, rồi tới lượt mình thành thầy của ai đó. Người ta thấy ở bạn sự tử tế có học. Cách này đẹp khi kiến thức đi ra khỏi trang giấy. Nếu thấy mình đang đọc quyển thứ tư về cùng một chuyện, gấp lại và làm thử ngay tuần này.
+cach.THUONG_QUAN = Lá số thuộc cách Thương Quan. Trục của đời bạn là tài hoa muốn được nhìn thấy. Bạn không chịu nổi cái tầm thường, trước hết là của chính mình. Những gì bạn làm thường mới, sắc, khó quên. Cách này đẹp khi tài năng có khung để đặt vào: một kỷ luật, một người biên tập, một hạn nộp. Khung không làm bạn nhỏ đi. Bức tranh nào treo lên cũng cần khung.
+cach.THAT_SAT = Lá số thuộc cách Thất Sát. Trục của đời bạn là vượt qua. Bạn được gọi tới lúc khó, và phần nào trong bạn thích thế. Bạn có uy, có gan, có sức chịu mà người khác phải học mới có. Cách này đẹp khi sức mạnh ấy có người hoặc có điều để bảo vệ. Khi không có trận nào, đừng tự tạo ra một trận. Học ở yên cũng là một loại can đảm.
+cach.THUC_THAN = Lá số thuộc cách Thực Thần. Trục của đời bạn là làm ra thứ tốt và sống cho ra sống. Bạn khéo, hiền, có gu, biết no và biết chia. Người ta thấy dễ chịu khi ở gần. Cách này đẹp khi sự khéo được rèn tới nơi, đủ để gọi là nghề. Bỏ lửng thì thành tài lẻ, vui mà không đứng được. Chọn một thứ và làm nó một nghìn lần, bạn có đủ kiên nhẫn cho việc đó.
+cach.KIEN_LOC = Lá số thuộc cách Kiến Lộc, nghĩa là bạn sinh đúng tháng khí của mình mạnh. Trục của đời bạn là tự lập. Ít thứ được trao sẵn, và những gì có được đều mang dấu tay bạn. Bạn hợp làm việc của mình hơn trông vào của người. Cách này đẹp khi sức có nơi để tiêu: một nghề nặng, một người cần chăm, một công trình dài. Sức để không lâu ngày thì sinh bướng.
+cach.KINH_DUONG = Lá số thuộc cách Kình Dương, khí của Nhật Chủ mạnh tới mức sắc cạnh. Trục của đời bạn là quyết liệt. Bạn làm tới cùng, yêu tới cùng, và khi bỏ cũng bỏ tới cùng. Lưỡi dao tốt cần cái vỏ tốt: kỷ luật, người bạn dám can, một môn tập nặng. Có vỏ rồi, bạn làm được những việc cần một nhát dứt khoát mà ít ai dám xuống tay.
+cach.THIEN_AN = Lá số thuộc cách Thiên Ấn. Trục của đời bạn là cái nhìn riêng. Bạn học lệch, nghĩ lệch, và chỗ lệch ấy chính là phần quý. Bạn hợp với những nghề ít người hiểu và những câu hỏi ít người hỏi. Cách này đẹp khi vẫn giữ được bữa cơm với người khác. Ở lâu trong thế giới riêng, cửa ra bị kẹt. Mỗi tuần mở nó một lần, cho khỏi rỉ bản lề.
+
+# Điều Hầu: lá số sinh mùa lạnh cần ấm, sinh mùa nóng cần mát.
+dieuhau.HOA = Bạn sinh vào mùa lạnh, nên ngoài chuyện mạnh yếu, lá số còn xin một chút lửa cho ấm. Người sinh mùa này hay tỉnh táo, kín, và nghĩ kỹ trước khi mở lòng. Hơi ấm với bạn có dạng rất cụ thể: nắng sáng, bữa ăn nóng, một người hay cười, một việc làm mình háo hức. Những thứ ấy không phải phần thưởng sau khi xong việc. Có chúng trước, việc mới chạy.
+dieuhau.THUY = Bạn sinh vào mùa nóng, nên ngoài chuyện mạnh yếu, lá số còn xin một chút nước cho dịu. Người sinh mùa này hay nhiệt tình, nhanh, và dễ cạn vào cuối ngày. Sự mát với bạn có dạng rất cụ thể: giấc ngủ đủ, khoảng lặng giữa hai cuộc hẹn, một lần bơi, một người biết nghe. Trước khi quyết chuyện lớn, để nó nguội qua một đêm. Điều còn đúng vào sáng hôm sau thì cứ làm.
+
+# Hỷ Thần: hành đi theo giúp Dụng Thần.
+hy.MOC = Mộc là bạn đồng hành của lá số này. Có Mộc, việc tự có đà lớn: bạn học thêm, gặp người trẻ, bắt đầu một thứ còn non. Khi thấy mình chững, thêm một việc có tính ươm trồng vào tuần, dù chỉ là chỉ bài cho đứa cháu.
+hy.HOA = Hỏa là bạn đồng hành của lá số này. Có Hỏa, người ta nhìn thấy việc bạn làm và bạn thấy vui khi làm. Khi thấy mình mờ đi, ra chỗ sáng: gặp người, kể việc mình đang làm, mặc cái áo màu ấm lâu rồi để trong tủ.
+hy.THO = Thổ là bạn đồng hành của lá số này. Có Thổ, mọi thứ có chỗ đặt xuống. Khi đời xoay nhanh quá, quay về những việc lặp lại: giờ ăn, giờ ngủ, con đường quen, người bạn lâu năm. Chúng tẻ một chút và đỡ bạn rất nhiều.
+hy.KIM = Kim là bạn đồng hành của lá số này. Có Kim, bạn dứt khoát hơn, biết đâu là xong. Khi thấy mọi thứ lằng nhằng, bớt đi một nửa: bớt lựa chọn, bớt cuộc họp, bớt đồ trên bàn. Phần còn lại sẽ tự rõ hình.
+hy.THUY = Thủy là bạn đồng hành của lá số này. Có Thủy, bạn mềm ra và nghĩ được đường vòng. Khi bí, thôi đẩy. Đi dạo, đi ngủ, đi hỏi một người ở ngành khác. Nhiều câu trả lời của bạn tới lúc bạn đang nhìn đi chỗ khác.
+
+# Kỵ Thần: hành mà lá số nên bớt, không phải nên sợ.
+ky.MOC = Mộc là phần nên bớt. Mộc quá tay ở bạn có dạng ôm thêm dự định, mở thêm khóa học, hứa thêm với người ta, cây nào cũng gieo mà không cây nào được tỉa. Trước khi bắt đầu việc mới, kết thúc một việc cũ. Kết thúc cũng gồm cả việc nói thẳng rằng mình sẽ không làm nó nữa.
+ky.HOA = Hỏa là phần nên bớt. Hỏa quá tay ở bạn có dạng vội, nóng, nói trước khi nghĩ, thức khuya vì còn hứng. Lửa ấy không xấu, chỉ là lá số đã đủ. Đặt vài cái phanh nhỏ: không trả lời tin nhắn lúc bực, tắt màn hình trước khi ngủ một tiếng, ít nhận việc gấp của người khác.
+ky.THO = Thổ là phần nên bớt. Thổ quá tay ở bạn có dạng ì: để đó, tính sau, giữ lại phòng khi cần. Đồ đạc, thói quen, cả nỗi buồn cũ cứ chất lên nhau. Mỗi tuần bỏ ra khỏi nhà một món, ra khỏi lịch một việc. Người nhẹ đi thì chân mới muốn bước.
+ky.KIM = Kim là phần nên bớt. Kim quá tay ở bạn có dạng khắt khe: chê mình trước, chê người sau, cắt đứt nhanh hơn cần thiết. Tiêu chuẩn cao vẫn giữ được, chỉ đổi giọng. Thử nói điều được trước điều chưa được. Và chừa cho mỗi người, kể cả bạn, một lần làm hỏng.
+ky.THUY = Thủy là phần nên bớt. Thủy quá tay ở bạn có dạng nghĩ mãi, lo xa, trôi theo tâm trạng, đêm khuya lật lại chuyện cũ. Nghĩ tới lần thứ ba mà chưa ra điều mới thì đứng dậy làm một việc bằng tay. Rửa bát cũng tính. Việc tay kéo đầu óc về lại bờ rất nhanh.
+
+# Địa chi của mỗi Đại Vận, thường đọc là nghiêng về nửa sau của chặng.
+vanchi.TY_KIEN.good = Địa chi của chặng ẩn Tỷ Kiên và thuận với lá số. Càng về sau bạn càng có người cùng phe, và bớt phải xin phép ai để là mình.
+vanchi.TY_KIEN.mid = Địa chi ẩn Tỷ Kiên, không nghiêng hẳn bên nào. Nửa sau chặng, bạn tự lo nhiều hơn, tự quyết nhiều hơn, vui buồn cũng tự mình nếm trước.
+vanchi.TY_KIEN.bad = Địa chi ẩn Tỷ Kiên và hơi nặng cho lá số. Nửa sau dễ có chuyện tranh phần, nên những gì chung đụng thì tách bạch từ nửa đầu.
+vanchi.KIEP_TAI.good = Địa chi ẩn Kiếp Tài và đứng về phía bạn. Nửa sau có thêm gan, thêm người rủ, hợp để làm việc mà trước đó bạn chỉ dám nói.
+vanchi.KIEP_TAI.mid = Địa chi ẩn Kiếp Tài. Nửa sau đời sống đông hơn, tốn hơn, vui hơn. Cái ví cần một người gác cửa, và người đó nên là bạn.
+vanchi.KIEP_TAI.bad = Địa chi ẩn Kiếp Tài, chỗ này nên giữ tay. Nửa sau bớt đứng tên hộ, bớt góp vốn theo cảm tình. Nói không sớm thì tình bạn còn nguyên.
+vanchi.THUC_THAN.good = Địa chi ẩn Thực Thần và rất hợp với lá số. Nửa sau thong thả hơn nửa đầu, tay nghề chín, bữa cơm ngon, có thời giờ cho người mình thương.
+vanchi.THUC_THAN.mid = Địa chi ẩn Thực Thần. Nửa sau nhịp sống chậm lại một chút. Chậm để nếm thì tốt, chậm vì ngại thì nhắc mình đứng dậy.
+vanchi.THUC_THAN.bad = Địa chi ẩn Thực Thần mà lá số lại đang cần giữ sức. Nửa sau bạn dễ cho đi quá phần. Để dành cho mình trước, còn dư hãy chia.
+vanchi.THUONG_QUAN.good = Địa chi ẩn Thương Quan và mở đường cho bạn. Nửa sau hợp để nói bằng giọng của mình, làm thứ mang tên mình, bớt sợ người ta nghĩ gì.
+vanchi.THUONG_QUAN.mid = Địa chi ẩn Thương Quan. Nửa sau bạn khó ngồi yên trong khuôn cũ. Đổi cách làm trước, đổi chỗ làm sau, thường chỉ cần tới bước một.
+vanchi.THUONG_QUAN.bad = Địa chi ẩn Thương Quan và hơi gắt với lá số. Nửa sau giữ lời, giữ giấy tờ, giữ hòa khí với người có quyền ký. Ý hay thì ghi lại, chưa cần nói hết.
+vanchi.THIEN_TAI.good = Địa chi ẩn Thiên Tài và nâng bạn lên. Nửa sau nhiều mối, nhiều dịp, tiền có đường vòng để tới. Gặp dịp tốt thì làm vừa sức, đừng làm hết sức.
+vanchi.THIEN_TAI.mid = Địa chi ẩn Thiên Tài. Nửa sau có dịp hay ghé cửa lẫn với dịp thường. Bạn không cần bắt hết, nhà cũng không đủ chỗ cho hết.
+vanchi.THIEN_TAI.bad = Địa chi ẩn Thiên Tài, chỗ này dễ hao. Nửa sau tiền để ở nơi chán một chút, chậm một chút, và khó rút một chút là vừa.
+vanchi.CHINH_TAI.good = Địa chi ẩn Chính Tài và thuận với lá số. Nửa sau là lúc công sức kết thành thứ sờ được: căn nhà, khoản dành dụm, một nề nếp ấm.
+vanchi.CHINH_TAI.mid = Địa chi ẩn Chính Tài. Nửa sau đều đặn, có làm có ăn. Muốn nó đáng nhớ hơn, thêm vào một chuyến đi hay một người mới quen.
+vanchi.CHINH_TAI.bad = Địa chi ẩn Chính Tài và là phần nặng vai. Nửa sau nhiều khoản phải lo cùng lúc. Nửa đầu chặng bớt được khoản nợ nào thì bớt.
+vanchi.THAT_SAT.good = Địa chi ẩn Thất Sát mà lá số dùng được. Nửa sau có thử thách lớn và bạn đủ sức. Qua rồi, bạn sẽ thôi hỏi mình có làm được không.
+vanchi.THAT_SAT.mid = Địa chi ẩn Thất Sát. Nửa sau có vài đoạn dốc. Đi dốc thì chia chặng ngắn, mang ít đồ, và đừng nhìn đỉnh suốt.
+vanchi.THAT_SAT.bad = Địa chi ẩn Thất Sát và ép vào lá số. Nửa sau cần người đỡ, cần lịch thưa, cần nói sớm khi thấy nặng. Đi khám định kỳ như một thói quen tốt.
+vanchi.CHINH_QUAN.good = Địa chi ẩn Chính Quan và hợp với bạn. Nửa sau có chỗ đứng được người khác công nhận, trong nghề hay trong nhà. Bạn đã làm đủ để nhận nó.
+vanchi.CHINH_QUAN.mid = Địa chi ẩn Chính Quan. Nửa sau thêm trách nhiệm, thêm người trông vào. Nhận từng phần, và xin quyền đi kèm từng phần.
+vanchi.CHINH_QUAN.bad = Địa chi ẩn Chính Quan, chỗ này hơi bó. Nửa sau nhiều quy định và kỳ vọng. Làm đủ phần phải làm, phần còn lại để dành cho đời riêng.
+vanchi.CHINH_AN.good = Địa chi ẩn Chính Ấn và nuôi lá số. Nửa sau có người đỡ, có chỗ yên, có thời giờ học. Hợp để vá lại những gì nửa đầu làm sờn.
+vanchi.CHINH_AN.mid = Địa chi ẩn Chính Ấn. Nửa sau dịu hơn, và cũng dễ thành quen tay. Mỗi năm đặt một điều mới để học bằng cách làm.
+vanchi.CHINH_AN.bad = Địa chi ẩn Chính Ấn mà lá số đã đủ được chở che. Nửa sau dễ chậm bước vì êm. Tự đặt hạn cho những việc không ai giục.
+vanchi.THIEN_AN.good = Địa chi ẩn Thiên Ấn và soi sáng cho bạn. Nửa sau hợp để đi sâu, chuyển sang việc ít người làm, tin vào điều mình thấy.
+vanchi.THIEN_AN.mid = Địa chi ẩn Thiên Ấn. Nửa sau bạn cần nhiều khoảng riêng hơn. Báo cho người nhà biết, để sự yên lặng không bị hiểu thành giận.
+vanchi.THIEN_AN.bad = Địa chi ẩn Thiên Ấn, chỗ này dễ nghĩ quẩn. Nửa sau giữ vài cuộc hẹn đều đặn với người vui tính, và một việc phải ra khỏi nhà mới làm được.

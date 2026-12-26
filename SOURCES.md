@@ -40,7 +40,9 @@ Code lịch được viết độc lập. Hai bản cài đặt cộng đồng c
 | Lục Xung làm yếu chi | Trừ 1/3 độ của hai chi xung | Dự án ước lượng | [DayMasterStrengthResolver.java](destiny-engine-bazi/src/main/java/io/destinyos/engines/bazi/DayMasterStrengthResolver.java) |
 | Báo "gần ranh giới vượng/nhược" | Khi cách ngưỡng 40% không quá 3 điểm | Dự án tự đặt biên độ, không có nguồn. Chỉ thêm một lời nhắc, không đổi kết quả | [BaziReadingWriter.java](destiny-engine-bazi/src/main/java/io/destinyos/engines/bazi/BaziReadingWriter.java) |
 | Lưu Niên, mười hai tháng, sáu thần sát | Quy tắc phổ biến | Dự án chọn theo cách dùng chung, không trích dẫn từng mục | [BaziOutlook.java](destiny-engine-bazi/src/main/java/io/destinyos/engines/bazi/BaziOutlook.java) |
-| Lời luận, câu chốt | | Dự án tự soạn, có dùng AI | [bazi.txt](destiny-engine-bazi/src/main/resources/content/bazi.txt) |
+| Lời luận, câu chốt | | Dự án tự soạn, có dùng AI | [bazi.txt](destiny-engine-bazi/src/main/resources/content/bazi.txt), [bazi-tru.txt](destiny-engine-bazi/src/main/resources/content/bazi-tru.txt), [bazi-van.txt](destiny-engine-bazi/src/main/resources/content/bazi-van.txt), [bazi-doi.txt](destiny-engine-bazi/src/main/resources/content/bazi-doi.txt) |
+| Trụ năm, tháng, giờ ứng với tuổi nhỏ, quãng trẻ, quãng sau; Tài chỉ cha, Ấn chỉ mẹ; địa chi nghiêng về nửa sau của Đại Vận | Quy ước phổ biến | Dự án chọn theo cách dùng chung, không trích dẫn từng mục | [BaziReadingWriter.java](destiny-engine-bazi/src/main/java/io/destinyos/engines/bazi/BaziReadingWriter.java) |
+| Thập Thần "có nhiều" | Từ ba lần trở lên, đếm can lộ và tàng can | Dự án tự đặt ngưỡng, không có nguồn. Chỉ chọn lời luận, không đổi kết quả | [BaziReadingWriter.java](destiny-engine-bazi/src/main/java/io/destinyos/engines/bazi/BaziReadingWriter.java) |
 
 Khi so với 10 lá số mẫu ở chương 23 của sách, phần Dụng Thần khớp 6 và lệch 4. Lý do của từng ca nằm trong [BaziDungThanResolverGoldenTest.java](destiny-engine-bazi/src/test/java/io/destinyos/engines/bazi/BaziDungThanResolverGoldenTest.java).
 

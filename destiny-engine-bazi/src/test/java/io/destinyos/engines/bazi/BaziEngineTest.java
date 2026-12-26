@@ -144,6 +144,103 @@ class BaziEngineTest {
         }
 
         @Test
+        @DisplayName("The volume's own passages: every one the writer can ask for, and none it cannot")
+        void volumeContentIsExact() {
+            var want = new java.util.HashSet<String>();
+            var leans = List.of("good", "mid", "bad");
+            for (TenGod g : TenGod.values()) {
+                for (String p : List.of("YEAR", "MONTH", "HOUR")) {
+                    want.add("tru." + p + "." + g);
+                    want.add("chi." + p + "." + g);
+                }
+                List.of("many", "some", "none").forEach(l -> want.add("dem." + g + "." + l));
+                for (String lean : leans) {
+                    want.add("thangsau." + g + "." + lean);
+                    want.add("vanchi." + g + "." + lean);
+                    for (String area : List.of("career", "finance", "relationship")) {
+                        want.add("van." + g + "." + lean + "." + area);
+                        want.add("nam." + g + "." + lean + "." + area);
+                    }
+                }
+            }
+            for (int i = 0; i < 60; i++) {
+                want.add("ngay." + HeavenlyStem.values()[i % 10] + "_"
+                        + io.destinyos.calendar.EarthlyBranch.values()[i % 12]);
+            }
+            for (String pair : List.of("YEAR_MONTH", "YEAR_DAY", "YEAR_HOUR", "MONTH_DAY", "MONTH_HOUR", "DAY_HOUR")) {
+                want.add("gap.xung." + pair);
+                want.add("gap.hop." + pair);
+            }
+            for (String e : List.of("KIM", "MOC", "THUY", "HOA", "THO")) {
+                want.addAll(List.of("hanh." + e + ".mid", "hy." + e, "ky." + e, "nhacua." + e, "sucben." + e, "quynhan." + e));
+            }
+            for (String g : List.of("TY", "THUC", "TAI", "QUAN", "AN")) {
+                want.addAll(List.of("concai." + g, "hoc." + g, "dixa." + g));
+            }
+            for (String l : List.of("many", "some", "none")) {
+                want.addAll(List.of("chame.TAI." + l, "chame.AN." + l, "hoc.AN." + l,
+                        "anhem." + l + ".VUONG", "anhem." + l + ".NHUOC"));
+            }
+            for (var p : BaziDungThanResolver.Pattern.values()) {
+                want.add("cach." + p);
+            }
+            want.addAll(List.of("dieuhau.HOA", "dieuhau.THUY", "sucben.VUONG", "sucben.NHUOC", "dixa.co", "dixa.khong", "quynhan.co", "quynhan.khong"));
+            assertThat(BaziReadingWriter.CONTENT.keys().stream().filter(k -> k.matches(
+                    "(tru|chi|dem|ngay|gap|hanh|van|nam|thangsau|chame|anhem|concai|hoc|nhacua|dixa|sucben|quynhan|cach|dieuhau|hy|ky|vanchi)\\..*")))
+                    .containsExactlyInAnyOrderElementsOf(want);
+        }
+
+        @Test
+        @DisplayName("200 volumes: long enough, every section says why, no passage twice, and two people share little")
+        void volumesAreFullAndDistinct() {
+            var random = new java.util.Random(11);
+            List<java.util.Set<String>> books = new java.util.ArrayList<>();
+            var words = new java.util.IntSummaryStatistics();
+            for (int i = 0; i < 200; i++) {
+                LocalDateTime birth = LocalDateTime.of(1950, 1, 1, 0, 0).plusMinutes(random.nextInt(55 * 365 * 24 * 60));
+                var chart = engine.calculate(new BaziInput(instant(birth), VietnameseRegion.SOUTH, null,
+                        BirthTimePrecision.EXACT, i % 2 == 0 ? io.destinyos.core.context.Gender.MALE
+                                : io.destinyos.core.context.Gender.FEMALE), context()).data();
+                var fact = BaziReadingWriter.write(chart, 1).fact();
+                List<String> passages = new java.util.ArrayList<>();
+                List<String> months = new java.util.ArrayList<>();
+                for (var s : maps(fact.get("sections"))) {
+                    assertThat((String) s.get("because")).isNotBlank();
+                    passages.addAll(List.of(((String) s.get("text")).split("\n\n")));
+                }
+                for (var t : maps(fact.get("timelines"))) {
+                    for (var p : maps(t.get("periods"))) {
+                        // The one-line month texts repeat by design: twelve months, ten gods.
+                        (((String) t.get("title")).startsWith("Mười hai") ? months : passages)
+                                .addAll(List.of(((String) p.get("text")).split("\n\n")));
+                        if (p.get("deep") != null) {
+                            passages.addAll(List.of(((String) p.get("deep")).split("\n\n")));
+                        }
+                    }
+                }
+                passages.removeIf(String::isBlank);
+                assertThat(passages).doesNotHaveDuplicates();
+                words.accept(java.util.stream.Stream.concat(passages.stream(), months.stream())
+                        .mapToInt(t -> t.split("\\s+").length).sum());
+                books.add(new java.util.HashSet<>(passages));
+            }
+            double shared = 0;
+            for (int i = 0; i < 200; i += 2) {
+                var both = new java.util.HashSet<>(books.get(i));
+                both.retainAll(books.get(i + 1));
+                shared += (double) both.size() / books.get(i).size() / 100;
+            }
+            System.out.printf("Bát Tự volume: %s, shared between two charts %.2f%n", words, shared);
+            assertThat(words.getMin()).isGreaterThan(5500);
+            assertThat(shared).isLessThan(0.4);
+        }
+
+        @SuppressWarnings("unchecked")
+        private static List<java.util.Map<String, Object>> maps(Object list) {
+            return (List<java.util.Map<String, Object>>) list;
+        }
+
+        @Test
         @DisplayName("The element tally stays three separate integer counts with no total")
         void elementTallyIsNotAStrengthScore() {
             BaziChart chart = run(LocalDateTime.of(1984, 2, 5, 12, 0)).data();

@@ -77,9 +77,9 @@ export function DuongVan({ title, periods }: Pick<BookTimeline, "title" | "perio
         </div>
       </div>
       <p className="text-right text-xs text-slate-600">
-        {!periods[0].label.startsWith("Tháng") &&
+        {periods[0].label.includes(" đến ") &&
           `Số bên dưới là ${periods[0].label.includes("tuổi") ? "tuổi âm" : /^\d{4}/.test(periods[0].label) ? "năm" : "ngày"} bắt đầu mỗi chặng. `}
-        {periods.some((p) => p.current) && "Chấm có viền là chặng bạn đang ở."}
+        {periods.some((p) => p.current) && "Chấm có viền là chỗ bạn đang ở."}
       </p>
     </figure>
   );

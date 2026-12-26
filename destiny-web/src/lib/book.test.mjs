@@ -8,15 +8,15 @@ const readings = result.evidence.filter((e) => e.ruleId.endsWith("_READING"));
 const book = buildBook(result.evidence);
 const chapters = book.flatMap((p) => p.chapters);
 
-test("every section and period is bound exactly once", () => {
+test("every section is bound exactly once, except what only a volume prints", () => {
   const texts = (sections) => sections.map((s) => `${s.engine}|${s.title}|${s.text}`).sort();
   assert.deepEqual(
     texts(chapters.flatMap((c) => c.sections)),
-    texts(readings.flatMap((e) => e.fact.sections.map((s) => ({ ...s, engine: e.engine })))),
+    texts(readings.flatMap((e) => e.fact.sections.filter((s) => !s.deep).map((s) => ({ ...s, engine: e.engine })))),
   );
   assert.deepEqual(
     chapters.filter((c) => c.topic !== "DUONG_VAN").flatMap((c) => c.timelines.map((t) => t.title)).sort(),
-    readings.flatMap((e) => e.fact.timelines.map((t) => t.title)).sort(),
+    readings.flatMap((e) => e.fact.timelines.filter((t) => t.periods.some((p) => p.text)).map((t) => t.title)).sort(),
   );
 });
 
@@ -50,6 +50,9 @@ test("every system in the sample has a volume, and only its own words are in it"
     const own = volume(reading.engine);
     assert.deepEqual(own.flatMap((c) => c.sections.map((s) => s.text)).sort(), reading.fact.sections.map((s) => s.text).sort());
     assert.equal(own.flatMap((c) => c.timelines).length, reading.fact.timelines.length);
+    const written = reading.fact.timelines.flatMap((t) => t.periods.flatMap((p) => [p.text, p.deep])).filter(Boolean);
+    const printed = own.flatMap((c) => c.timelines.flatMap((t) => t.periods.map((p) => p.text))).join("\n\n");
+    for (const text of written) assert.ok(printed.includes(text));
     assert.deepEqual(own.map((c) => c.number), own.map((_, i) => i + 1));
     assert.equal(own.some((c) => c.topic === "KHAC"), false);
     assert.ok(wordCount(buildVolume(result.evidence, reading.engine)) > 100);

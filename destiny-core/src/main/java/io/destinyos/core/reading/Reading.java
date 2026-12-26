@@ -19,10 +19,14 @@ import java.util.UUID;
  * follows), {@code sections} ({@code title}/{@code dimension}/{@code text},
  * paragraphs separated by a blank line, plus {@code topic}, the matter of life
  * the section belongs to so that a reader can bind every system into one book,
- * and an optional one-line {@code close}), {@code meaning} keyed by lower-case
+ * an optional one-line {@code close}, an optional {@code because} naming the
+ * chart facts it rests on, and {@code deep} when it is only for this system's
+ * own volume), {@code meaning} keyed by lower-case
  * dimension, the convention the narrative layer already reads, and
  * {@code timelines}: stretches of time under a group heading, each with a
- * {@code label}, {@code title}, {@code current}, {@code lean} (1, 0, -1) and text.
+ * {@code label}, {@code title}, {@code current}, {@code lean} (1, 0, -1), text, and optionally {@code deep}: more text for the
+ * volume only. A paragraph of {@code deep} may open with a short label on a line
+ * of its own.
  */
 public final class Reading {
 
@@ -58,6 +62,24 @@ public final class Reading {
         return section(topic, sectionTitle, dimension, java.util.Arrays.asList(paragraphs));
     }
 
+    /** Adds a section that only this system's own volume prints. */
+    public Reading deep(String topic, String sectionTitle, Dimension dimension, String because,
+                        List<String> paragraphs) {
+        int before = sections.size();
+        section(topic, sectionTitle, dimension, paragraphs);
+        if (sections.size() > before) {
+            sections.get(before).put("deep", true);
+            because(because);
+        }
+        return this;
+    }
+
+    /** Names the chart facts the section just added rests on. */
+    public Reading because(String facts) {
+        sections.get(sections.size() - 1).put("because", facts);
+        return this;
+    }
+
     /** Gives the section just added its closing line. */
     public Reading close(String line) {
         sections.get(sections.size() - 1).put("close", line);
@@ -67,12 +89,21 @@ public final class Reading {
     /** Adds one stretch of time to the timeline headed {@code group}, in the order called. */
     public Reading period(String group, String label, String title, boolean current, int lean,
                           List<String> paragraphs) {
+        return period(group, label, title, current, lean, paragraphs, List.of());
+    }
+
+    /** As above; {@code deep} is what only the system's own volume prints. */
+    public Reading period(String group, String label, String title, boolean current, int lean,
+                          List<String> paragraphs, List<String> deep) {
         Map<String, Object> period = new LinkedHashMap<>();
         period.put("label", label);
         period.put("title", title);
         period.put("current", current);
         period.put("lean", Integer.signum(lean));
         period.put("text", String.join("\n\n", paragraphs));
+        if (!deep.isEmpty()) {
+            period.put("deep", String.join("\n\n", deep));
+        }
         timelines.computeIfAbsent(group, g -> new ArrayList<>()).add(period);
         return this;
     }

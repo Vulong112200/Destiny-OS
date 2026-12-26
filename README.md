@@ -492,7 +492,7 @@ trước khi backend kịp trả lời. Phía web, lệnh gọi narrative có `A
 riêng và trang kết quả export `maxDuration`.
 
 
-Bộ test hiện tại — 773 test, đều qua (một test xuất bài mẫu chỉ chạy khi có `-Dbai-mau`):
+Bộ test hiện tại — 775 test, đều qua (một test xuất bài mẫu chỉ chạy khi có `-Dbai-mau`):
 
 - **bất biến miền** — trạng thái trung thực, tách `NOT_APPLICABLE` khỏi `NEUTRAL`, bảo toàn tính bất định
 - **harness thực thi** — timeout, cô lập ngoại lệ, giới hạn đồng thời, thất bại một phần

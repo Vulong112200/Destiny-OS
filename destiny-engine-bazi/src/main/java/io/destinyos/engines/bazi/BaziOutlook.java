@@ -26,18 +26,20 @@ import java.util.Map;
  *
  * @param decades every Đại Vận of the chart in order; empty without a gender
  * @param months  the twelve solar-term months of {@code year}, Dần first
+ * @param years   the ten calendar years starting with {@code year}
  * @param stars Thần Sát found in the chart; Kình Dương follows the common
  *              table (Ất at Thìn), Đào Hoa/Dịch Mã/Hoa Cái are read from both
  *              the year and the day branch
  */
 public record BaziOutlook(TenGod leadingGod, TenGod spouseGod, List<ShenSha> stars,
-                          Period luck, Period year, List<Period> decades, List<Period> months) {
+                          Period luck, Period year, List<Period> decades, List<Period> months,
+                          List<Period> years) {
 
     public enum ShenSha { THIEN_AT, DAO_HOA, DICH_MA, VAN_XUONG, HOA_CAI, KINH_DUONG }
 
-    /** One luck decade or one calendar year. {@code clashes}/{@code combines} are natal pillars. */
+    /** One luck decade or one calendar year. {@code branchGod} is the branch's principal hidden stem. {@code clashes}/{@code combines} are natal pillars. */
     public record Period(HeavenlyStem stem, EarthlyBranch branch, int fromYear, int toYear,
-                         TenGod god, int lean, List<PillarPosition> clashes,
+                         TenGod god, int lean, TenGod branchGod, int branchLean, List<PillarPosition> clashes,
                          List<PillarPosition> combines) {
     }
 
@@ -51,6 +53,7 @@ public record BaziOutlook(TenGod leadingGod, TenGod spouseGod, List<ShenSha> sta
             return period(p.stem(), p.branch(), from, from + LuckCycles.YEARS_PER_PERIOD - 1, pillars, dungThan);
         }).toList();
         List<Period> months = new ArrayList<>();
+        List<Period> years = new ArrayList<>();
         if (today != null) {
             if (cycles != null) {
                 long started = cycles.pillars().stream().filter(p -> !p.startDate().isAfter(today)).count();
@@ -59,8 +62,11 @@ public record BaziOutlook(TenGod leadingGod, TenGod spouseGod, List<ShenSha> sta
             LocalDateTime noon = today.atTime(12, 0);
             int baziYear = BaziPillarResolver.baziYear(today,
                     BaziPillarResolver.solarMonthIndex(JulianDay.fromLocalDateTime(noon, 7.0)));
-            CanChiPillar pillar = BaziPillarResolver.yearPillar(baziYear);
-            year = period(pillar.stem(), pillar.branch(), baziYear, baziYear, pillars, dungThan);
+            for (int y = baziYear; y < baziYear + 10; y++) {
+                CanChiPillar pillar = BaziPillarResolver.yearPillar(y);
+                years.add(period(pillar.stem(), pillar.branch(), y, y, pillars, dungThan));
+            }
+            year = years.get(0);
             for (int i = 1; i <= 12; i++) {
                 CanChiPillar month = BaziPillarResolver.monthPillar(baziYear, i);
                 months.add(period(month.stem(), month.branch(), baziYear, baziYear, pillars, dungThan));
@@ -68,7 +74,7 @@ public record BaziOutlook(TenGod leadingGod, TenGod spouseGod, List<ShenSha> sta
         }
         return new BaziOutlook(leadingGod(pillars),
                 TenGods.of(day.stem(), HiddenStems.of(day.branch()).principal()),
-                stars(pillars), luck, year, decades, List.copyOf(months));
+                stars(pillars), luck, year, decades, List.copyOf(months), List.copyOf(years));
     }
 
     private static Period period(HeavenlyStem stem, EarthlyBranch branch, int from, int to,
@@ -87,6 +93,8 @@ public record BaziOutlook(TenGod leadingGod, TenGod spouseGod, List<ShenSha> sta
         int lean = Integer.signum(
                 2 * leaning(branch.element(), dungThan) + leaning(stem.element(), dungThan));
         return new Period(stem, branch, from, to, TenGods.of(pillars.get(2).stem(), stem), lean,
+                TenGods.of(pillars.get(2).stem(), HiddenStems.of(branch).principal()),
+                Integer.signum(leaning(branch.element(), dungThan)),
                 List.copyOf(clashes), List.copyOf(combines));
     }
 

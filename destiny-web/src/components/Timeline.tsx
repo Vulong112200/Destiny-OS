@@ -20,6 +20,17 @@ function leanOf(lean: number): { word: string; tone: string } {
   return { word: "bình bình", tone: "text-slate-600" };
 }
 
+/** A first line of its own is a label, such as "Nghề" or "Tiền". */
+function Paragraph({ text }: { text: string }) {
+  const [label, body] = text.includes("\n") ? text.split("\n", 2) : [null, text];
+  return (
+    <p>
+      {label && <strong className="block font-sans text-sm font-semibold text-indigo-700">{label}</strong>}
+      {body}
+    </p>
+  );
+}
+
 /** A run of periods, one readable at a time; on paper all of them are printed. */
 export function Timeline({ title, periods, level = 3 }: TimelineData & { level?: 3 | 4 }) {
   const Title = `h${level}` as const;
@@ -58,7 +69,7 @@ export function Timeline({ title, periods, level = 3 }: TimelineData & { level?:
             </Period>
             <div className="mt-1 max-w-prose space-y-3 font-doc text-lg leading-relaxed text-slate-800">
               {p.text.split("\n\n").map((paragraph, j) => (
-                <p key={j}>{paragraph}</p>
+                <Paragraph key={j} text={paragraph} />
               ))}
             </div>
           </div>

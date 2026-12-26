@@ -16,12 +16,16 @@ export interface BookSection {
   /** Paragraphs separated by a blank line. */
   text: string;
   close?: string;
+  /** The chart facts this rests on. */
+  because?: string;
+  /** Printed only in this system's own volume. */
+  deep?: boolean;
 }
 
 export interface BookTimeline {
   engine: string;
   title: string;
-  periods: { label: string; title: string; current: boolean; lean: number; text: string }[];
+  periods: { label: string; title: string; current: boolean; lean: number; text: string; deep?: string }[];
 }
 
 export interface Chapter {
@@ -122,6 +126,7 @@ const PLAN: { numeral: string; title: string; blurb: string; chapters: ChapterPl
       { topic: "DAI_VAN", title: "Mười năm một chặng, theo Bát Tự", timeline: "Đại Vận" },
       { topic: "DINH_CAO", title: "Đỉnh cao bạn đang đi qua" },
       { topic: "NAM_NAY", title: "Năm nay" },
+      { topic: "MUOI_NAM", title: "Mười năm tới", timeline: "Mười năm tới" },
       { topic: "THANG", title: "Mười hai tháng", timeline: "Mười hai tháng" },
     ],
   },
@@ -181,8 +186,25 @@ function sectionsOf(e: EvidenceDto): BookSection[] {
   return ((e.fact.sections ?? []) as Omit<BookSection, "engine">[]).map((s) => ({ ...s, engine: e.engine }));
 }
 
+type Periods = BookTimeline["periods"];
+
+/** Without what only a volume prints; a timeline that is all depth goes away. */
+export function briefTimelines<T extends { periods: Periods }>(timelines: T[]): T[] {
+  return timelines
+    .map((t) => ({ ...t, periods: t.periods.filter((p) => p.text !== "") }))
+    .filter((t) => t.periods.length > 0);
+}
+
 function timelinesOf(e: EvidenceDto): BookTimeline[] {
   return ((e.fact.timelines ?? []) as Omit<BookTimeline, "engine">[]).map((t) => ({ ...t, engine: e.engine }));
+}
+
+/** With the depth joined on. */
+function fullTimelinesOf(e: EvidenceDto): BookTimeline[] {
+  return timelinesOf(e).map((t) => ({
+    ...t,
+    periods: t.periods.map((p) => ({ ...p, text: [p.text, p.deep].filter(Boolean).join("\n\n") })),
+  }));
 }
 
 function chapterOf(t: BookTimeline): string {
@@ -194,8 +216,8 @@ export function buildBook(evidence: EvidenceDto[]): BookPart[] | null {
   const readings = evidence
     .filter((e) => e.ruleId.endsWith("_READING"))
     .sort((a, b) => engineRank(a.engine) - engineRank(b.engine));
-  const sections = readings.flatMap(sectionsOf);
-  const timelines = readings.flatMap(timelinesOf);
+  const sections = readings.flatMap(sectionsOf).filter((s) => !s.deep);
+  const timelines = briefTimelines(readings.flatMap(timelinesOf));
   if (!sections.some((s) => s.topic)) return null;
 
   const known = new Set(CHAPTER_PLANS.map((c) => c.topic));
@@ -271,21 +293,35 @@ export const VOLUMES: Record<string, VolumePlan> = {
         topics: ["CHAN_DUNG", "MUA_SINH", "SUC_LUC", "NOI_BAT", "GOC_KHUAT"],
       },
       {
-        title: "Điều lá số cần",
-        blurb: "Hành giúp bạn cân lại, và cách mang nó vào ngày thường.",
-        topics: ["CAN_GI", "MAU_HUONG", "NEN_LAM"],
+        title: "Bốn trụ",
+        blurb: "Năm, tháng, ngày, giờ: mỗi trụ giữ một quãng đời.",
+        topics: ["NHAT_TRU", "TRU_NAM", "TRU_THANG", "TRU_GIO", "GAP_NHAU"],
+      },
+      {
+        title: "Điều lá số có và cần",
+        blurb: "Thập Thần nào nhiều, nào vắng, và hành giúp bạn cân lại.",
+        topics: ["CACH_CUC", "MUOI_THAN", "HANH_VUA", "CAN_GI", "DIEU_HAU", "HY_THAN", "KY_THAN", "MAU_HUONG", "NEN_LAM"],
       },
       {
         title: "Nghề và tiền",
         blurb: "Bạn làm việc thế nào, tiền tới và đi ra sao.",
-        topics: ["NGHE", "CACH_LAM", "SAI_CHO", "TIEN_VAO", "TIEN_RA"],
+        topics: ["NGHE", "CACH_LAM", "SAI_CHO", "HOC_HANH", "TIEN_VAO", "TIEN_RA"],
       },
       {
         title: "Người bên cạnh",
-        blurb: "Chi ngày là chỗ của người bạn đời.",
-        topics: ["BAN_DOI", "CACH_YEU", "XUNG_DOT", "NGUOI_NEN_GAN"],
+        blurb: "Từ người bạn đời tới cha mẹ, con cái và người đỡ đường.",
+        topics: ["BAN_DOI", "CACH_YEU", "XUNG_DOT", "NGUOI_NEN_GAN", "CHA_ME", "ANH_CHI_EM", "CON_CAI", "QUY_NHAN"],
       },
-      { title: "Đường vận", blurb: "Mười năm, một năm, rồi từng tháng.", topics: ["DAI_VAN", "NAM_NAY", "THANG"] },
+      {
+        title: "Chốn ở và sức bền",
+        blurb: "Nơi bạn về, nơi bạn đi, và nhịp sống giữ bạn đi được lâu.",
+        topics: ["NHA_CUA", "DI_XA", "SUC_BEN"],
+      },
+      {
+        title: "Đường vận",
+        blurb: "Mười năm một chặng, từng năm, rồi từng tháng.",
+        topics: ["DAI_VAN", "NAM_NAY", "MUOI_NAM", "THANG"],
+      },
     ],
   },
   NUMEROLOGY_PYTHAGOREAN: {
@@ -394,7 +430,7 @@ export function buildVolume(evidence: EvidenceDto[], engine: string): BookPart[]
   const sections = readings.flatMap(sectionsOf);
   const chapters: Draft[] = [
     ...(engine === "TAROT" ? tarotChapters(own, sections) : sections.map(chapterFrom)),
-    ...readings.flatMap(timelinesOf).map((t) => ({ topic: chapterOf(t), title: t.title, sections: [], timelines: [t] })),
+    ...readings.flatMap(fullTimelinesOf).map((t) => ({ topic: chapterOf(t), title: t.title, sections: [], timelines: [t] })),
   ];
 
   const plans = VOLUMES[engine].parts;
@@ -408,7 +444,7 @@ export function buildVolume(evidence: EvidenceDto[], engine: string): BookPart[]
     .filter((p) => p.own.length > 0)
     .map((p, i) => ({
       id: `phan-${i + 1}`,
-      numeral: ["I", "II", "III", "IV", "V", "VI"][i],
+      numeral: ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"][i],
       title: p.title,
       blurb: p.blurb,
       chapters: p.own.map((c) => ({ ...c, number: (number += 1) })),

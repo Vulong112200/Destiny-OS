@@ -250,14 +250,14 @@ shensha.VAN_XUONG = Văn Xương là ngôi sao của chữ nghĩa. Bạn học v
 shensha.HOA_CAI = Hoa Cái như chiếc lọng che riêng cho một người. Bạn có khiếu nghệ thuật, thích triết lý, tâm linh, giữa tiệc đông vẫn thấy mình đứng ngoài. Sự một mình ấy nuôi được tài năng nếu bạn dùng nó để làm ra thứ gì. Đừng ở đó lâu đến mức quên nghe điện thoại.
 shensha.KINH_DUONG = Trong lá số có một lưỡi dao sắc tên Kình Dương. Nó cho bạn sự quyết liệt, chịu đau giỏi, việc ai cũng ngán bạn vẫn xông vào. Dao tốt thì cần vỏ: lúc nóng giận, lời bạn cắt sâu hơn bạn định. Thể thao, tay nghề, những việc khó là chỗ nó có ích.
 # Năm nay xung hợp với các trụ
-yearxung.YEAR = Năm nay xung với trụ năm, tức phần gốc gác. Chuyện họ hàng, quê nhà, đất cát cũ có thể bị xới lên, và bạn phải về nhiều hơn dự tính. Ồn thì có ồn. Vài điều cả nhà tránh nói nhiều năm nay được nói ra cho xong.
+yearxung.YEAR = Năm nay xung với trụ năm, tức phần gốc gác. Chuyện họ hàng, quê nhà, đất cát cũ có thể bị xới lên, và bạn phải về nhiều hơn dự tính. Ồn thì có ồn. Vài điều cả nhà tránh nói bấy lâu được nói ra cho xong.
 yearxung.MONTH = Chi của năm chạm vào trụ tháng, nói về công việc và cha mẹ. Đổi sếp, đổi chỗ ngồi, đổi vai trò đều dễ gặp. Trong nhà, bạn và cha mẹ dễ lệch ý về một quyết định. Cập nhật hồ sơ, giữ quỹ dự phòng, rồi bình tĩnh chuyển.
 yearxung.DAY = Xung vào trụ ngày là xung ngay chỗ bạn đứng, chung với nửa kia. Năm này bạn hay thấy bứt rứt, muốn đổi nhà, đổi tóc, đổi cách sống chung. Có chuyện cần nói thì nên nói sớm. Nhiều cặp qua năm như thế lại hiểu nhau hơn.
 yearxung.HOUR = Trụ giờ bị xung, những dự định về sau của bạn có thể phải vẽ lại. Con cái, nếu có, cũng nhiều thay đổi và cần bạn nghe hơn là dạy. Kế hoạch năm năm cứ viết bằng bút chì. Cái gì bị dời, đa phần vẫn còn.
 yearhop.YEAR = Trụ năm được hợp, gốc rễ ấm lên. Họ hàng xa liên lạc lại, có dịp về quê, có người lớn trong nhà đứng ra giúp một việc bạn đang vướng. Năm tốt để sửa nhà cũ, chụp tấm ảnh cả nhà, hỏi ông bà những chuyện chưa kịp hỏi.
 yearhop.MONTH = Công việc năm nay có người bắt tay. Trụ tháng gặp hợp nên đồng nghiệp dễ thuận, sếp dễ nghe, và cha mẹ cũng bớt lo về đường bạn chọn. Nếu đang muốn xin một dự án hay làm hòa với ai trong nhà, đây là lúc dễ mở lời.
 yearhop.DAY = Năm hợp với trụ ngày thì lòng người mềm ra. Còn một mình, bạn dễ gặp ai đó hợp chuyện đến quên giờ. Có đôi rồi, hai người gần lại, bàn được chuyện chung. Chỉ để ý một điều: vui quá dễ gật bừa, việc riêng nhớ chừa chỗ.
-yearhop.HOUR = Chuyện về sau bắt đầu có hình. Trụ giờ được hợp nên ý tưởng ấp ủ lâu gặp người chịu làm cùng, còn với con cháu thì dễ thân. Chọn một dự định bạn hay kể mà chưa làm, viết ra bước đầu tiên, làm trong tháng này.
+yearhop.HOUR = Chuyện về sau bắt đầu có hình. Trụ giờ được hợp nên ý tưởng ấp ủ lâu gặp người chịu làm cùng, còn với con cháu thì dễ thân. Chọn một dự định bạn hay kể mà chưa làm, viết ra bước đầu tiên, rồi làm luôn bước ấy.
 # Gần ranh giới vượng nhược
 strength.near = Nhật Chủ của bạn nằm sát ranh giới giữa vượng và nhược, nên lá số này nhạy với giờ sinh: lệch một canh giờ có thể đổi kết luận. Nếu bạn nhớ giờ sinh không chắc, hãy đọc phần Dụng Thần như một gợi ý, và lấy những năm đã qua mà bạn thấy thuận để đối chiếu.
 # Chi của vận xung hoặc hợp với trụ trong lá số

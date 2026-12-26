@@ -1,4 +1,4 @@
-import { engineRank } from "@/lib/book";
+import { briefTimelines, engineRank } from "@/lib/book";
 import { topicDimensions } from "@/lib/reading";
 import { asSupportedScenario, tarotMeaningKeyFor } from "@/lib/scenarioMeta";
 import { tarotCardNameVi, tarotPositionLabelVi } from "@/lib/tarotCards";
@@ -12,15 +12,17 @@ interface Section {
   text: string;
   /** One closing line; absent on results stored before it was written. */
   close?: string;
+  /** Printed only in the system's own volume. */
+  deep?: boolean;
 }
 
 function sectionsOf(evidence: EvidenceDto): Section[] {
-  return Array.isArray(evidence.fact.sections) ? (evidence.fact.sections as Section[]) : [];
+  return Array.isArray(evidence.fact.sections) ? (evidence.fact.sections as Section[]).filter((s) => !s.deep) : [];
 }
 
 /** Absent on results stored before periods were written. */
 function timelinesOf(evidence: EvidenceDto): TimelineData[] {
-  return Array.isArray(evidence.fact.timelines) ? (evidence.fact.timelines as TimelineData[]) : [];
+  return Array.isArray(evidence.fact.timelines) ? briefTimelines(evidence.fact.timelines as TimelineData[]) : [];
 }
 
 /** Every engine that writes a reading stores it as one evidence row named `<ENGINE>_READING`. */
