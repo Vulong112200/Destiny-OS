@@ -32,8 +32,8 @@ import java.util.Set;
  * <p>{@code COMPATIBILITY} stays {@link ScenarioDefinition#policyDefined()}
  * {@code == false} on purpose: its evidence is the strongest of all eight,
  * but every strong source (hợp hôn, xem tuổi, synastry) needs <em>two</em>
- * charts, and this system takes one. Declaring a policy would misstate what
- * the system can currently do, not just what tradition says.
+ * charts, and a scenario takes one. Two people are compared by
+ * {@link io.destinyos.scenario.compat.Compatibility}, outside this registry.
  */
 public final class ScenarioRegistry {
 

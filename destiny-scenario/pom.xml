@@ -32,5 +32,15 @@
       <artifactId>destiny-fusion</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <dependency>
+      <groupId>io.destinyos</groupId>
+      <artifactId>destiny-calendar</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.destinyos</groupId>
+      <artifactId>destiny-i18n</artifactId>
+      <version>${project.version}</version>
+    </dependency>
   </dependencies>
 </project>

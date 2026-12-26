@@ -109,6 +109,16 @@ Tháng nhuận tính theo chính số của tháng đó, giống `lasotuvi`.
 | Bỏ dấu tên tiếng Việt | Unicode NFD, thay riêng `đ/Đ` | Quy tắc kỹ thuật kiểm được; Y là nguyên âm khi không đứng cạnh nguyên âm khác, là một trong nhiều quy tắc đang dùng ở Việt Nam | [VietnameseNameNormalizer.java](destiny-engine-numerology/src/main/java/io/destinyos/engines/numerology/VietnameseNameNormalizer.java) |
 | Lời giải các số, năm cá nhân, đỉnh cao | Theo truyền thống Pythagoras chung | Dự án tự soạn, có dùng AI | [numerology.txt](destiny-engine-numerology/src/main/resources/content/numerology.txt), [numerology-vong.txt](destiny-engine-numerology/src/main/resources/content/numerology-vong.txt) |
 
+## Xem hai người
+
+| Phần | Nguồn | Ghi chú | File |
+|---|---|---|---|
+| Lục Hợp, Tam Hợp, Lục Xung, Ngũ Hợp, sinh khắc | Bảng phổ thông, các nguồn dự án đã đối chiếu đều ghi giống nhau | Chưa xét Hình, Hại (R20) | [Compatibility.java](destiny-scenario/src/main/java/io/destinyos/scenario/compat/Compatibility.java) |
+| Cung phi gặp cung phi | Bảng Bát Biến Du Niên của phần Bát Trạch (R7) | | cùng file |
+| Ba nhóm số 1-5-7, 2-4-8, 3-6-9 và bốn nguyên tố | Kiến thức nền phổ biến, không gắn với một tác giả | | cùng file |
+| Mức nặng nhẹ, ngưỡng kết luận, mục nên đọc trước | | Lựa chọn của dự án | cùng file |
+| Lời luận | | Dự án tự soạn, có dùng AI | [tuong-hop.txt](destiny-scenario/src/main/resources/content/tuong-hop.txt) |
+
 ## Dữ liệu của bên thứ ba đi kèm repo
 
 Cột cuối chỉ ghi lại điều repo đã nêu, không phải kết luận pháp lý.

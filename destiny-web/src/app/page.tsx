@@ -121,6 +121,17 @@ export default function HomePage() {
             </Link>
           ))}
         </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          {[
+            ["/tuong-hop", "Xem hai người có hợp không", "Bạn bè, người yêu, vợ chồng, đồng nghiệp, quý nhân, con cái, cha mẹ."],
+            ["/tuong-hop?xem=tim", "Tìm người hợp với bạn", "Những năm sinh hợp tuổi, hợp mệnh, hợp cung phi, xếp từ hợp nhất."],
+          ].map(([href, label, blurb]) => (
+            <Link key={href} href={href} className="border border-slate-300 bg-white p-6 transition-colors hover:border-son">
+              <span className="block font-display text-2xl font-semibold text-slate-900">{label}</span>
+              <span className="mt-1 block leading-relaxed text-slate-700">{blurb}</span>
+            </Link>
+          ))}
+        </div>
         <h3 className="mt-10 font-display text-2xl font-semibold text-slate-900">Hoặc chọn thẳng một môn</h3>
         <div className="mt-3 grid gap-x-10 sm:grid-cols-2">
           {[...MAIN_ENGINES, ...EXTRA_ENGINES].map((id) => (

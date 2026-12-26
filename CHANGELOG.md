@@ -8,6 +8,18 @@ giải thích vì sao kết quả thay đổi.
 
 ## [Unreleased]
 
+### Xem hai người và tìm người hợp (2026-12-26)
+
+**Kết quả thay đổi:** không. Đây là phần mới, các môn vẫn tính từng lá số như cũ.
+
+- **Trang `/tuong-hop`:** xem hai người cụ thể, hoặc tìm năm sinh hợp với mình. Bảy chủ đề: bạn bè, người yêu, vợ chồng, đồng nghiệp, quý nhân, con cái, cha mẹ.
+- **Mục được xét:** tuổi, bản mệnh, cung phi, Nhật Chủ, chi ngày, Dụng Thần của người này có dày ở người kia không, Số Chủ Đạo, và cung của Mặt Trời, Mặt Trăng, Sao Thủy, Sao Kim, Sao Hỏa. Lọc được theo từng kiểu hợp.
+- **Không có điểm phần trăm.** Mỗi mục là thuận, vừa hoặc cần để tâm, nặng như nhau. Ngưỡng của bốn kết luận chung do dự án chọn, sao cho 150 cặp ngẫu nhiên rơi vào đủ cả bốn.
+- **Quý nhân có chiều:** chỉ tính thuận khi người kia nâng mình.
+- **Không xét Hình, Hại** vì R20 còn mở.
+- **Riêng tư:** `POST /api/v1/compatibility` và `/search` không lưu gì vào database.
+- **Tuổi:** người yêu và vợ chồng cần cả hai đủ 18. Tìm người hợp không bao giờ gợi ý người dưới 18, trừ chủ đề con cái của chính mình.
+
 ### Chiêm tinh, Thần số học, Kinh Dịch, Bát Trạch: quyển riêng dày hơn (2026-12-26)
 
 **Kết quả thay đổi:** chỉ lời luận. Lá số, tín hiệu và kết luận không đổi. Kết quả đã lưu giữ nguyên chữ cũ.

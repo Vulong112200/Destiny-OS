@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { SupportedScenarioType } from "@/lib/types";
 import { SCENARIO_META, SCENARIO_ORDER } from "@/lib/scenarioMeta";
 
@@ -81,7 +82,11 @@ export function ScenarioPicker({
           })}
         </div>
         <p className="mt-3 text-xs text-slate-500">
-          Chưa có câu hỏi cụ thể thì chọn Luận giải tổng quan. Xem tuổi hai người chưa có ở đây.
+          Chưa có câu hỏi cụ thể thì chọn Luận giải tổng quan. Muốn xem hợp tuổi, hợp mệnh thì sang{" "}
+          <Link href="/tuong-hop" className="underline underline-offset-4">
+            Xem hai người
+          </Link>
+          .
         </p>
       </fieldset>
 

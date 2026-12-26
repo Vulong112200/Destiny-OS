@@ -1,3 +1,5 @@
+import { RING } from "@/lib/laSo";
+
 /** The twelve animals of the branches, one line drawing each, drawn for this project on a 64×64 grid. */
 const ANIMALS: Record<string, { name: string; d: string }> = {
   RAT: { name: "chuột", d: "M10 44c0-12 10-20 22-20 8 0 14 4 20 12l4 6c-4 4-10 5-16 5H18c-5 0-8-1-8-3zM34 25a7 7 0 1 1 11 5M46 37h.1M10 44c-6 2-7 10 2 11 8 1 18-2 28 0M24 47l-2 5M40 47l2 5M56 41l5-3M56 43l5 1" },
@@ -13,6 +15,11 @@ const ANIMALS: Record<string, { name: string; d: string }> = {
   DOG: { name: "chó", d: "M21 14c7-3 15-3 22 0 4 6 5 12 4 19 0 4-4 6-5 10-2 6-5 10-10 10s-8-4-10-10c-1-4-5-6-5-10-1-7 0-13 4-19zM21 14c-9-3-14 4-14 14 0 7 6 10 10 5M43 14c9-3 14 4 14 14 0 7-6 10-10 5M26 27h.1M38 27h.1M28 37h8l-4 4zM32 41v4M27 46c3 2 7 2 10 0" },
   PIG: { name: "lợn", d: "M18 20L12 9l13 5c5-1 9-1 14 0l13-5-6 11c5 5 7 10 7 16 0 11-9 18-21 18S11 47 11 36c0-6 2-11 7-16zM32 32c6 0 9 3 9 7s-3 7-9 7-9-3-9-7 3-7 9-7zM29 38v3M35 38v3M23 28h.1M41 28h.1" },
 };
+
+/** The branch in a year name such as "Canh Ngọ". */
+export function branchOfYear(name: string): string {
+  return Object.keys(ANIMALS)[RING.indexOf(name.split(" ")[1])] ?? "";
+}
 
 export function animalName(branch: string): string {
   return ANIMALS[branch]?.name ?? "";

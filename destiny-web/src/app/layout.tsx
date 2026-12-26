@@ -53,6 +53,7 @@ export const metadata: Metadata = {
 
 const NAV_ITEMS = [
   { href: "/trung-tam-quyet-dinh", label: "Xem luận giải" },
+  { href: "/tuong-hop", label: "Hai người" },
   { href: "/bai-mau", label: "Bài mẫu" },
   { href: "/lich-su", label: "Lịch sử" },
 ];

@@ -9,6 +9,7 @@ import type {
   SupportedScenarioType,
 } from "./types";
 
+import type { CompatibilityResponse, PartnerSearchResponse, PersonInput, RelationId } from "./tuongHop";
 import { pushLog } from "./logBuffer";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080";
@@ -253,6 +254,15 @@ export async function lunarToSolar(lunar: {
     body: JSON.stringify(lunar),
   });
   return date;
+}
+
+/** Compares two people. Nothing is stored on the server, so there is no id to come back to. */
+export function comparePeople(relation: RelationId, first: PersonInput, second: PersonInput): Promise<CompatibilityResponse> {
+  return request("/api/v1/compatibility", { method: "POST", body: JSON.stringify({ relation, first, second }) });
+}
+
+export function searchPartners(relation: RelationId, first: PersonInput, partnerGender: string): Promise<PartnerSearchResponse> {
+  return request("/api/v1/compatibility/search", { method: "POST", body: JSON.stringify({ relation, first, partnerGender }) });
 }
 
 /**

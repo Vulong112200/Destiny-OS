@@ -7,7 +7,7 @@ export const PLACE: Record<string, string> = {
 };
 
 /** Clockwise from Tý; the four palaces read together sit 0, 4, 6 and 8 steps apart. */
-const RING = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
+export const RING = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
 
 /** "09:30" as "Tỵ". Giờ Tý runs from 23:00 to 1:00. */
 export function hourName(time: string): string {
