@@ -8,6 +8,13 @@ giải thích vì sao kết quả thay đổi.
 
 ## [Unreleased]
 
+### Nâng lên Java 25 LTS (2026-12-27)
+
+**Kết quả thay đổi:** không. Chỉ đổi nền chạy, không sửa golden test nào.
+
+- **Java 21 lên 25**, ở `pom.xml`, CI và Dockerfile. Máy phát triển cần JDK 25.
+- **Spring Boot 3.3.5 lên 3.5.16, ArchUnit 1.3.0 lên 1.4.2:** bản cũ không hỗ trợ Java 25.
+
 ### Xem hai người và tìm người hợp (2026-12-26)
 
 **Kết quả thay đổi:** không. Đây là phần mới, các môn vẫn tính từng lá số như cũ.

@@ -35,7 +35,7 @@ Môn người dùng đã chọn thì luôn chạy, kể cả khi chính sách c�
 
 ## Kiến trúc
 
-Modular monolith trên Java 21 + Spring Boot. Luồng xử lý:
+Modular monolith trên Java 25 + Spring Boot. Luồng xử lý:
 
 ```
 Input → Validation → Calendar/Astronomy
@@ -282,7 +282,7 @@ Các engine chưa triển khai **vẫn được đăng ký và hiển thị**, k
 
 ## Build
 
-Yêu cầu JDK 21 trở lên và Maven 3.9+.
+Yêu cầu JDK 25 trở lên và Maven 3.9+.
 
 ```bash
 mvn verify
