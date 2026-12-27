@@ -96,6 +96,16 @@ export function describeApiError(error: unknown): {
       status: error.status,
     };
   }
+  // `fetch` ném TypeError khi không đọc được phản hồi nào: mất mạng, CORS, hoặc
+  // Render trả 429 không kèm header CORS lúc service đang ngủ.
+  if (error instanceof TypeError) {
+    return {
+      message:
+        "Chưa kết nối được máy chủ tính toán. Máy chủ có thể đang khởi động lại; hãy đợi khoảng một phút rồi thử lại.",
+      code: error.name,
+      status: null,
+    };
+  }
   if (error instanceof Error) {
     return { message: `Không thể kết nối tới hệ thống tính toán. (${error.name})`, code: error.name, status: null };
   }

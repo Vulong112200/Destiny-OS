@@ -402,6 +402,17 @@ request` nghĩa là thiếu origin trong `APP_CORS_ALLOWED_ORIGINS`.
 lần gọi đầu tiên mất ~50s để khởi động lại. Đó là chậm, không phải lỗi — nhưng
 với người dùng thì khó phân biệt.
 
+Nếu đợi rồi mà web vẫn báo chưa kết nối được máy chủ tính toán, xem Render trả gì:
+
+```bash
+curl -i https://<backend>/actuator/health
+```
+
+`429` kèm `x-render-routing: hibernate-rate-limited` nghĩa là request bị chặn ở
+Render, chưa tới ứng dụng. Phản hồi này không có header CORS nên trình duyệt chỉ
+thấy `TypeError`. Xem **Events** và **Logs** của service trên Render rồi restart;
+đừng gọi lại dồn dập.
+
 ### Bật AI Narrative (tùy chọn, tắt mặc định)
 
 Hệ thống chạy đầy đủ mà **không cần** phần này — mọi kịch bản vẫn ra kết quả
